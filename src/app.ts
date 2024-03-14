@@ -8,41 +8,36 @@ import { connect } from "mongoose";
 import compression from "compression";
 import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
-import hpp from "hpp";
 
 // Imports - custom modules
-import { corsOptions } from "./config";
-import cloudinaryConfig from "./config/cloudinary";
-import { ErrorHandler } from "./library/middlewares/error-handler";
+import { corsOptions, initializeCloudinary } from "./config";
+import { errorHandler } from "./library/middlewares";
 
 // import router from "./setup/router/router";
 
-cloudinaryConfig();
+// initializeCloudinary();
 const app = express();
 
-app.use(cors(corsOptions));
+if (process.env.NODE_ENV === "production") {
+  app.use(cors(corsOptions));
+} else {
+  app.use(cors());
+}
+
 app.use(formData.parse());
 app.use(express.urlencoded({ extended: true, limit: "50kb" }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "1mb", type: "application/json" }));
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());
-
-// DATA SANITIZATION AGAINST NOSQL QUERY INJECTION
+// Data sanitization against NoSql query injection
 app.use(mongoSanitize());
-
-// PREVENT PARAMETER POLLUTION
-app.use(
-  hpp({
-    whitelist: [],
-  })
-);
 
 // Load app routes and handlers
 // app.use("/api/v1", router());
 
 // Custom error handler
-app.use(ErrorHandler);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
@@ -62,6 +57,4 @@ const PORT = process.env.PORT || 5000;
 // startServer();
 
 // Quick connection to server without connection to database
-app.listen(process.env.PORT, () =>
-  console.log(`Server is listening on port: ${process.env.PORT}`)
-);
+app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));

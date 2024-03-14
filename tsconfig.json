@@ -9,7 +9,7 @@
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
     "baseUrl": "src",
-    "module": "commonjs",
+    "module": "es6",
     "pretty": true,
     "sourceMap": true,
     "noImplicitAny": true,
