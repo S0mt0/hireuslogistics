@@ -1,13 +1,12 @@
 {
-  "name": "hireus-logistics-server",
+  "name": "hireus-service-api",
   "version": "1.0.0",
-  "description": "Hireus Logistics Server",
-  "main": "build/src/index.js",
-  "type": "module",
+  "description": "HIREUS logistics service API",
+  "main": "dist/app.js",
   "scripts": {
     "build": "tsc --build",
-    "start": "node build/src/index.js",
-    "dev": "nodemon",
+    "start": "cross-env NODE_ENV=production node dist/app.js",
+    "dev": "cross-env NODE_ENV=development nodemon",
     "format": "prettier --write \"**/*.json\"",
     "test": "jest"
   },
@@ -16,10 +15,7 @@
   "engines": {
     "node": ">=16.0.0"
   },
-  "repository": {
-    "type": "git",
-    "url": "git@github.com:HireUs-NG/HireusServicesapi.git"
-  },
+  "repository": "git@github.com:HireUs-NG/HireusServicesapi.git",
   "dependencies": {
     "axios": "^1.6.2",
     "bcrypt": "^5.1.0",
@@ -36,7 +32,7 @@
     "express-validator": "^7.0.1",
     "form-data": "^4.0.0",
     "handlebars": "^4.7.8",
-    "helmet": "^7.1.0",
+    "helmet": "^7.0.0",
     "http-status-codes": "^2.2.0",
     "ioredis": "^5.3.2",
     "joi": "^17.11.0",
@@ -67,10 +63,11 @@
     "@types/uuid": "^9.0.7",
     "@typescript-eslint/eslint-plugin": "^6.13.2",
     "@typescript-eslint/parser": "^6.13.2",
+    "cross-env": "^7.0.3",
     "eslint": "^8.55.0",
     "nodemon": "^2.0.22",
     "prettier": "^3.0.3",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.4.2"
+    "ts-node": "^10.9.1",
+    "typescript": "^5.3.3"
   }
 }

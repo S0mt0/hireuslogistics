@@ -34,9 +34,7 @@ export const authenticator = (
   ) as jwt.JwtPayload;
 
   if (!sessionUser) {
-    err.unauthorizationError(
-      "Your session expired. Please re-login or refresh your browser"
-    );
+    err.unauthorizationError();
   }
 
   req.user = { userID: sessionUser?.userID };
