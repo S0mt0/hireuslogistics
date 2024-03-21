@@ -1,6 +1,5 @@
 import { StatusCodes as status } from "http-status-codes";
 import { NextFunction, Response } from "express";
-import fetch from "node-fetch";
 
 import { CustomRequest } from "../../types";
 
