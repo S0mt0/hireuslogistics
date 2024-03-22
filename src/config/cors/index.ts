@@ -1,7 +1,13 @@
 import { CorsOptions } from "cors";
 
+/**
+ * Production origins
+ */
 const prodOrigin = ["https://placeholder.origin.prod"];
 
+/**
+ * Development origins
+ */
 const devOrigin = [
   "http://localhost:3000",
   "http://localhost:4173",

@@ -1,14 +1,16 @@
 import { v2 as cloudinary } from "cloudinary";
 
+import { envs } from "..";
+
 /**
  * Configure cloudinary SDK with credentials
  * @returns Cloudinary configuration
  */
 export const initializeCloudinary = () => {
   cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
+    cloud_name: envs.cloudinaryCloudName,
+    api_key: envs.cloudinaryApiKey,
+    api_secret: envs.cloudinaryApiSecret,
     secure: true,
   });
 };

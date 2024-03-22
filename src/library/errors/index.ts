@@ -1,2 +1,2 @@
 export * as error from "./errors";
-export * as err from "./utils";
+export * as sendError from "./utils";

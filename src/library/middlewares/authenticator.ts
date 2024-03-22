@@ -2,7 +2,7 @@ import { NextFunction, Response } from "express";
 import jwt from "jsonwebtoken";
 
 import { CustomRequest } from "../../types";
-import { err } from "../../library/errors";
+import { sendError } from "../../library/errors";
 
 /**
  * Verify if user has correct access to resources that they try to access.
@@ -23,7 +23,7 @@ export const authenticator = (
     req.headers?.authorization || (req.headers?.Authorization as string);
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    err.unauthorizationError("No access token provided");
+    sendError.unauthorizationError("No access token provided");
   }
 
   const accessToken = authHeader.split(" ")[1];
@@ -34,7 +34,7 @@ export const authenticator = (
   ) as jwt.JwtPayload;
 
   if (!sessionUser) {
-    err.unauthorizationError();
+    sendError.unauthorizationError();
   }
 
   req.user = { userID: sessionUser?.userID };
