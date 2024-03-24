@@ -12,8 +12,9 @@ import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 
 // Imports - custom modules
-import { corsOptions, initializeCloudinary } from "./config";
+import { corsOptions, envs, initializeCloudinary } from "./config";
 import { errorHandler } from "./library/middlewares";
+import router from "./api/router";
 
 config({
   path:
@@ -22,10 +23,10 @@ config({
       : path.join(__dirname, "..", ".env"),
 });
 
-// import router from "./setup/router/router";
+initializeCloudinary();
 
-// initializeCloudinary();
 const app = express();
+const PORT = envs.port || 5000;
 
 if (process.env.NODE_ENV === "production") {
   app.use(cors(corsOptions));
@@ -35,19 +36,17 @@ if (process.env.NODE_ENV === "production") {
 
 app.use(formData.parse());
 app.use(express.urlencoded({ extended: true, limit: "50kb" }));
-app.use(express.json({ limit: "1mb", type: "application/json" }));
+app.use(express.json({ limit: "5mb", type: "application/json" }));
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());
 app.use(mongoSanitize());
 
 // Load app routes and handlers
-// app.use("/api/v1", router());
+app.use("/api/v1", router());
 
 // Custom error handler
 app.use(errorHandler);
-
-const PORT = process.env.PORT || 5000;
 
 /**
  * Start Server only after successful connection to database
@@ -55,7 +54,7 @@ const PORT = process.env.PORT || 5000;
 
 // const startServer = async () => {
 //   try {
-//     await connect(process.env.MONGO_URI!);
+//     await connect(envs.dbURL);
 //     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
 //   } catch (error) {
 //     console.log("SERVER DOWN ===>> Something went wrong, please try again.");
@@ -64,5 +63,5 @@ const PORT = process.env.PORT || 5000;
 
 // startServer();
 
-// Quick connection to server without connection to database
+// Quick connection to server without database
 app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));

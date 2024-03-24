@@ -23,4 +23,9 @@ export interface ServiceResponse {
   cookies?: Cookies;
 }
 
-export type APIResponse = Pick<ServiceResponse, "message" | "data">;
+export type APIResponse = Pick<
+  ServiceResponse,
+  "message" | "data" | "statusCode"
+>;
+
+export type ErrorData = Record<string, any>;

@@ -1,5 +1,7 @@
 import { CorsOptions } from "cors";
 
+import { envs } from "../../config";
+
 /**
  * Production origins
  */
@@ -12,15 +14,13 @@ const devOrigin = [
   "http://localhost:3000",
   "http://localhost:4173",
   "http://localhost:5173",
-  "[::1]:3001",
   "[::1]:3000",
 ];
 
-const allowedOrigins =
-  process.env.NODE_ENV === "production" ? prodOrigin : devOrigin;
+const allowedOrigins = envs.env === "production" ? prodOrigin : devOrigin;
 
 /**
- * Cors options
+ * CORS options
  */
 export const corsOptions: CorsOptions = {
   allowedHeaders: [

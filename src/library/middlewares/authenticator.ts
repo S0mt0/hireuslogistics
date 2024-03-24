@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 
 import { CustomRequest } from "../../types";
 import { sendError } from "../../library/errors";
+import { envs } from "../../config";
 
 /**
  * Verify if user has correct access to resources that they try to access.
@@ -10,7 +11,6 @@ import { sendError } from "../../library/errors";
  * The middleware checks if there is an access token present in the headers of their request, that must also start with "Bearer " keyword.
  *
  * This is especially used when requested resources are unique to indiviual users i.e Users will be allowed to retrieve only data or resources that they create.
- * @function
  * @yields If verification is successful, it attaches a "userID" value to the request body
  */
 
@@ -30,7 +30,7 @@ export const authenticator = (
 
   const sessionUser = jwt.verify(
     accessToken,
-    process.env.JWT_ACCESS_TOKEN_SECRET!
+    envs.jwtAccessTokenSecret
   ) as jwt.JwtPayload;
 
   if (!sessionUser) {

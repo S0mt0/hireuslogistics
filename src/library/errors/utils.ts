@@ -1,4 +1,4 @@
-import { APIResponse } from "../../types";
+import { ErrorData } from "../../types";
 import { error } from ".";
 
 /**
@@ -7,7 +7,7 @@ import { error } from ".";
  * @param data
  * @statusCode 401
  */
-export const unauthenticatedError = (message?: string, data?: APIResponse) => {
+export const unauthenticatedError = (message?: string, data?: ErrorData) => {
   throw new error.AuthenticationError(message, data);
 };
 
@@ -18,7 +18,7 @@ export const unauthenticatedError = (message?: string, data?: APIResponse) => {
  * @param data
  * @statusCode 403
  */
-export const unauthorizationError = (message?: string, data?: APIResponse) => {
+export const unauthorizationError = (message?: string, data?: ErrorData) => {
   throw new error.AuthorizationError(message, data);
 };
 
@@ -28,7 +28,7 @@ export const unauthorizationError = (message?: string, data?: APIResponse) => {
  * @param data
  * @statusCode 500
  */
-export const serverError = (message?: string, data?: APIResponse) => {
+export const serverError = (message?: string, data?: ErrorData) => {
   throw new error.ServerError(message, data);
 };
 
@@ -38,7 +38,7 @@ export const serverError = (message?: string, data?: APIResponse) => {
  * @param data
  * @statusCode 503
  */
-export const maintenanceError = (message?: string, data?: APIResponse) => {
+export const maintenanceError = (message?: string, data?: ErrorData) => {
   throw new error.ServerDown(message, data);
 };
 
@@ -48,7 +48,7 @@ export const maintenanceError = (message?: string, data?: APIResponse) => {
  * @param data
  * @statusCode 404
  */
-export const notfoundError = (message?: string, data?: APIResponse) => {
+export const notfoundError = (message?: string, data?: ErrorData) => {
   throw new error.NotFoundError(message, data);
 };
 
@@ -58,6 +58,6 @@ export const notfoundError = (message?: string, data?: APIResponse) => {
  * @param data
  * @statusCode 400
  */
-export const BadRequestError = (message?: string, data?: APIResponse) => {
+export const BadRequestError = (message?: string, data?: ErrorData) => {
   throw new error.BadRequestError(message, data);
 };

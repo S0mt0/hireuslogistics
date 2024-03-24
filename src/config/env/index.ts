@@ -2,7 +2,7 @@ import { config } from "dotenv";
 import Joi from "joi";
 import path from "path";
 
-// Configure app to use development env variables when in development mode
+// Configure app to use development env variables when in development mode and check if the required environment variables are available
 config({
   path:
     process.env.NODE_ENV === "development"

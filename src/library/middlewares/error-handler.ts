@@ -2,6 +2,7 @@ import { NextFunction, Response, Request } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import { CustomError } from "../errors/errors";
+import { envs } from "../../config";
 
 /**
  * This is a custom middleware that handles all errors thrown within or outside an asynchronous function call.
@@ -16,16 +17,19 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  process.env.NODE_ENV === "development" &&
+  // Log error only on development mode
+  envs.env === "development" &&
     console.log(
       "[API ERROR]: ",
       err,
-      "TIMESTAMP: ",
+      "\nTIMESTAMP: ",
       new Date().toLocaleTimeString()
     );
 
   if (err instanceof CustomError) {
-    return res.status(err.statusCode).json({ success: false, ...err.data });
+    return res
+      .status(err.statusCode)
+      .json({ success: false, message: err.message, data: err.data });
   }
 
   return res
