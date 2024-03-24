@@ -15,8 +15,7 @@ export default () => {
   /** Catch all route handler */
   router.use((_, res) => {
     return res.status(status.NOT_FOUND).send({
-      message:
-        "The resource you are searching for does not exist or has moved to a different route",
+      message: "The requested route does not exist, please try again.",
     });
   });
 

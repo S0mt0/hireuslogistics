@@ -1,4 +1,5 @@
 import "express-async-errors";
+import dateDiff from "validator";
 
 import { config } from "dotenv";
 import path from "path";
@@ -28,7 +29,7 @@ initializeCloudinary();
 const app = express();
 const PORT = envs.port || 5000;
 
-if (process.env.NODE_ENV === "production") {
+if (envs.env === "production") {
   app.use(cors(corsOptions));
 } else {
   app.use(cors());

@@ -1,7 +1,5 @@
 import { CorsOptions } from "cors";
 
-import { envs } from "../../config";
-
 /**
  * Production origins
  */
@@ -17,7 +15,8 @@ const devOrigin = [
   "[::1]:3000",
 ];
 
-const allowedOrigins = envs.env === "production" ? prodOrigin : devOrigin;
+const allowedOrigins =
+  process.env.NODE_ENV === "production" ? prodOrigin : devOrigin;
 
 /**
  * CORS options

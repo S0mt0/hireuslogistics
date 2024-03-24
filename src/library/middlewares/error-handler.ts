@@ -22,6 +22,8 @@ export const errorHandler = (
     console.log(
       "[API ERROR]: ",
       err,
+      "\nERROR STACK: ",
+      err.stack,
       "\nTIMESTAMP: ",
       new Date().toLocaleTimeString()
     );
