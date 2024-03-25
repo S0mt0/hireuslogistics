@@ -14,7 +14,7 @@ import { connect } from "mongoose";
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary } from "./config";
-import { errorHandler } from "./library/middlewares";
+import { errorHandler } from "./library";
 import router from "./api/router";
 
 config({

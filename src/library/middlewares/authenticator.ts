@@ -2,7 +2,7 @@ import { NextFunction, Response } from "express";
 import jwt from "jsonwebtoken";
 
 import { CustomRequest } from "../../types";
-import { sendError } from "../../library/errors";
+import { sendError } from "../../library";
 import { envs } from "../../config";
 
 /**
