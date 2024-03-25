@@ -2,9 +2,13 @@ import mongoose from "mongoose";
 import { isAlpha, isEmail } from "validator";
 import ShortUniqueId from "short-unique-id";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import paginate from "mongoose-paginate-v2";
+import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
-import { IUser } from "../interface";
+import { IUser, IUserModel } from "../interface";
 import { ng_states, transformSchema } from "../../../../library";
+import { envs } from "../../../../config";
 
 const userSchema = new mongoose.Schema<IUser>(
   {
@@ -145,46 +149,35 @@ const userSchema = new mongoose.Schema<IUser>(
 
   {
     timestamps: true,
-
     toObject: transformSchema(["password"]),
-
     toJSON: transformSchema(["password"]),
   }
 );
 
-// indexing the doc for quick fetch
+// Plugins
+userSchema.plugin(paginate);
+userSchema.plugin(aggregatePaginate);
 
+// Indexing the doc for quick fetch
 userSchema.index({ email: 1, deletedAt: 1 }, { unique: true });
-
 userSchema.index({ slug: 1 });
 userSchema.index({ location: "2dsphere" });
 
-// userSchema.plugin(paginate);
-
-// userSchema.plugin(aggregatePaginate);
-
-// INSTANCE METHODS
+// Schema pre-save middlewares
 userSchema.pre("save", async function (next) {
   if (this.isNew) {
     const uniqueId = new ShortUniqueId();
-
     this.slug = `${this.firstName}-${this.lastName}-${uniqueId}`;
-
-    this.password = await bcrypt.hash(this.password, 12);
+    this.password = await bcrypt.hash(this.password, 10);
   }
 
-  next();
-});
-
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password") || this.isNew) return next();
-
-  this.password = await bcrypt.hash(this.password, 12);
+  if (this.isModified("password"))
+    this.password = await bcrypt.hash(this.password, 10);
 
   next();
 });
 
-// ADMIN STATICS
+// Schema statics
 userSchema.statics.findByEmail = async function (email) {
   return await this.findOne({ email, deleted: false });
 };
@@ -193,8 +186,21 @@ userSchema.statics.findBySlug = async function (slug) {
   return await this.findOne({ slug, deleted: false });
 };
 
-userSchema.methods.validPassword = async function (password: string) {
+// Schema methods
+userSchema.methods.validatePassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-export const User = mongoose.model("User", userSchema);
+userSchema.methods.createAccessToken = function () {
+  return jwt.sign({ userID: this._id }, envs.jwtAccessTokenSecret, {
+    expiresIn: envs.jwtAccessTokenExpiration,
+  });
+};
+
+userSchema.methods.createRefreshToken = function () {
+  return jwt.sign({ userID: this._id }, envs.jwtRefreshTokenSecret, {
+    expiresIn: envs.jwtRefreshTokenExpiration,
+  });
+};
+
+export const User = mongoose.model<IUser, IUserModel>("User", userSchema);

@@ -1,6 +1,6 @@
-import { Document } from "mongoose";
+import { HydratedDocument, Model } from "mongoose";
 
-export interface IUser extends Document {
+export interface IUser {
   firstName: string;
   lastName: string;
   email: string;
@@ -25,4 +25,15 @@ export interface IUser extends Document {
   longitude: number;
   latitude: number;
   deviceToken: string;
+}
+
+export interface IUserMethods {
+  validatePassword: (candidatePassword: string) => Promise<boolean>;
+  createAccessToken: () => string;
+  createRefreshToken: () => string;
+}
+
+export interface IUserModel extends Model<IUser, {}, IUserMethods> {
+  findByEmail(email: string): Promise<HydratedDocument<IUser, IUserMethods>>;
+  findBySlug(slug: string): Promise<HydratedDocument<IUser, IUserMethods>>;
 }
