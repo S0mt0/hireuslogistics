@@ -210,4 +210,3 @@ userSchema.methods.createRefreshToken = function () {
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);
-User.create();

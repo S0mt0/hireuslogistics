@@ -1,10 +1,14 @@
-import { NextFunction, Response, RequestHandler } from "express";
-import Joi, { ObjectSchema } from "joi";
-import { StatusCodes as status } from "http-status-codes";
+import { NextFunction, Response } from "express";
+import { ObjectSchema } from "joi";
 
 import { CustomRequest } from "../../types";
 import { sendError } from "../../library/errors";
 
+/**
+ * This middleware validates ***request body*** (ie payload) against the provided *Joi* ***ObjectSchema*** representing the required payload structure and types. If `payload` passes validation, it is then attached to a new property on the `req` object called `form` after which control is then passed to the respective `controller` or `handler` from where these sanitized/validated request `payload` can be accessed for further operations.
+ * @param {ObjectSchema} fieldsSchema
+ * @param {ObjectSchema} fileSchema (optional)
+ */
 export const validate =
   (fieldsSchema: ObjectSchema, fileSchema?: ObjectSchema) =>
   (req: CustomRequest, res: Response, next: NextFunction) => {

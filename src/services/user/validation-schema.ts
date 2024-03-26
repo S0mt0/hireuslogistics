@@ -4,9 +4,9 @@ import { joiPasswordExtendCore, type JoiPasswordExtend } from "joi-password";
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 
 /**
- * Joi Validation Schema to validate User registration client payload using the `validate` validation middleware
+ * Joi Validation Schema to validate User sign-up client payload using the `validate` validation middleware
  */
-export const UserRegistrationValidationSchema = Joi.object({
+export const UserSignUpDataValidationSchema = Joi.object({
   email: Joi.string().email().required(),
   firstName: Joi.string().trim().required(),
   lastName: Joi.string().trim().required(),
@@ -27,3 +27,27 @@ export const UserRegistrationValidationSchema = Joi.object({
 })
   .unknown(true)
   .required();
+
+/**
+ * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware
+ */
+export const UserImageFileValidationSchema = Joi.object({
+  avatar: Joi.object({
+    filename: Joi.string(),
+    fieldName: Joi.string().required(),
+    originalFilename: Joi.string().required(),
+    path: Joi.string().required(),
+    headers: Joi.object({
+      "content-disposition": Joi.string().required(),
+      "content-type": Joi.string()
+        .valid("image/jpeg", "image/jpg", "image/gif", "image/png")
+        .required(),
+    }).required(),
+    size: Joi.number().max(5000000).required(), // Max of 5 megabytes(MB) per image
+    name: Joi.string().required(),
+    type: Joi.string()
+      .valid("image/jpeg", "image/jpg", "image/gif", "image/png")
+      .required(),
+    bytes: Joi.number(),
+  }),
+});

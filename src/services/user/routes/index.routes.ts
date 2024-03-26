@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { validate } from "../../../library";
-import { UserRegistrationValidationSchema } from "../validation-schema";
+import { UserSignUpDataValidationSchema } from "../validation-schema";
 import { userController } from "../controller";
 
 /**
@@ -13,7 +13,7 @@ export default (router: Router) => {
   // sign-up route
   router.post(
     "/auth/sign-up",
-    validate(UserRegistrationValidationSchema),
+    validate(UserSignUpDataValidationSchema),
     userController.signUp
   );
 };
