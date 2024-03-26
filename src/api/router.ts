@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
+import users from "../services/user/routes/index.routes";
+
 const router = Router();
 
 /**
@@ -9,6 +11,7 @@ const router = Router();
  */
 export default () => {
   /** Open routes */
+  users(router);
 
   /** Protected routes */
 

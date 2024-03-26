@@ -1649,6 +1649,13 @@ joi-password-complexity@^5.2.0:
   resolved "https://registry.yarnpkg.com/joi-password-complexity/-/joi-password-complexity-5.2.0.tgz#5308f4e7c6c39ce0a6a050597883d5fd7f2800b4"
   integrity sha512-exQOcaKC4EuZwwNVQ/5/FcnCzdwdzjA2RPIrRgZXTjzkFhY5NUtP83SlcNSUK3OvbRFpjUq1FCzhHg/uqPg90g==
 
+joi-password@^4.2.0:
+  version "4.2.0"
+  resolved "https://registry.yarnpkg.com/joi-password/-/joi-password-4.2.0.tgz#329c6a8b06d9605465d2ff53a2c6484108ea6109"
+  integrity sha512-OK7dEuiJ8aswxV4BcDmmQMj1w0XC4Z06IqFE5tUjKfpGCQLpmQJxQUnT62juNsZPozCXJmEwpbt0MmDmj1MmNA==
+  dependencies:
+    joi "^17.6.0"
+
 joi-phone-number@^5.1.1:
   version "5.1.1"
   resolved "https://registry.yarnpkg.com/joi-phone-number/-/joi-phone-number-5.1.1.tgz#e61d2303492a970b15edecde48a49a66f7692790"
@@ -1656,7 +1663,7 @@ joi-phone-number@^5.1.1:
   dependencies:
     google-libphonenumber "3.2.27"
 
-joi@^17.11.0, joi@^17.3.0:
+joi@^17.11.0, joi@^17.3.0, joi@^17.6.0:
   version "17.12.2"
   resolved "https://registry.yarnpkg.com/joi/-/joi-17.12.2.tgz#283a664dabb80c7e52943c557aab82faea09f521"
   integrity sha512-RonXAIzCiHLc8ss3Ibuz45u28GOsWE1UpfDXLbN/9NKbL4tCJf8TWYVKsoYuuh+sAUt7fsSNpA+r2+TBA6Wjmw==

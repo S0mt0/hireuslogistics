@@ -21,7 +21,7 @@ export const errorHandler = (
   envs.env === "development" &&
     console.log(
       "[API ERROR]: ",
-      err,
+      err.message,
       "\nERROR STACK: ",
       err.stack,
       "\nTIMESTAMP: ",
@@ -34,7 +34,12 @@ export const errorHandler = (
       .json({ success: false, message: err.message, data: err.data });
   }
 
+  if (err.name === "ValidationError")
+    return res
+      .status(status.BAD_REQUEST)
+      .json({ success: false, message: err.message });
+
   return res
     .status(status.INTERNAL_SERVER_ERROR)
-    .json({ success: false, message: err.message });
+    .json({ success: false, message: err.name });
 };

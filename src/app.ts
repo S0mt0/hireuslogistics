@@ -1,5 +1,4 @@
 import "express-async-errors";
-import dateDiff from "validator";
 
 import { config } from "dotenv";
 import path from "path";
@@ -53,16 +52,19 @@ app.use(errorHandler);
  * Start Server only after successful connection to database
  */
 
-// const startServer = async () => {
-//   try {
-//     await connect(envs.dbURL);
-//     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
-//   } catch (error) {
-//     console.log("SERVER DOWN ===>> Something went wrong, please try again.");
-//   }
-// };
+const startServer = async () => {
+  try {
+    await connect(process.env.DB_URL!);
+    app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+  } catch (error) {
+    console.log(
+      "SERVER DOWN ===>> Something went wrong, please try again.\n\nError: ",
+      error
+    );
+  }
+};
 
-// startServer();
+startServer();
 
 // Quick connection to server without database
-app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+// app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));

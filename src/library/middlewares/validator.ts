@@ -1,4 +1,4 @@
-import { NextFunction, Response } from "express";
+import { NextFunction, Response, RequestHandler } from "express";
 import Joi, { ObjectSchema } from "joi";
 import { StatusCodes as status } from "http-status-codes";
 
@@ -8,8 +8,6 @@ import { sendError } from "../../library/errors";
 export const validate =
   (fieldsSchema: ObjectSchema, fileSchema?: ObjectSchema) =>
   (req: CustomRequest, res: Response, next: NextFunction) => {
-    // const schema = Joi.object().keys(fields).required();
-
     const payload = req.body;
 
     const { error, value } = fieldsSchema.validate(payload, {

@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema<IUser>(
       minlength: 3,
       maxlength: 40,
       trim: true,
-      lowercase: true,
+      // lowercase: true,
     },
 
     lastName: {
@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema<IUser>(
       minlength: 3,
       maxlength: 20,
       trim: true,
-      lowercase: true,
+      // lowercase: true,
     },
 
     email: {
@@ -37,14 +37,14 @@ const userSchema = new mongoose.Schema<IUser>(
       required: true,
       validate: [isEmail, "User Must Have A Valid Email Address!"],
       unique: true,
-      lowercase: true,
+      // lowercase: true,
     },
 
     stateOfResidence: {
       type: String,
       required: [true, "State Of Residence Is Required!"],
       trim: true,
-      lowercase: true,
+      // lowercase: true,
       enum: {
         values: [...ng_states],
         message: "Invalid State. Select A State In Nigeria!",
@@ -61,7 +61,7 @@ const userSchema = new mongoose.Schema<IUser>(
 
     gender: {
       type: String,
-      lowercase: true,
+      // lowercase: true,
       trim: true,
     },
 
@@ -73,7 +73,7 @@ const userSchema = new mongoose.Schema<IUser>(
 
     address: {
       type: String,
-      lowercase: true,
+      // lowercase: true,
       trim: true,
     },
 
@@ -117,14 +117,14 @@ const userSchema = new mongoose.Schema<IUser>(
     slug: {
       type: String,
       trim: true,
-      lowercase: true,
+      // lowercase: true,
       unique: true,
     },
 
     referrer: {
       type: String,
       trim: true,
-      lowercase: true,
+      // lowercase: true,
     },
 
     location: {
@@ -166,8 +166,8 @@ userSchema.index({ location: "2dsphere" });
 // Schema pre-save middlewares
 userSchema.pre("save", async function (next) {
   if (this.isNew) {
-    const uniqueId = new ShortUniqueId();
-    this.slug = `${this.firstName}-${this.lastName}-${uniqueId}`;
+    const { randomUUID } = new ShortUniqueId({ length: 10 });
+    this.slug = `${this.firstName.toLowerCase()}-${this.lastName.toLowerCase()}-${randomUUID()}`;
     this.password = await bcrypt.hash(this.password, 10);
   }
 

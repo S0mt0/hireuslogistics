@@ -1,6 +1,6 @@
-import { FilterQuery } from "mongoose";
 import { IUser, IUserModel } from "../interface";
-import { sendError } from "library";
+import { sendError } from "../../../../library";
+import { User } from "../model";
 
 /**
  * User Class.
@@ -8,8 +8,9 @@ import { sendError } from "library";
  */
 export class UserService {
   public libName = "User";
+  public user: null | IUser = null;
 
-  constructor(protected userModel: IUserModel) {
+  constructor(private userModel: IUserModel = User) {
     this.userModel = userModel;
   }
 
@@ -17,13 +18,19 @@ export class UserService {
     const userExists = await this.userModel.findOne({ email: data.email });
 
     if (userExists)
-      return sendError.BadRequestError(
+      sendError.BadRequestError(
         `User with email ${data.email} already exists, try again.`
       );
 
     const userDoc = await this.userModel.create(data);
-    const user = userDoc.toJSON();
+    this.user = userDoc.toJSON();
 
-    return user;
+    return userDoc;
   }
 }
+
+/**
+ * Instance of the UserService class used to handle user-related database queries
+ * @instance {UserService}
+ */
+export const userService = new UserService();
