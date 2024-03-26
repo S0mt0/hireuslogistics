@@ -29,11 +29,18 @@ export interface IUser {
 
 export interface IUserMethods {
   validatePassword: (candidatePassword: string) => Promise<boolean>;
+
   createAccessToken: () => string;
+
   createRefreshToken: () => string;
 }
 
 export interface IUserModel extends Model<IUser, {}, IUserMethods> {
   findByEmail(email: string): Promise<HydratedDocument<IUser, IUserMethods>>;
+
   findBySlug(slug: string): Promise<HydratedDocument<IUser, IUserMethods>>;
+
+  findAndIncludePassword(
+    condition: Partial<IUser>
+  ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }

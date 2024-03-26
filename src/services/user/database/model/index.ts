@@ -186,6 +186,12 @@ userSchema.statics.findBySlug = async function (slug) {
   return await this.findOne({ slug, deleted: false });
 };
 
+userSchema.statics.findAndIncludePassword = async function (
+  condition: Partial<IUser>
+) {
+  return await this.find(condition, "+password");
+};
+
 // Schema methods
 userSchema.methods.validatePassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
@@ -204,3 +210,4 @@ userSchema.methods.createRefreshToken = function () {
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);
+User.create();
