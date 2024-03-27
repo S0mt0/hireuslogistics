@@ -84,7 +84,7 @@ const userSchema = new mongoose.Schema<IUser>(
     password: {
       type: String,
       required: [true, "Password Is Required!"],
-      trim: true,
+      select: false,
     },
 
     work: {
@@ -154,7 +154,7 @@ const userSchema = new mongoose.Schema<IUser>(
   {
     timestamps: true,
     toObject: transformSchema(["password"]),
-    toJSON: transformSchema(["password"]),
+    toJSON: transformSchema(),
   }
 );
 
@@ -172,13 +172,11 @@ userSchema.pre("save", async function (next) {
   if (this.isNew) {
     const { randomUUID } = new ShortUniqueId({ length: 10 });
     this.slug = `${this.firstName.toLowerCase()}-${this.lastName.toLowerCase()}-${randomUUID()}`;
-    this.password = await bcrypt.hash(this.password, 10);
   }
 
-  if (this.isModified("password"))
-    this.password = await bcrypt.hash(this.password, 10);
+  if (!this.isModified("password")) next();
 
-  next();
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 // Schema statics

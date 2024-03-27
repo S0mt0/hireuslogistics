@@ -14,7 +14,7 @@ export const removeSchemaProps = (schemaProps: string[]) => {
   };
 };
 
-export const transformSchema = (schemaProps: string[]) => {
+export const transformSchema = (schemaProps?: string[]) => {
   return {
     virtuals: true,
     versionKey: false,
