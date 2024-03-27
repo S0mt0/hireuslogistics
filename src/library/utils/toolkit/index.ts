@@ -1,3 +1,6 @@
+import { envs } from "../../../config";
+import jwt from "jsonwebtoken";
+
 export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
     if (schemaProps) {
@@ -17,4 +20,26 @@ export const transformSchema = (schemaProps: string[]) => {
     versionKey: false,
     transform: removeSchemaProps(schemaProps),
   };
+};
+
+export const verifyJwtToken = (
+  token: string,
+  secret: string = envs.jwtAccessTokenSecret
+) => {
+  try {
+    const decoded = jwt.verify(token, secret);
+    return {
+      data: decoded,
+    };
+  } catch (err) {
+    let message = "Invalid Token. Please Login!";
+
+    if (err.message.includes("expired")) {
+      message = "Token Expired. Please Login!";
+    }
+
+    return {
+      error: message,
+    };
+  }
 };

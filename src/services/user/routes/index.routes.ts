@@ -1,11 +1,14 @@
 import { Router } from "express";
 
 import { validate } from "../../../library";
-import { UserSignUpDataValidationSchema } from "../validation-schema";
+import {
+  UserLoginDataValidationSchema,
+  UserSignUpDataValidationSchema,
+} from "../validation-schema";
 import { userController } from "../controller";
 
 /**
- * Unprotected routes for authentication.
+ * User registration and authentication routes
  * @access public
  * @returns User Routes
  */
@@ -15,5 +18,11 @@ export default (router: Router) => {
     "/auth/sign-up",
     validate(UserSignUpDataValidationSchema),
     userController.signUp
+  );
+  // login route
+  router.post(
+    "/auth/login",
+    validate(UserLoginDataValidationSchema),
+    userController.logIn
   );
 };

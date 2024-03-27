@@ -1,9 +1,7 @@
 import { NextFunction, Response } from "express";
-import jwt from "jsonwebtoken";
 
 import { CustomRequest } from "../../types";
-import { sendError } from "../../library";
-import { envs } from "../../config";
+import { sendError, verifyJwtToken } from "../../library";
 
 /**
  * Verify if user has correct access to resources that they try to access.
@@ -27,17 +25,11 @@ export const authenticator = (
   }
 
   const accessToken = authHeader.split(" ")[1];
+  const { data, error } = verifyJwtToken(accessToken);
 
-  const sessionUser = jwt.verify(
-    accessToken,
-    envs.jwtAccessTokenSecret
-  ) as jwt.JwtPayload;
+  if (error) sendError.unauthorizationError(error);
 
-  if (!sessionUser) {
-    sendError.unauthorizationError();
-  }
-
-  req.user = { userID: sessionUser?.userID };
+  if (typeof data !== "string") req.user = { userID: data?.userID };
 
   next();
 };

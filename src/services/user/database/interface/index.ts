@@ -7,7 +7,7 @@ export interface IUser {
   email: string;
   stateOfResidence: string;
   phone: string;
-  gender: string;
+  gender: "male" | "female";
   dob: Date;
   address: string;
   password: string;
@@ -29,7 +29,7 @@ export interface IUser {
 }
 
 export interface IUserMethods {
-  validatePassword: (candidatePassword: string) => Promise<boolean>;
+  verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
   createAccessToken: () => string;
 
@@ -41,7 +41,7 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
 
   findBySlug(slug: string): Promise<HydratedDocument<IUser, IUserMethods>>;
 
-  findAndIncludePassword(
-    condition: Partial<IUser>
+  findByEmailIncludePassword(
+    email: string
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }

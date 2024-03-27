@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { isAlpha, isEmail } from "validator";
 import ShortUniqueId from "short-unique-id";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import paginate from "mongoose-paginate-v2";
 import aggregatePaginate from "mongoose-aggregate-paginate-v2";
@@ -62,6 +62,10 @@ const userSchema = new mongoose.Schema<IUser>(
     gender: {
       type: String,
       // lowercase: true,
+      enum: {
+        values: ["male", "female"],
+        message: "Please choose a valid gender",
+      },
       trim: true,
     },
 
@@ -186,14 +190,12 @@ userSchema.statics.findBySlug = async function (slug) {
   return await this.findOne({ slug, deleted: false });
 };
 
-userSchema.statics.findAndIncludePassword = async function (
-  condition: Partial<IUser>
-) {
-  return await this.find(condition, "+password");
+userSchema.statics.findByEmailIncludePassword = async function (email: string) {
+  return await this.findOne({ email, deleted: false }).select("+password");
 };
 
 // Schema methods
-userSchema.methods.validatePassword = async function (password: string) {
+userSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 

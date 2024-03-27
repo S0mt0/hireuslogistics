@@ -1,3 +1,5 @@
+import bcrypt from "bcryptjs";
+
 import { IUser, IUserModel } from "../interface";
 import { sendError } from "../../../../library";
 import { User } from "../model";
@@ -14,6 +16,10 @@ export class UserService {
     this.userModel = userModel;
   }
 
+  /**
+   * @param data Registration data of type `IUser`
+   * @returns User Document
+   */
   public async createUser(data: IUser) {
     const userExists = await this.userModel.findOne({ email: data.email });
 
@@ -23,9 +29,33 @@ export class UserService {
       );
 
     const userDoc = await this.userModel.create(data);
-    this.user = userDoc.toJSON();
+    this.user = userDoc.toObject();
 
     return userDoc;
+  }
+
+  /**
+   * @note Authentication is the process of *verifying* the **identity** of a client making the request to the server. This `function` therefore is for validating the provided `data` against database.
+   * @param data *{ email, password }*
+   * @returns User Document
+   */
+  public async authenticate({
+    email,
+    password,
+  }: Pick<IUser, "email" | "password">) {
+    const foundUser = await this.userModel.findByEmailIncludePassword(email);
+
+    if (!foundUser)
+      sendError.unauthenticatedError(`Invalid email or password!`);
+
+    const passwordIsValid = await foundUser.verifyPassword(password);
+
+    if (!passwordIsValid)
+      sendError.unauthenticatedError(`Invalid email or password!`);
+
+    this.user = foundUser.toObject();
+
+    return foundUser;
   }
 }
 

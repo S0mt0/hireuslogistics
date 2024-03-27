@@ -41,5 +41,5 @@ export const errorHandler = (
 
   return res
     .status(status.INTERNAL_SERVER_ERROR)
-    .json({ success: false, message: err.name });
+    .json({ success: false, message: err });
 };
