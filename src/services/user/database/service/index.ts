@@ -31,13 +31,13 @@ export class UserService {
     const userDoc = await this.userModel.create(data);
     this.user = userDoc.toObject();
 
-    return userDoc;
+    return this.user;
   }
 
   /**
-   * @note Authentication is the process of *verifying* the **identity** of a client making the request to the server. This `function` therefore is for validating the provided `data` against database.
+   * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against database.
    * @param data *{ email, password }*
-   * @returns User Document
+   * @returns User Object and Access Token
    */
   public async authenticate({
     email,
@@ -55,7 +55,9 @@ export class UserService {
 
     this.user = foundUser.toObject();
 
-    return foundUser;
+    const accessToken = foundUser.createAccessToken();
+
+    return { user: this.user, accessToken };
   }
 }
 

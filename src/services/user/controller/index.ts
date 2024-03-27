@@ -38,15 +38,14 @@ export class UserController {
   public logIn = async (req: CustomRequest, res: Response) => {
     const payload = req.form as Pick<IUser, "email" | "password">;
 
-    const user = await this.service.authenticate(payload);
+    let { user, accessToken } = await this.service.authenticate(payload);
 
-    const accessToken = user.createAccessToken();
     res.setHeader("Authorization", accessToken);
 
     return res.status(status.OK).json({
       success: true,
       message: "Login successful",
-      data: { user, accessToken },
+      data: { user },
     });
   };
 }
