@@ -19,6 +19,7 @@ export default (router: Router) => {
     validate(UserSignUpDataValidationSchema),
     userController.signUp
   );
+
   // login route
   router.post(
     "/auth/login",
