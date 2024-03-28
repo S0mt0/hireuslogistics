@@ -41,7 +41,7 @@ export class UserController {
 
     const { user, accessToken } = await this.service.authenticate(payload);
 
-    res.setHeader("Authorization", accessToken);
+    res.setHeader("Authorization", `Bearer ${accessToken}`);
 
     return res.status(status.OK).json({
       success: true,

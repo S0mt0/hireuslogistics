@@ -47,7 +47,7 @@ const userSchema = new mongoose.Schema<IUser>(
       // lowercase: true,
       enum: {
         values: [...ng_states],
-        message: "Invalid State. Select A State In Nigeria!",
+        message: "Invalid State. Select a state in Nigeria!",
       },
     },
 

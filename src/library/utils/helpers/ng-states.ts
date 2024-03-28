@@ -953,8 +953,4 @@ export const ngStatesAndLgaData = [
   },
 ];
 
-export const getNigerianStates = () => {
-  return ngStatesAndLgaData.map(({ state }) => state);
-};
-
 export const ng_states = ngStatesAndLgaData.map(({ state }) => state);
