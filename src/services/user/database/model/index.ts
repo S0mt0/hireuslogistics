@@ -84,7 +84,6 @@ const userSchema = new mongoose.Schema<IUser>(
     password: {
       type: String,
       required: [true, "Password Is Required!"],
-      select: false,
     },
 
     work: {
@@ -154,7 +153,7 @@ const userSchema = new mongoose.Schema<IUser>(
   {
     timestamps: true,
     toObject: transformSchema(["password"]),
-    toJSON: transformSchema(),
+    toJSON: transformSchema(["password"]),
   }
 );
 

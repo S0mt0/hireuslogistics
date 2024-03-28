@@ -28,16 +28,15 @@ export class UserService {
         `User with email ${data.email} already exists, try again.`
       );
 
-    const userDoc = await this.userModel.create(data);
-    this.user = userDoc.toObject();
+    const user = await this.userModel.create(data);
 
-    return this.user;
+    return user;
   }
 
   /**
-   * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against database.
+   * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns User Object and Access Token
+   * @returns User Document and Access Token
    */
   public async authenticate({
     email,
@@ -53,11 +52,9 @@ export class UserService {
     if (!passwordIsValid)
       sendError.unauthenticatedError(`Invalid email or password!`);
 
-    this.user = foundUser.toObject();
-
     const accessToken = foundUser.createAccessToken();
 
-    return { user: this.user, accessToken };
+    return { user: foundUser, accessToken };
   }
 }
 

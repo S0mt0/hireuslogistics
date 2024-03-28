@@ -1,5 +1,6 @@
-import { envs } from "../../../config";
 import jwt from "jsonwebtoken";
+
+import { envs } from "../../../config";
 
 export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
