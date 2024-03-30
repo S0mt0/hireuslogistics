@@ -42,8 +42,7 @@ export class UserController {
 
     const mailOptions = emailVerificationTemplate(username, code);
 
-    const response = await mail.viaNodemailer({ ...mailOptions, to: email });
-    console.log("NODEMAILER: ", response);
+    await mail.viaNodemailer({ ...mailOptions, to: email });
 
     res.setHeader("Authorization", token);
 
@@ -60,20 +59,20 @@ export class UserController {
    */
   public verifyEmail = async (req: CustomRequest, res: Response) => {
     const { verification_code } = req.form as EmailVerify;
-    const authorization =
-      req.headers?.authorization || (req.headers?.Authorization as string);
+
+    const authorization = (req.headers?.authorization ||
+      req.headers?.Authorization) as string;
 
     if (!authorization || !authorization.startsWith("Bearer ")) {
-      sendError.unauthorizationError("No authorization token provided");
+      sendError.unauthorizationError(
+        "Request Header requires an 'Authorization' token."
+      );
     }
 
     const authToken = authorization.split(" ")[1];
     const { data, error } = verifyJwtToken(authToken);
 
-    if (error)
-      sendError.unauthorizationError(
-        "Request header lacks a valid authorization token"
-      );
+    if (error) sendError.unauthorizationError("Invalid authorization token.");
 
     const { code, email } = data as {
       code: string;
@@ -82,14 +81,14 @@ export class UserController {
 
     const foundUser = await this.userModel.findByEmail(email);
 
-    if (+verification_code !== +code)
-      sendError.unauthorizationError(
-        "Oops! That code was not a match, try again."
-      );
-
     if (!foundUser)
       sendError.notfoundError(
         "Sorry, we could not find this user in our database!"
+      );
+
+    if (+verification_code !== +code)
+      sendError.unauthorizationError(
+        "Oops! That code was not a match, try again."
       );
 
     foundUser.verified = true;

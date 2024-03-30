@@ -1,13 +1,4 @@
-import fs from "fs";
-import path from "path";
-import Handlebars from "handlebars";
 import moment from "moment";
-
-type ResetMailPayload = {
-  token?: string | number;
-  username: string;
-  platform: string;
-};
 
 export const emailVerificationTemplate = (
   username: string,
@@ -15,7 +6,7 @@ export const emailVerificationTemplate = (
   subject?: string
 ) => {
   return {
-    subject: subject || "Verify your account",
+    subject: subject || "Verify Your Account",
 
     text: `Hello ${username}! Welcome to the HireUs family. We are so thrilled to have you onboard! Please use the code, ${code}, to verify your email.`,
 
