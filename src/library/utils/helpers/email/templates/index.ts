@@ -229,12 +229,15 @@ export const resetPasswordTemplate = (
             </html>`,
   };
 };
-export const resetPasswordSuccessMail = (payload: {
-  username: string;
-  timestamp: Date | string;
-}) => {
+export const newPasswordSuccessTemplate = (
+  username: string,
+  subject?: string,
+  timestamp: Date = new Date()
+) => {
   return {
-    text: `Dear ${payload.username}, your password has been successfully updated. Timestamp: ${payload.timestamp}`,
+    subject: subject || "Password changed successfully",
+
+    text: `Dear ${username}, your password has been successfully updated. Timestamp: ${timestamp}`,
 
     html: ` <!doctype html>
             <html lang="en">
@@ -319,31 +322,26 @@ export const resetPasswordSuccessMail = (payload: {
                   <main>
                     <header>
                       <img
-                        src="https://res.cloudinary.com/doszbexiw/image/upload/v1703759856/Afrolay/logo-01_cjdnpu.png"
+                        src="https://res.cloudinary.com/doszbexiw/image/upload/v1711805286/HireUs_Logistics_Logo_hg21lo.png"
                         alt="logo"
                       />
                     </header>
                     <div class="body">
-                      <h1>Dear ${payload.username},</h1>
+                      <h1>Dear ${username},</h1>
                       <p>
                         You have successfully updated your login password on
-                        <strong>Afrolay&trade;.</strong>
-                      </p>
-                      <p>
-                        To continue, you can securely <a href="https://afrolay.vercel.app/sign-in">login here.</a>
+                        <strong>HireUs Logistics&trade;.</strong>
                       </p>
                       <p class="timestamp">
-                        <strong>Timestamp: </strong> ${moment(
-                          payload.timestamp
-                        ).format("MMMM Do YYYY, h:mm:ss a")}
+                        <strong>Timestamp: </strong> ${moment(timestamp).format(
+                          "MMMM Do YYYY, h:mm:ss a"
+                        )}
                       </p>
                     </div>
 
                     <div class="ps">
-                      <small>This message was intended for ${
-                        payload.username
-                      }. If you did not initiate a
-                        password reset on Afrolay&trade;, please ignore this email.</small>
+                      <small>This message was intended for ${username}. If you did not initiate a
+                        password update on HireUs Logistics&trade;, please ignore this email.</small>
                     </div>
                   </main>
                 </div>

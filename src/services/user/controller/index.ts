@@ -5,14 +5,20 @@ import { UserService, userService } from "../database/service";
 import { IUser, IUserModel } from "../database/interface";
 import { User } from "../database/model";
 
-import { CustomRequest, EmailVerify, UserLogin } from "../../../types";
+import {
+  CustomRequest,
+  EmailVerify,
+  PasswordReset,
+  UserLogin,
+} from "../../../types";
 import {
   Email,
   emailVerificationTemplate,
+  newPasswordSuccessTemplate,
   obscureEmail,
   resetPasswordTemplate,
   sendError,
-  verifyJwtToken,
+  verifyAuthorization,
 } from "../../../library";
 
 /**
@@ -61,17 +67,7 @@ export class UserController {
   public verifyEmail = async (req: CustomRequest, res: Response) => {
     const { verification_code } = req.form as EmailVerify;
 
-    const authorization = (req.headers?.authorization ||
-      req.headers?.Authorization) as string;
-
-    if (!authorization || !authorization.startsWith("Bearer ")) {
-      sendError.unauthorizationError(
-        "Request Header requires an 'Authorization' token."
-      );
-    }
-
-    const authToken = authorization.split(" ")[1];
-    const { data, error } = verifyJwtToken(authToken);
+    const { data, error } = verifyAuthorization(req);
 
     if (error) sendError.unauthorizationError("Invalid authorization token.");
 
@@ -145,7 +141,7 @@ export class UserController {
       return res.status(status.UNAUTHORIZED).json({
         success: false,
         message:
-          "Oops, it seams like that email is not registered with us. Try again.",
+          "Oops! It seems like that email is not registered with us. Try again.",
       });
     }
 
@@ -164,6 +160,134 @@ export class UserController {
     return res.status(status.OK).json({
       success: true,
       message: `A code has been sent to ${obscureEmail(email)}.`,
+    });
+  };
+
+  /**
+   * Reset-Password-Request Controller
+   * @route {GET} /api/v1/auth/resend-token
+   * @access public
+   */
+  public resendPasswordResetToken = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const { data, error } = verifyAuthorization(req);
+
+    if (error)
+      sendError.unauthorizationError("Your session expired, please try again.");
+
+    const { userID } = data as typeof req.user;
+
+    const foundUser = await this.userModel.findById(userID);
+
+    if (!foundUser) {
+      return res.status(status.UNAUTHORIZED).json({
+        success: false,
+        message: "Sorry, we could not find this user in our database!",
+      });
+    }
+
+    const { code, email, token } = foundUser.createResetPasswordToken();
+
+    const username = `${foundUser.firstName} ${foundUser.lastName}`;
+
+    const mailOptions = resetPasswordTemplate(username, code);
+
+    const mail = new Email();
+
+    await mail.viaNodemailer({ ...mailOptions, to: email });
+
+    res.setHeader("Authorization", token);
+
+    return res.status(status.OK).json({
+      success: true,
+      message: `A code has been sent to ${obscureEmail(email)}.`,
+    });
+  };
+
+  /**
+   * Controller verifies the reset-password code
+   * @route {POST} /api/v1/auth/verify-token
+   * @access public
+   */
+  public verifyPasswordResetToken = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const { password_reset_code } = req.form as { password_reset_code: string };
+
+    const { data, error } = verifyAuthorization(req);
+
+    if (error)
+      sendError.unauthorizationError("Your session expired, please try again.");
+
+    const { code, email, expiresAt } = data as {
+      code: number;
+      email: string;
+      expiresAt: number;
+    };
+
+    const foundUser = await this.userModel.findByEmail(email);
+
+    if (!foundUser) {
+      return res.status(status.UNAUTHORIZED).json({
+        success: false,
+        message:
+          "Oops! It seems like that email is not registered with us. Try again.",
+      });
+    }
+
+    if (+password_reset_code !== +code)
+      sendError.unauthorizationError(
+        "Oops! That code was not a match, try again."
+      );
+
+    if (Date.now() > expiresAt)
+      sendError.unauthorizationError("Sorry, that code expired. Try again.");
+
+    res.setHeader("Authorization", foundUser.createAccessToken());
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Voila! You can now create a new password.",
+    });
+  };
+
+  /**
+   * Reset password Controller
+   * @route {PATCH} /api/v1/auth/reset-password
+   * @access public
+   */
+  public resetPassword = async (req: CustomRequest, res: Response) => {
+    const { new_password } = req.form as PasswordReset;
+
+    const { data, error } = verifyAuthorization(req);
+
+    if (error)
+      sendError.unauthorizationError("Your session expired, please try again.");
+
+    const { userID } = data as typeof req.user;
+
+    const foundUser = await this.userModel.findById(userID).select("+password");
+
+    foundUser.password = new_password;
+    await foundUser.save();
+
+    const username = `${foundUser.firstName} ${foundUser.lastName}`;
+
+    const mailOptions = newPasswordSuccessTemplate(username);
+
+    const mail = new Email();
+
+    await mail.viaNodemailer({ ...mailOptions, to: foundUser.email });
+
+    res.setHeader("Authorization", foundUser.createAccessToken());
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Your password has been updated successfully. ",
+      data: { user: foundUser },
     });
   };
 }

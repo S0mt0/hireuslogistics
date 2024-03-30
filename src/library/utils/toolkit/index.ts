@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
 
 import { envs } from "../../../config";
+import { CustomRequest } from "../../../types";
+import { sendError } from "../../../library/errors";
 
 export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
@@ -76,4 +78,21 @@ export const obscureEmail = (email: any) => {
     const [name, domain] = email.split("@");
     return `${name[0]}${new Array(name.length).join("*")}@${domain}`;
   }
+};
+
+export const verifyAuthorization = (
+  req: CustomRequest,
+  errorMessage?: string
+) => {
+  const authorization = (req.headers?.authorization ||
+    req.headers?.Authorization) as string;
+
+  if (!authorization || !authorization.startsWith("Bearer ")) {
+    sendError.unauthorizationError(
+      errorMessage || "Request Header requires an 'Authorization' token."
+    );
+  }
+
+  const authToken = authorization.split(" ")[1];
+  return verifyJwtToken(authToken);
 };

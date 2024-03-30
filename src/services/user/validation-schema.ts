@@ -69,10 +69,37 @@ export const EmailVerificationDataValidationSchema = Joi.object({
 });
 
 /**
- * Joi Validation Schema to validate email verification payload using the `validate` validation middleware
+ * Joi Validation Schema to validate reset-password request payload using the `validate` validation middleware
  */
 export const ResetPasswordRequestDataValidationSchema = Joi.object({
   email: Joi.string().trim().required(),
+});
+
+/**
+ * Joi Validation Schema to validate verify-reset-password request payload using the `validate` validation middleware
+ */
+export const VerifyPasswordRequestDataValidationSchema = Joi.object({
+  password_reset_code: Joi.string().trim().required(),
+});
+
+/**
+ * Joi Validation Schema to validate new-password payload using the `validate` validation middleware
+ */
+export const NewPasswordRequestDataValidationSchema = Joi.object({
+  new_password: joiPassword
+    .string()
+    .min(6)
+    .minOfSpecialCharacters(1)
+    .minOfLowercase(1)
+    .minOfUppercase(1)
+    .minOfNumeric(1)
+    .noWhiteSpaces()
+    .onlyLatinCharacters()
+    .doesNotInclude(["password", "Password"])
+    .max(30)
+    .required(),
+
+  confirm_password: Joi.string().valid(Joi.ref("new_password")).required(),
 });
 
 /**

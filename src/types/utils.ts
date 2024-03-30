@@ -15,3 +15,8 @@ export interface EmailVerify {
 }
 
 export type UserLogin = Pick<IUser, "email" | "password">;
+
+export interface PasswordReset {
+  new_password: string;
+  confirm_password: string;
+}
