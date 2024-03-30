@@ -1,6 +1,8 @@
 import Joi from "joi";
 import { joiPasswordExtendCore, type JoiPasswordExtend } from "joi-password";
 
+import { business_category, ng_states } from "../../library";
+
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 
 /**
@@ -11,8 +13,11 @@ export const UserSignUpDataValidationSchema = Joi.object({
   email: Joi.string().email().required(),
   firstName: Joi.string().trim().required(),
   lastName: Joi.string().trim().required(),
-  stateOfResidence: Joi.string().trim().required(),
-  phone: Joi.string().trim().required(),
+  stateOfResidence: Joi.string()
+    .trim()
+    .valid(...ng_states)
+    .required(),
+  phone: Joi.string().trim().min(10).max(15).required(),
 
   password: joiPassword
     .string()
@@ -27,10 +32,24 @@ export const UserSignUpDataValidationSchema = Joi.object({
     .max(30)
     .required(),
 
+  account_type: Joi.string().valid("personal", "vendor").default("personal"),
+  business_name: Joi.when("account_type", {
+    is: "vendor",
+    then: Joi.string().required(),
+    otherwise: Joi.string().optional(),
+  }),
+
+  business_category: Joi.when("account_type", {
+    is: "vendor",
+    then: Joi.string()
+      .valid(...business_category)
+      .required(),
+    otherwise: Joi.string().optional(),
+  }),
+
   // optional properties
-  gender: Joi.string().valid("male", "female").trim().optional(),
+  gender: Joi.string().trim().valid("male", "female").optional(),
   referrer: Joi.string().trim().optional(),
-  dob: Joi.date().optional(),
 })
   .unknown(true)
   .required();
@@ -44,25 +63,23 @@ export const UserLoginDataValidationSchema = Joi.object({
 });
 
 /**
+ * Joi Validation Schema to validate email verification payload using the `validate` validation middleware
+ */
+export const EmailVerificationDataValidationSchema = Joi.object({
+  verification_code: Joi.string().trim().required(),
+});
+
+/**
  * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware
  */
 export const UserImageFileValidationSchema = Joi.object({
   avatar: Joi.object({
     filename: Joi.string(),
-    fieldName: Joi.string().required(),
-    originalFilename: Joi.string().required(),
     path: Joi.string().required(),
-    headers: Joi.object({
-      "content-disposition": Joi.string().required(),
-      "content-type": Joi.string()
-        .valid("image/jpeg", "image/jpg", "image/gif", "image/png")
-        .required(),
-    }).required(),
-    size: Joi.number().max(5000000).required(), // Max of 5 megabytes(MB) per image
-    name: Joi.string().required(),
-    type: Joi.string()
+    contentType: Joi.string()
       .valid("image/jpeg", "image/jpg", "image/gif", "image/png")
       .required(),
-    bytes: Joi.number(),
+    length: Joi.number().required(),
+    bytes: Joi.array<number>(),
   }),
 });

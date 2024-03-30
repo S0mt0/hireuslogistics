@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { IUser, IUserModel } from "../interface";
 import { sendError } from "../../../../library";
 import { User } from "../model";
+import { UserLogin } from "../../../../types";
 
 /**
  * User Class.
@@ -10,7 +11,6 @@ import { User } from "../model";
  */
 export class UserService {
   public libName = "User";
-  public user: null | IUser = null;
 
   constructor(private userModel: IUserModel = User) {
     this.userModel = userModel;
@@ -18,7 +18,7 @@ export class UserService {
 
   /**
    * @param data Registration data of type `IUser`
-   * @returns User Document
+   * @returns username, email, email verification code, and Access Token
    */
   public async createUser(data: IUser) {
     const userExists = await this.userModel.findOne({ email: data.email });
@@ -30,7 +30,9 @@ export class UserService {
 
     const user = await this.userModel.create(data);
 
-    return user;
+    const verificationData = user.createEmailVerificationToken(4);
+
+    return verificationData;
   }
 
   /**
@@ -38,10 +40,7 @@ export class UserService {
    * @param data *{ email, password }*
    * @returns User Document and Access Token
    */
-  public async authenticate({
-    email,
-    password,
-  }: Pick<IUser, "email" | "password">) {
+  public async authenticate({ email, password }: UserLogin) {
     const foundUser = await this.userModel.findByEmailIncludePassword(email);
 
     if (!foundUser)

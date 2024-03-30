@@ -35,8 +35,8 @@ if (envs.env === "production") {
 }
 
 app.use(formData.parse());
-app.use(express.urlencoded({ extended: true, limit: "50kb" }));
-app.use(express.json({ limit: "5mb", type: "application/json" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+app.use(express.json({ limit: "10mb", type: "application/json" }));
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());
