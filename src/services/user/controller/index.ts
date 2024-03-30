@@ -1,17 +1,30 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import { CustomRequest } from "../../../types";
 import { UserService, userService } from "../database/service";
-import { IUser } from "../database/interface";
+import { IUser, IUserModel } from "../database/interface";
+import { User } from "../database/model";
+
+import { CustomRequest, EmailVerify, UserLogin } from "../../../types";
+import {
+  Email,
+  emailVerificationTemplate,
+  obscureEmail,
+  sendError,
+  verifyJwtToken,
+} from "../../../library";
 
 /**
  * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
  * @description User Controller Class containing several user route controllers/handlers
  */
 export class UserController {
-  constructor(private service: UserService = userService) {
+  constructor(
+    private userModel: IUserModel = User,
+    private service: UserService = userService
+  ) {
     this.service = service;
+    this.userModel = userModel;
   }
 
   /**
@@ -22,12 +35,73 @@ export class UserController {
   public signUp = async (req: CustomRequest, res: Response) => {
     const payload = req.form as IUser;
 
-    const user = await this.service.createUser(payload);
+    const { code, email, token, username } =
+      await this.service.createUser(payload);
+
+    const mail = new Email();
+
+    const mailOptions = emailVerificationTemplate(username, code);
+
+    const response = await mail.viaNodemailer({ ...mailOptions, to: email });
+    console.log("NODEMAILER: ", response);
+
+    res.setHeader("Authorization", token);
 
     return res.status(status.CREATED).json({
       success: true,
-      message: "Registration successful",
-      data: { user },
+      message: `Registration successful. Verify your email with the code that was sent to ${obscureEmail(email)}.`,
+    });
+  };
+
+  /**
+   * User Email Verification Controller
+   * @route {POST} /api/v1/auth/verify-email
+   * @access public
+   */
+  public verifyEmail = async (req: CustomRequest, res: Response) => {
+    const { verification_code } = req.form as EmailVerify;
+    const authorization =
+      req.headers?.authorization || (req.headers?.Authorization as string);
+
+    if (!authorization || !authorization.startsWith("Bearer ")) {
+      sendError.unauthorizationError("No authorization token provided");
+    }
+
+    const authToken = authorization.split(" ")[1];
+    const { data, error } = verifyJwtToken(authToken);
+
+    if (error)
+      sendError.unauthorizationError(
+        "Request header lacks a valid authorization token"
+      );
+
+    const { code, email } = data as {
+      code: string;
+      email: string;
+    };
+
+    const foundUser = await this.userModel.findByEmail(email);
+
+    if (+verification_code !== +code)
+      sendError.unauthorizationError(
+        "Oops! That code was not a match, try again."
+      );
+
+    if (!foundUser)
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database!"
+      );
+
+    foundUser.verified = true;
+
+    await foundUser.save();
+
+    res.setHeader("Authorization", foundUser.createAccessToken());
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Your email has been successfully verified.",
+      data: { user: foundUser },
     });
   };
 
@@ -37,16 +111,23 @@ export class UserController {
    * @access public
    */
   public logIn = async (req: CustomRequest, res: Response) => {
-    const payload = req.form as Pick<IUser, "email" | "password">;
+    const payload = req.form as UserLogin;
 
     const { user, accessToken } = await this.service.authenticate(payload);
+
+    if (!user.verified) {
+      return res.status(status.UNAUTHORIZED).json({
+        success: false,
+        message: `Verify your email with the code that was sent to ${obscureEmail(user.email)}.`,
+      });
+    }
 
     res.setHeader("Authorization", accessToken);
 
     return res.status(status.OK).json({
       success: true,
       message: "Login successful",
-      data: { user, accessToken },
+      data: { user },
     });
   };
 }

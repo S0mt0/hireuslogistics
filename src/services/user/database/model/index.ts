@@ -7,7 +7,12 @@ import paginate from "mongoose-paginate-v2";
 import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 import { IUser, IUserModel } from "../interface";
-import { ng_states, transformSchema } from "../../../../library";
+import {
+  ng_states,
+  transformSchema,
+  business_category,
+  getRandomNumbers,
+} from "../../../../library";
 import { envs } from "../../../../config";
 
 const userSchema = new mongoose.Schema<IUser>(
@@ -19,7 +24,6 @@ const userSchema = new mongoose.Schema<IUser>(
       minlength: 3,
       maxlength: 40,
       trim: true,
-      // lowercase: true,
     },
 
     lastName: {
@@ -29,7 +33,6 @@ const userSchema = new mongoose.Schema<IUser>(
       minlength: 3,
       maxlength: 20,
       trim: true,
-      // lowercase: true,
     },
 
     email: {
@@ -37,19 +40,39 @@ const userSchema = new mongoose.Schema<IUser>(
       required: true,
       validate: [isEmail, "User Must Have A Valid Email Address!"],
       unique: true,
-      // lowercase: true,
     },
 
     stateOfResidence: {
       type: String,
-      required: [true, "State Of Residence Is Required!"],
+      required: [true, "State of residence is required!"],
       trim: true,
-      // lowercase: true,
       enum: {
-        values: [...ng_states],
-        message: "Invalid State. Select A State In Nigeria!",
+        values: ng_states,
+        message: "Select a state in Nigeria!",
       },
     },
+
+    account_type: {
+      type: String,
+      required: [true, "Specify an account type!"],
+      trim: true,
+      enum: {
+        values: ["personal", "vendor"],
+        message: "Account type can be either 'personal', or 'vendor'",
+      },
+      default: "personal",
+    },
+
+    business_category: {
+      type: String,
+      trim: true,
+      enum: {
+        values: business_category,
+        message: "Unsupported business category!",
+      },
+    },
+
+    products: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
 
     phone: {
       type: String,
@@ -61,7 +84,6 @@ const userSchema = new mongoose.Schema<IUser>(
 
     gender: {
       type: String,
-      // lowercase: true,
       enum: {
         values: ["male", "female"],
         message: "Please choose a valid gender",
@@ -69,15 +91,8 @@ const userSchema = new mongoose.Schema<IUser>(
       trim: true,
     },
 
-    dob: {
-      type: Date,
-      trim: true,
-      default: Date.now(),
-    },
-
     address: {
       type: String,
-      // lowercase: true,
       trim: true,
     },
 
@@ -86,48 +101,31 @@ const userSchema = new mongoose.Schema<IUser>(
       required: [true, "Password Is Required!"],
     },
 
-    work: {
-      type: Boolean,
-      default: false,
-    },
-
     verified: {
       type: Boolean,
       default: false,
     },
 
-    image: {
+    avatar: {
       type: String,
       trim: true,
       default: "",
-    },
-
-    selfie: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-
-    deleted: {
-      type: Boolean,
-      default: false,
-    },
-
-    deletedAt: {
-      type: Date,
     },
 
     slug: {
       type: String,
       trim: true,
-      // lowercase: true,
       unique: true,
     },
 
     referrer: {
       type: String,
       trim: true,
-      // lowercase: true,
+    },
+
+    business_name: {
+      type: String,
+      trim: true,
     },
 
     location: {
@@ -143,10 +141,6 @@ const userSchema = new mongoose.Schema<IUser>(
     latitude: {
       type: Number,
       trim: true,
-    },
-
-    deviceToken: {
-      type: String,
     },
   },
 
@@ -180,15 +174,19 @@ userSchema.pre("save", async function (next) {
 
 // Schema statics
 userSchema.statics.findByEmail = async function (email) {
-  return await this.findOne({ email, deleted: false });
+  return await this.findOne({ email });
 };
 
 userSchema.statics.findBySlug = async function (slug) {
-  return await this.findOne({ slug, deleted: false });
+  return await this.findOne({ slug });
 };
 
-userSchema.statics.findByEmailIncludePassword = async function (email: string) {
-  return await this.findOne({ email, deleted: false }).select("+password");
+userSchema.statics.findByReferrer = async function (referrer) {
+  return await this.findOne({ referrer });
+};
+
+userSchema.statics.findByEmailIncludePassword = async function (email) {
+  return await this.findOne({ email }).select("+password");
 };
 
 // Schema methods
@@ -197,15 +195,40 @@ userSchema.methods.verifyPassword = async function (password: string) {
 };
 
 userSchema.methods.createAccessToken = function () {
-  return jwt.sign({ userID: this._id }, envs.jwtAccessTokenSecret, {
-    expiresIn: envs.jwtAccessTokenExpiration,
+  return jwt.sign({ userID: this._id }, envs.jwtSecret, {
+    expiresIn: envs.jwtExpiration,
   });
 };
 
-userSchema.methods.createRefreshToken = function () {
-  return jwt.sign({ userID: this._id }, envs.jwtRefreshTokenSecret, {
-    expiresIn: envs.jwtRefreshTokenExpiration,
+userSchema.methods.createResetPasswordToken = function (
+  length?: number,
+  exp?: number
+) {
+  const { code, expiresAt } = getRandomNumbers(length, exp);
+
+  const data = { code, expiresAt, email: this.email };
+
+  const token = jwt.sign(data, envs.jwtSecret, {
+    expiresIn: expiresAt.toString() || envs.jwtExpiration,
   });
+
+  return { ...data, token };
+};
+
+userSchema.methods.createEmailVerificationToken = function (length?: number) {
+  const { code } = getRandomNumbers(length);
+
+  const data = {
+    code,
+    email: this.email,
+    username: `${this.firstName} ${this.lastName}`,
+  };
+
+  const token = jwt.sign(data, envs.jwtSecret, {
+    expiresIn: "365 days",
+  });
+
+  return { ...data, token };
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);

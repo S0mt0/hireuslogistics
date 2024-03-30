@@ -17,16 +17,16 @@ const schema = Joi.object({
     .default("development"),
   PORT: Joi.number().required(),
 
-  JWT_ACCESS_TOKEN_SECRET: Joi.string().required(),
-  JWT_ACCESS_TOKEN_EXPIRATION: Joi.string().required(),
-
-  JWT_REFRESH_TOKEN_SECRET: Joi.string().required(),
-  JWT_REFRESH_TOKEN_EXPIRATION: Joi.string().required(),
+  JWT_SECRET: Joi.string().required(),
+  JWT_EXPIRATION: Joi.string().required(),
 
   DB_URL: Joi.string().required().description("Database connection URL"),
   DB_SECURE: Joi.boolean().default(false),
 
   DEBUG: Joi.boolean().default(false),
+
+  GOOGLE_AUTH_PASSWORD: Joi.string(),
+  GOOGLE_AUTH_USER: Joi.string(),
 
   CLOUDINARY_CLOUD_NAME: Joi.string(),
   CLOUDINARY_API_KEY: Joi.string(),
@@ -46,16 +46,14 @@ if (error) throw error;
 export const env = value.NODE_ENV as "development" | "production" | "test";
 export const port = value?.PORT as string;
 
+export const googleAuthUser = value?.GOOGLE_AUTH_USER as string;
+export const googleAuthPassword = value?.GOOGLE_AUTH_PASSWORD as string;
+
 export const dbURL = value.DB_URL as string;
 export const dbSecure = value.DB_SECURE as boolean;
 
-export const jwtAccessTokenSecret = value.JWT_ACCESS_TOKEN_SECRET as string;
-export const jwtRefreshTokenSecret = value.JWT_REFRESH_TOKEN_SECRET as string;
-
-export const jwtAccessTokenExpiration =
-  value.JWT_ACCESS_TOKEN_EXPIRATION as string;
-export const jwtRefreshTokenExpiration =
-  value.JWT_REFRESH_TOKEN_EXPIRATION as string;
+export const jwtSecret = value.JWT_SECRET as string;
+export const jwtExpiration = value.JWT_EXPIRATION as string;
 
 export const cloudinaryCloudName = value.CLOUDINARY_CLOUD_NAME as string;
 export const cloudinaryApiKey = value.CLOUDINARY_API_KEY as string;
