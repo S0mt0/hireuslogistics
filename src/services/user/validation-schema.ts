@@ -35,8 +35,8 @@ export const UserSignUpDataValidationSchema = Joi.object({
   account_type: Joi.string().valid("personal", "vendor").default("personal"),
   business_name: Joi.when("account_type", {
     is: "vendor",
-    then: Joi.string().required(),
-    otherwise: Joi.string().optional(),
+    then: Joi.string().trim().required(),
+    otherwise: Joi.string().trim().optional(),
   }),
 
   business_category: Joi.when("account_type", {
@@ -49,7 +49,6 @@ export const UserSignUpDataValidationSchema = Joi.object({
 
   // optional properties
   gender: Joi.string().trim().valid("male", "female").optional(),
-  referrer: Joi.string().trim().optional(),
 })
   .unknown(true)
   .required();
@@ -67,6 +66,13 @@ export const UserLoginDataValidationSchema = Joi.object({
  */
 export const EmailVerificationDataValidationSchema = Joi.object({
   verification_code: Joi.string().trim().required(),
+});
+
+/**
+ * Joi Validation Schema to validate email verification payload using the `validate` validation middleware
+ */
+export const ResetPasswordRequestDataValidationSchema = Joi.object({
+  email: Joi.string().trim().required(),
 });
 
 /**

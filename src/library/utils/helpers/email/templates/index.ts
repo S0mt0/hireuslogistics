@@ -115,12 +115,15 @@ export const emailVerificationTemplate = (
   };
 };
 
-export const resetPasswordMail = (payload: {
-  username: string;
-  otp: number;
-}) => {
+export const resetPasswordTemplate = (
+  username: string,
+  code: number,
+  subject?: string
+) => {
   return {
-    text: `Dear ${payload.username}, you requested to reset your password on Afrolay. Use the 6-digit token below to initiate a password reset.`,
+    subject: subject || "Reset your password",
+
+    text: `Dear ${username}, you requested to reset your password on HireUs Logistics. Use the 4-digit token below to initiate a password reset.`,
 
     html: ` <!doctype html>
             <html lang="en">
@@ -200,25 +203,25 @@ export const resetPasswordMail = (payload: {
                 <div class="container">
                   <main>
                     <header>
-                      <img
-                        src="https://res.cloudinary.com/doszbexiw/image/upload/v1703759856/Afrolay/logo-01_cjdnpu.png"
-                        alt="logo"
-                      />
+                        <img
+                            src="https://res.cloudinary.com/doszbexiw/image/upload/v1711805286/HireUs_Logistics_Logo_hg21lo.png"
+                            alt="logo"
+                        />
                     </header>
                     <div class="body">
-                      <h1>Dear ${payload.username},</h1>
+                      <h1>Dear ${username},</h1>
                       <p>
                         You requested to reset your password on
-                        <strong>Afrolay&trade;.</strong> Use the 6-digit code below to
+                        <strong>HireUs Logistics&trade;.</strong> Use the 4-digit code below to
                         initiate a password reset.
                       </p>
-                      <h3>${payload.otp}</h3>
+                      <h3>${code}</h3>
                       <p>This code is valid for the next 15 minutes.</p>
                     </div>
 
                     <div class="ps">
-                      <small>This message was intended for ${payload.username}. If you did not request a
-                        password reset from Afrolay&trade;, please ignore this email.</small>
+                      <small>This message was intended for ${username}. If you did not request a
+                        password reset from HireUs Logistics&trade;, please ignore this email.</small>
                     </div>
                   </main>
                 </div>

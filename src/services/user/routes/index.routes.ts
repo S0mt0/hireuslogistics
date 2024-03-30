@@ -5,6 +5,7 @@ import {
   UserLoginDataValidationSchema,
   UserSignUpDataValidationSchema,
   EmailVerificationDataValidationSchema,
+  ResetPasswordRequestDataValidationSchema,
 } from "../validation-schema";
 import { userController } from "../controller";
 
@@ -32,5 +33,12 @@ export default (router: Router) => {
     "/auth/login",
     validate(UserLoginDataValidationSchema),
     userController.logIn
+  );
+
+  // forgot password route
+  router.post(
+    "/auth/forgot-password",
+    validate(ResetPasswordRequestDataValidationSchema),
+    userController.resetPasswordRequest
   );
 };

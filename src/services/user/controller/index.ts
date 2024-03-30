@@ -10,6 +10,7 @@ import {
   Email,
   emailVerificationTemplate,
   obscureEmail,
+  resetPasswordTemplate,
   sendError,
   verifyJwtToken,
 } from "../../../library";
@@ -127,6 +128,42 @@ export class UserController {
       success: true,
       message: "Login successful",
       data: { user },
+    });
+  };
+
+  /**
+   * Reset-Password-Request Controller
+   * @route {POST} /api/v1/auth/forgot-passord
+   * @access public
+   */
+  public resetPasswordRequest = async (req: CustomRequest, res: Response) => {
+    const payload = req.form as { email: string };
+
+    const foundUser = await this.userModel.findByEmail(payload.email);
+
+    if (!foundUser) {
+      return res.status(status.UNAUTHORIZED).json({
+        success: false,
+        message:
+          "Oops, it seams like that email is not registered with us. Try again.",
+      });
+    }
+
+    const { code, email, token } = foundUser.createResetPasswordToken();
+
+    const username = `${foundUser.firstName} ${foundUser.lastName}`;
+
+    const mailOptions = resetPasswordTemplate(username, code);
+
+    const mail = new Email();
+
+    await mail.viaNodemailer({ ...mailOptions, to: email });
+
+    res.setHeader("Authorization", token);
+
+    return res.status(status.OK).json({
+      success: true,
+      message: `A code has been sent to ${obscureEmail(email)}.`,
     });
   };
 }
