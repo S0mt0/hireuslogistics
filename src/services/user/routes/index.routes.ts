@@ -45,7 +45,7 @@ export default (router: Router) => {
   );
 
   // resend password-reset token route
-  router.get("/auth/verify-token", userController.resendPasswordResetToken);
+  router.get("/auth/resend-token", userController.resendPasswordResetToken);
 
   // password-reset route
   router.patch(
