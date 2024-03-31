@@ -189,6 +189,10 @@ userSchema.statics.findByEmailIncludePassword = async function (email) {
   return await this.findOne({ email }).select("+password");
 };
 
+userSchema.statics.findByIdIncludePassword = async function (_id) {
+  return await this.findOne({ _id }).select("+password");
+};
+
 // Schema methods
 userSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);

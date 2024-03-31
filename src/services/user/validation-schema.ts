@@ -1,6 +1,8 @@
 import Joi from "joi";
 import { joiPasswordExtendCore, type JoiPasswordExtend } from "joi-password";
 
+const joiPhone = Joi.extend(require("joi-phone-number"));
+
 import { business_category, ng_states } from "../../library";
 
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
@@ -10,7 +12,7 @@ const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
  */
 export const UserSignUpDataValidationSchema = Joi.object({
   // required properties
-  email: Joi.string().email().required(),
+  email: Joi.string().email({ minDomainSegments: 2 }).required(),
   firstName: Joi.string().trim().required(),
   lastName: Joi.string().trim().required(),
   stateOfResidence: Joi.string()
@@ -72,10 +74,10 @@ export const EmailVerificationDataValidationSchema = Joi.object({
  * Joi Validation Schema to validate reset-password request payload using the `validate` validation middleware
  */
 export const ResetPasswordRequestDataValidationSchema = Joi.object({
-  email: Joi.string().trim().required(),
+  email: Joi.string().email({ minDomainSegments: 2 }).required(),
 });
 
-/**
+/**\
  * Joi Validation Schema to validate verify-reset-password request payload using the `validate` validation middleware
  */
 export const VerifyPasswordRequestDataValidationSchema = Joi.object({
@@ -99,8 +101,8 @@ export const NewPasswordRequestDataValidationSchema = Joi.object({
     .max(30)
     .required(),
 
-  confirm_password: Joi.string().valid(Joi.ref("new_password")).required(),
-});
+  confirm_password: Joi.ref("new_password"),
+}).with("new_password", "confirm_password");
 
 /**
  * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware

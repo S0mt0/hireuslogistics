@@ -145,7 +145,7 @@ export class UserController {
       });
     }
 
-    const { code, email, token } = foundUser.createResetPasswordToken();
+    const { code, email, token } = foundUser.createResetPasswordToken(4);
 
     const username = `${foundUser.firstName} ${foundUser.lastName}`;
 
@@ -264,12 +264,14 @@ export class UserController {
 
     const { data, error } = verifyAuthorization(req);
 
-    if (error)
-      sendError.unauthorizationError("Your session expired, please try again.");
-
     const { userID } = data as typeof req.user;
 
-    const foundUser = await this.userModel.findById(userID).select("+password");
+    if (error || !userID)
+      sendError.unauthorizationError("Your session expired, please try again.");
+
+    const foundUser = await this.userModel.findByIdIncludePassword(userID);
+
+    if (!foundUser) sendError.unauthorizationError();
 
     foundUser.password = new_password;
     await foundUser.save();

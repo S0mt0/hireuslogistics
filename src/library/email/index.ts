@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 
-import { MailOptions } from "../../../../types";
-import { envs } from "../../../../config";
+import { MailOptions } from "../../types";
+import { envs } from "../../config";
 
 /**
  * Class containing methods for sending mail using several mailing services like nodemailer, and sendInBlue etc.

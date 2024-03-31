@@ -85,4 +85,8 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
   findByEmailIncludePassword(
     email: string
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
+
+  findByIdIncludePassword(
+    _id: string
+  ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }

@@ -1,12 +1,19 @@
 import moment from "moment";
 
+/**
+ * Content of the mail sent after a user registers containing the verificatio code that they'll be using to verify their email account
+ * @param username Receiver's username
+ * @param code Email verification code
+ * @param subject Subject of the message
+ * @returns {Object} HTML, text, and subject of the email
+ */
 export const emailVerificationTemplate = (
   username: string,
   code: number,
   subject?: string
 ) => {
   return {
-    subject: subject || "Verify Your Account",
+    subject: subject || "Verify your account",
 
     text: `Hello ${username}! Welcome to the HireUs family. We are so thrilled to have you onboard! Please use the code, ${code}, to verify your email.`,
 
@@ -115,6 +122,13 @@ export const emailVerificationTemplate = (
   };
 };
 
+/**
+ * Content of the mail sent after a user requests to change their password. This email contains the verification code used to initiate a psasword reset
+ * @param username Receiver's username
+ * @param code Email verification code
+ * @param subject Subject of the message
+ * @returns {Object} HTML, text, and subject of the email
+ */
 export const resetPasswordTemplate = (
   username: string,
   code: number,
@@ -229,6 +243,14 @@ export const resetPasswordTemplate = (
             </html>`,
   };
 };
+
+/**
+ * Content of the mail sent after a user rsuccessfully changes or updates their password.
+ * @param username Receiver's username
+ * @param subject Subject of the message
+ * @param timestamp Date object
+ * @returns {Object} HTML, text, and subject of the email
+ */
 export const newPasswordSuccessTemplate = (
   username: string,
   subject?: string,
