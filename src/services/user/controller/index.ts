@@ -11,6 +11,7 @@ import {
   PasswordReset,
   UserLogin,
 } from "../../../types";
+
 import {
   Email,
   emailVerificationTemplate,
@@ -174,10 +175,10 @@ export class UserController {
   ) => {
     const { data, error } = verifyAuthorization(req);
 
-    if (error)
-      sendError.unauthorizationError("Your session expired, please try again.");
-
     const { userID } = data as typeof req.user;
+
+    if (error || !userID)
+      sendError.unauthorizationError("Your session expired, please try again.");
 
     const foundUser = await this.userModel.findById(userID);
 

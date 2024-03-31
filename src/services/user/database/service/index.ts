@@ -1,5 +1,3 @@
-import bcrypt from "bcryptjs";
-
 import { IUser, IUserModel } from "../interface";
 import { sendError } from "../../../../library";
 import { User } from "../model";

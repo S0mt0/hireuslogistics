@@ -112,9 +112,9 @@ export const UserImageFileValidationSchema = Joi.object({
     filename: Joi.string(),
     path: Joi.string().required(),
     contentType: Joi.string()
-      .valid("image/jpeg", "image/jpg", "image/gif", "image/png")
+      .valid("image/jpeg", "image/jpg", "image/png")
       .required(),
     length: Joi.number().required(),
-    bytes: Joi.array<number>(),
+    bytes: Joi.array<number>().required(),
   }),
 });

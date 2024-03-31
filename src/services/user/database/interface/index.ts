@@ -2,7 +2,7 @@ import { HydratedDocument, Model } from "mongoose";
 
 import { IProduct } from "../../../../services/riders/database/interface";
 
-type business_category =
+type BusinessCategory =
   | "food & beverage"
   | "retail"
   | "health & beauty"
@@ -38,7 +38,7 @@ export interface IUser {
   password: string;
   account_type: "personal" | "vendor";
   business_name: string;
-  business_category: business_category;
+  business_category: BusinessCategory;
   products: IProduct[];
   slug: string;
   referrer: string;
@@ -53,7 +53,7 @@ export interface IUser {
 export interface IUserMethods {
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
-  createAccessToken: () => string;
+  createAccessToken: (expiresAt?: number) => string;
 
   createResetPasswordToken: (
     length?: number,

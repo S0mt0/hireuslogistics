@@ -198,9 +198,9 @@ userSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-userSchema.methods.createAccessToken = function () {
+userSchema.methods.createAccessToken = function (expiresAt?: number) {
   return jwt.sign({ userID: this._id }, envs.jwtSecret, {
-    expiresIn: envs.jwtExpiration,
+    expiresIn: expiresAt || envs.jwtExpiration,
   });
 };
 
