@@ -62,6 +62,8 @@ export function getRandomNumbers(length: number = 6, exp: number = 15) {
     code += characters[randomIndex];
   }
 
+  if (code.startsWith("0") || code.endsWith("0")) getRandomNumbers();
+
   //set code expiration
   const expiresAt = Date.now() + exp * 60 * 1000; // by default, code expires 15 minutes after it's generated.
 

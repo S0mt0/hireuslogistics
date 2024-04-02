@@ -17,8 +17,8 @@ export const authenticator = (
   res: Response,
   next: NextFunction
 ) => {
-  const authHeader =
-    req.headers?.authorization || (req.headers?.Authorization as string);
+  const authHeader = (req.headers?.authorization ||
+    req.headers?.Authorization) as string;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     sendError.unauthorizationError("No access token provided");

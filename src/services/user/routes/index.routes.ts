@@ -1,8 +1,10 @@
-import { Router } from "express";
+import { Router, Response } from "express";
 
 import { validate } from "../../../library";
 import * as _ from "../validation-schema";
 import { userController } from "../controller";
+import { CustomRequest } from "../../../types";
+import { cloudinary } from "../../../config";
 
 /**
  * User registration and authentication routes
@@ -33,7 +35,7 @@ export default (router: Router) => {
   // forgot password route
   router.post(
     "/auth/forgot-password",
-    validate(_.ResetPasswordRequestDataValidationSchema),
+    validate(_.EmailDataValidationSchema),
     userController.resetPasswordRequest
   );
 
@@ -47,10 +49,32 @@ export default (router: Router) => {
   // resend password-reset token route
   router.get("/auth/resend-token", userController.resendPasswordResetToken);
 
+  // resend verify-email token route
+  router.get(
+    "/auth/verify/resend-token",
+    userController.resendVerifyEmailToken
+  );
+
   // password-reset route
   router.patch(
     "/auth/reset-password",
     validate(_.NewPasswordRequestDataValidationSchema),
     userController.resetPassword
+  );
+
+  // password-reset route
+  router.patch(
+    "/upload",
+    validate(_.UserImageFileValidationSchema),
+    async (req: CustomRequest, res: Response) => {
+      const _ = req.form;
+      const result = await cloudinary.uploader.upload_large(_.path, {
+        resource_type: "image",
+        public_id: _.fileName, // Optional: Specify the desired public ID
+        chunk_size: _.length, // Specify chunk size for large files
+      });
+
+      res.status(200).json({ data: result });
+    }
   );
 };

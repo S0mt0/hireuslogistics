@@ -121,6 +121,123 @@ export const emailVerificationTemplate = (
               </html>`,
   };
 };
+/**
+ * Content of the mail sent when a user requests for email verification token to be resent
+ * @param username Receiver's username
+ * @param code Email verification code
+ * @param subject Subject of the message
+ * @returns {Object} HTML, text, and subject of the email
+ */
+export const emailVerificationResendTemplate = (
+  username: string,
+  code: number,
+  subject?: string
+) => {
+  return {
+    subject: subject || "Activate your account",
+
+    text: `Hello ${username}, please use the code, ${code}, to activate your account.`,
+
+    html: ` <!DOCTYPE html>
+              <html lang="en">
+                <head>
+                  <meta charset="UTF-8" />
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                  <style>
+                    *,
+                    * > * {
+                      margin: 0;
+                      padding: 0;
+                      box-sizing: border-box;
+                      color: #5a5858;
+                    }
+
+                    .container {
+                      padding-inline: 1rem;
+                    }
+
+                    .container p {
+                      margin-bottom: 1rem;
+                      line-height: 1.5;
+                    }
+
+                    main {
+                      width: 90%;
+                      margin-inline: auto;
+                      max-width: 620px;
+                      font-family: Cambria, Cochin, Georgia, Times, "Times New Roman", serif;
+                    }
+
+                    header {
+                      padding: 1.75rem;
+                      text-align: center;
+                      border-bottom: 1px solid #f7b946d7;
+                    }
+
+                    header img {
+                      max-width: 150px;
+                      display: inline;
+                    }
+
+                    .body {
+                      padding: 2rem 1.1rem;
+                    }
+
+                    h1 {
+                      font-size: 1rem;
+                      margin-bottom: 1rem;
+                      color: #000;
+                    }
+
+                    h3 {
+                      margin-bottom: 1rem;
+                      margin-top: 1rem;
+                      color: #000;
+                    }
+
+                    .footer {
+                      width: 80%;
+                      margin: 1rem auto;
+                      padding: 1rem;
+                      text-align: center;
+                    }
+
+                    .footer small {
+                      color: #b1b0b0;
+                      font-size: 11px;
+                      text-align: center;
+                    }
+                  </style>
+                </head>
+                <body>
+                  <div class="container">
+                    <main>
+                      <header>
+                        <img
+                          src="https://res.cloudinary.com/doszbexiw/image/upload/v1711805286/HireUs_Logistics_Logo_hg21lo.png"
+                          alt="logo"
+                        />
+                      </header>
+                      <div class="body">
+                        <h1>Hello ${username},</h1>
+                        <p>
+                          Please use the code below to activate your account:
+                        </p>
+                        <h3>${code}</h3>
+                      </div>
+
+                      <div class="footer">
+                        <small
+                          >This message was intended for ${username}. If you did not sign up
+                          on HireUs Logistics&trade;, <br />please ignore this email.</small
+                        >
+                      </div>
+                    </main>
+                  </div>
+                </body>
+              </html>`,
+  };
+};
 
 /**
  * Content of the mail sent after a user requests to change their password. This email contains the verification code used to initiate a psasword reset

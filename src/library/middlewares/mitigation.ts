@@ -6,7 +6,7 @@ export const authAPILimit = rateLimit({
   message: "Too many login attempts, try again after one hour.",
 });
 
-export const PublicAPiLimit = rateLimit({
+export const PublicAPILimit = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: 40,
 });
