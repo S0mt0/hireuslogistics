@@ -12,7 +12,7 @@ export const verifyRecaptcha = async (
     // captcha key
     const { RECAPTCHA_SERVER_KEY } = process.env;
 
-    // check if capcha token is available
+    // check if captcha token is available
     if (!req.headers.grecaptcha) {
       return res.status(status.UNAUTHORIZED).json({
         status: false,

@@ -14,6 +14,7 @@ import {
 
 import {
   Email,
+  emailVerificationResendTemplate,
   emailVerificationTemplate,
   newPasswordSuccessTemplate,
   obscureEmail,
@@ -113,6 +114,17 @@ export class UserController {
     const { user, accessToken } = await this.service.authenticate(payload);
 
     if (!user.verified) {
+      const { code, email, token, username } =
+        user.createEmailVerificationToken(4);
+
+      const mail = new Email();
+
+      const mailOptions = emailVerificationResendTemplate(username, code);
+
+      await mail.viaNodemailer({ ...mailOptions, to: email });
+
+      res.setHeader("Authorization", token);
+
       return res.status(status.UNAUTHORIZED).json({
         success: false,
         message: `Verify your email with the code that was sent to ${obscureEmail(user.email)}.`,
@@ -175,12 +187,12 @@ export class UserController {
   ) => {
     const { data, error } = verifyAuthorization(req);
 
-    const { userID } = data as typeof req.user;
+    const payload = data as { email: string };
 
-    if (error || !userID)
+    if (error || !payload.email)
       sendError.unauthorizationError("Your session expired, please try again.");
 
-    const foundUser = await this.userModel.findById(userID);
+    const foundUser = await this.userModel.findByEmail(payload.email);
 
     if (!foundUser) {
       return res.status(status.UNAUTHORIZED).json({
@@ -189,13 +201,52 @@ export class UserController {
       });
     }
 
-    const { code, email, token } = foundUser.createResetPasswordToken();
+    const { code, email, token } = foundUser.createResetPasswordToken(4);
 
     const username = `${foundUser.firstName} ${foundUser.lastName}`;
 
     const mailOptions = resetPasswordTemplate(username, code);
 
     const mail = new Email();
+
+    await mail.viaNodemailer({ ...mailOptions, to: email });
+
+    res.setHeader("Authorization", token);
+
+    return res.status(status.OK).json({
+      success: true,
+      message: `A code has been sent to ${obscureEmail(email)}.`,
+    });
+  };
+
+  /**
+   * Resend verify email token Controller
+   * @route {GET} /api/v1/auth/verify/resend-token
+   * @access public
+   */
+  public resendVerifyEmailToken = async (req: CustomRequest, res: Response) => {
+    const { data, error } = verifyAuthorization(req);
+
+    const payload = data as { email: string };
+
+    if (error || !payload.email)
+      sendError.unauthorizationError("Your session expired, please try again.");
+
+    const foundUser = await this.userModel.findByEmail(payload.email);
+
+    if (!foundUser) {
+      return res.status(status.UNAUTHORIZED).json({
+        success: false,
+        message: "Sorry, we could not find this user in our database!",
+      });
+    }
+
+    const { code, email, token, username } =
+      foundUser.createEmailVerificationToken(4);
+
+    const mail = new Email();
+
+    const mailOptions = emailVerificationResendTemplate(username, code);
 
     await mail.viaNodemailer({ ...mailOptions, to: email });
 

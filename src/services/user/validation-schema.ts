@@ -73,11 +73,11 @@ export const EmailVerificationDataValidationSchema = Joi.object({
 /**
  * Joi Validation Schema to validate reset-password request payload using the `validate` validation middleware
  */
-export const ResetPasswordRequestDataValidationSchema = Joi.object({
+export const EmailDataValidationSchema = Joi.object({
   email: Joi.string().email({ minDomainSegments: 2 }).required(),
 });
 
-/**\
+/**
  * Joi Validation Schema to validate verify-reset-password request payload using the `validate` validation middleware
  */
 export const VerifyPasswordRequestDataValidationSchema = Joi.object({
@@ -109,12 +109,10 @@ export const NewPasswordRequestDataValidationSchema = Joi.object({
  */
 export const UserImageFileValidationSchema = Joi.object({
   avatar: Joi.object({
-    filename: Joi.string(),
+    fileName: Joi.string(),
     path: Joi.string().required(),
-    contentType: Joi.string()
-      .valid("image/jpeg", "image/jpg", "image/png")
-      .required(),
+    contentType: Joi.string().valid("image/jpeg", "image/jpg", "image/png"),
     length: Joi.number().required(),
-    bytes: Joi.array<number>().required(),
+    bytes: Joi.array<number>(),
   }),
-});
+}).unknown(true);
