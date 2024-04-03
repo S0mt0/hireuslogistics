@@ -41,9 +41,12 @@ export class UserService {
   public async authenticate({ email, password }: UserLogin) {
     const foundUser = await this.userModel.findByEmailIncludePassword(email);
 
+    if (!foundUser)
+      sendError.unauthenticatedError(`Invalid email or password!`);
+
     const passwordIsValid = await foundUser.verifyPassword(password);
 
-    if (!foundUser || !passwordIsValid)
+    if (!passwordIsValid)
       sendError.unauthenticatedError(`Invalid email or password!`);
 
     const accessToken = foundUser.createAccessToken();

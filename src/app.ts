@@ -10,9 +10,10 @@ import compression from "compression";
 import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
+import swaggerUi from "swagger-ui-express";
 
 // Imports - custom modules
-import { corsOptions, envs, initializeCloudinary } from "./config";
+import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
 import { errorHandler } from "./library";
 import router from "./api/router";
 
@@ -43,6 +44,13 @@ app.use(cookieParser());
 app.use(mongoSanitize());
 
 // Load app routes and handlers
+app.use(
+  "/api/v1/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swagger.config, {
+    customCss: ".swagger-ui .topbar { display: none }",
+  })
+);
 app.use("/api/v1", router());
 
 // Custom error handler
