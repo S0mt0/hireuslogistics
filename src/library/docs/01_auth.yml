@@ -236,6 +236,8 @@ definitions:
       password:
         type: string
         required: true
+      business_name:
+        type: string
       account_type:
         type: string
         default: personal

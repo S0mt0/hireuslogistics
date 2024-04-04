@@ -229,7 +229,7 @@ userSchema.methods.createEmailVerificationToken = function (length?: number) {
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: "365 days",
+    expiresIn: "365d",
   });
 
   return { ...data, token };

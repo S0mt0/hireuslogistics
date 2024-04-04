@@ -38,7 +38,7 @@ export const UserSignUpDataValidationSchema = Joi.object({
   business_name: Joi.when("account_type", {
     is: "vendor",
     then: Joi.string().trim().required(),
-    otherwise: Joi.string().trim().optional(),
+    otherwise: Joi.string().trim().allow("").optional(),
   }),
 
   business_category: Joi.when("account_type", {

@@ -9,7 +9,7 @@ import { envs } from "../../config";
  */
 export class Email {
   constructor(
-    private sender: string = "'HireUs Ng' <noreply.backoffice.server@gmail.com>"
+    private sender: string = "'HireUs Logistics' <noreply.backoffice.server@gmail.com>"
   ) {
     this.sender = sender;
   }
