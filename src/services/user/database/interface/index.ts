@@ -1,8 +1,9 @@
 import { HydratedDocument, Model } from "mongoose";
 
-import { IProduct } from "../../../../services/riders/database/interface";
+import { IProduct } from "../../../../services/product/database/interface";
+import { IShipment } from "../../../../services/shipment/database/interface";
 
-type BusinessCategory =
+export type Business =
   | "food & beverage"
   | "retail"
   | "health & beauty"
@@ -22,10 +23,13 @@ type BusinessCategory =
   | "real estate"
   | "technology & software"
   | "media & publishing"
-  | "nonprofit & community services";
+  | "nonprofit & community services"
+  | "others";
+
+type All_Shipment_History = IShipment[];
 
 export interface IUser {
-  _id?: string;
+  _id: string;
   firstName: string;
   lastName: string;
   avatar: string;
@@ -38,7 +42,8 @@ export interface IUser {
   password: string;
   account_type: "personal" | "vendor";
   business_name: string;
-  business_category: BusinessCategory;
+  business_category: Business;
+  other_category: string;
   products: IProduct[];
   slug: string;
   referrer: string;
@@ -48,6 +53,8 @@ export interface IUser {
   };
   longitude: number;
   latitude: number;
+  all_shipment_history: All_Shipment_History;
+  termsOfService: boolean;
 }
 
 export interface IUserMethods {

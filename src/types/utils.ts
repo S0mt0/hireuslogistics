@@ -31,5 +31,6 @@ export interface SignUpData {
   account_type: "personal" | "vendor";
   business_name?: string;
   business_category?: string;
+  other_category?: string;
   gender?: "male" | "female";
 }

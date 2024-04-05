@@ -28,7 +28,7 @@ import {
  * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
  * @description User Authentication Class containing several user route controllers/handlers mainly for authentication
  */
-export class UserAuthentication {
+export class AuthService {
   constructor(
     protected userModel: IUserModel = User,
     protected service: UserService = userService
@@ -159,7 +159,7 @@ export class UserAuthentication {
       });
     }
 
-    const { code, email, token } = foundUser.createResetPasswordToken(4);
+    const { code, email, token } = foundUser.createResetPasswordToken();
 
     const username = `${foundUser.firstName} ${foundUser.lastName}`;
 

@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken";
 import paginate from "mongoose-paginate-v2";
 import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
-import { IUser, IUserModel } from "../interface";
+import { IUser, IUserMethods, IUserModel } from "../interface";
 import {
   ng_states,
   transformSchema,
@@ -15,7 +15,7 @@ import {
 } from "../../../../library";
 import { envs } from "../../../../config";
 
-const userSchema = new mongoose.Schema<IUser>(
+const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
   {
     firstName: {
       type: String,
@@ -112,6 +112,11 @@ const userSchema = new mongoose.Schema<IUser>(
       default: "",
     },
 
+    termsOfService: {
+      type: Boolean,
+      default: false,
+    },
+
     slug: {
       type: String,
       trim: true,
@@ -152,8 +157,8 @@ const userSchema = new mongoose.Schema<IUser>(
 );
 
 // Plugins
-userSchema.plugin(paginate);
-userSchema.plugin(aggregatePaginate);
+// userSchema.plugin(paginate);
+// userSchema.plugin(aggregatePaginate);
 
 // Indexing the doc for quick fetch
 userSchema.index({ email: 1, deletedAt: 1 }, { unique: true });

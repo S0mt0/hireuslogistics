@@ -1,8 +1,6 @@
 import Joi from "joi";
 import { joiPasswordExtendCore, type JoiPasswordExtend } from "joi-password";
 
-const joiPhone = Joi.extend(require("joi-phone-number"));
-
 import { business_category, ng_states } from "../../library";
 
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
@@ -48,6 +46,14 @@ export const UserSignUpDataValidationSchema = Joi.object({
       .required(),
     otherwise: Joi.string().optional(),
   }),
+
+  other_category: Joi.when("business_category", {
+    is: "others",
+    then: Joi.string().required(),
+    otherwise: Joi.string().optional(),
+  }),
+
+  termsOfService: Joi.boolean().valid(true).required(),
 
   // optional properties
   gender: Joi.string().trim().valid("male", "female").optional(),
