@@ -1,7 +1,7 @@
-import { IUser, IUserModel } from "../interface";
+import { IUserModel } from "../interface";
 import { sendError } from "../../../../library";
 import { User } from "../model";
-import { UserLogin } from "../../../../types";
+import { SignUpData, UserLogin } from "../../../../types";
 
 /**
  * User Class.
@@ -18,7 +18,7 @@ export class UserService {
    * @param data Registration data of type `IUser`
    * @returns username, email, email verification code, and Access Token
    */
-  public async createUser(data: IUser) {
+  public async createUser(data: SignUpData) {
     const userExists = await this.userModel.findOne({ email: data.email });
 
     if (userExists)
@@ -41,9 +41,12 @@ export class UserService {
   public async authenticate({ email, password }: UserLogin) {
     const foundUser = await this.userModel.findByEmailIncludePassword(email);
 
+    if (!foundUser)
+      sendError.unauthenticatedError(`Invalid email or password!`);
+
     const passwordIsValid = await foundUser.verifyPassword(password);
 
-    if (!foundUser || !passwordIsValid)
+    if (!passwordIsValid)
       sendError.unauthenticatedError(`Invalid email or password!`);
 
     const accessToken = foundUser.createAccessToken();

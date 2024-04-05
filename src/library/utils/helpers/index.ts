@@ -1,2 +1,2 @@
 export * from "./ng-states";
-export * from "./business";
+export * from "./all-categories";

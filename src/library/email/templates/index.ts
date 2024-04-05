@@ -13,7 +13,7 @@ export const emailVerificationTemplate = (
   subject?: string
 ) => {
   return {
-    subject: subject || "Verify your account",
+    subject: subject || `[${code}] Verify your account`,
 
     text: `Hello ${username}! Welcome to the HireUs family. We are so thrilled to have you onboard! Please use the code, ${code}, to verify your email.`,
 
@@ -134,7 +134,7 @@ export const emailVerificationResendTemplate = (
   subject?: string
 ) => {
   return {
-    subject: subject || "Activate your account",
+    subject: subject || `[${code}] Activate your account`,
 
     text: `Hello ${username}, please use the code, ${code}, to activate your account.`,
 
@@ -252,7 +252,7 @@ export const resetPasswordTemplate = (
   subject?: string
 ) => {
   return {
-    subject: subject || "Reset your password",
+    subject: subject || `[${code}] Reset your password`,
 
     text: `Dear ${username}, you requested to reset your password on HireUs Logistics. Use the 4-digit token below to initiate a password reset.`,
 
