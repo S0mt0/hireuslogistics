@@ -9,7 +9,7 @@ import {
   CustomRequest,
   EmailVerify,
   PasswordReset,
-  SignUpData,
+  SignUpPayload,
   UserLogin,
 } from "../../../types";
 
@@ -43,7 +43,7 @@ export class AuthService {
    * @access public
    */
   public signUp = async (req: CustomRequest, res: Response) => {
-    const payload = req.form as SignUpData;
+    const payload = req.form as SignUpPayload;
 
     const { code, email, token, username } =
       await this.service.createUser(payload);

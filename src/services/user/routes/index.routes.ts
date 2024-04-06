@@ -13,7 +13,7 @@ export default (router: Router) => {
   // sign-up
   router.post(
     "/auth/sign-up",
-    validate(_.UserSignUpDataValidationSchema),
+    validate(_.UserSignUpPayloadValidationSchema),
     userController.signUp
   );
 

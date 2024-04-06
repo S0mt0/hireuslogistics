@@ -8,7 +8,7 @@ const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 /**
  * Joi Validation Schema to validate User sign-up payload using the `validate` validation middleware
  */
-export const UserSignUpDataValidationSchema = Joi.object({
+export const UserSignUpPayloadValidationSchema = Joi.object({
   // required properties
   email: Joi.string().email({ minDomainSegments: 2 }).required(),
   firstName: Joi.string().trim().required(),
@@ -49,8 +49,8 @@ export const UserSignUpDataValidationSchema = Joi.object({
 
   other_category: Joi.when("business_category", {
     is: "others",
-    then: Joi.string().required(),
-    otherwise: Joi.string().optional(),
+    then: Joi.string().trim().required(),
+    otherwise: Joi.string().trim().allow("").optional(),
   }),
 
   termsOfService: Joi.boolean().valid(true).required(),

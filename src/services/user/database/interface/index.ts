@@ -32,21 +32,21 @@ export interface IUser {
   _id: string;
   firstName: string;
   lastName: string;
-  avatar: string;
+  avatar?: string;
   stateOfResidence: string;
   email: string;
   verified: boolean;
   phone: string;
-  gender: "male" | "female";
+  gender?: "male" | "female";
   address: string;
   password: string;
   account_type: "personal" | "vendor";
-  business_name: string;
+  business_name?: string;
   business_category: Business;
-  other_category: string;
-  products: IProduct[];
+  other_category?: string;
+  products?: IProduct[];
   slug: string;
-  referrer: string;
+  referrer?: string;
   location: {
     type: string;
     coordinates: number[];
