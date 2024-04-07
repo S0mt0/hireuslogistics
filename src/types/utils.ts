@@ -42,7 +42,8 @@ export interface SignUpPayload {
   gender?: "male" | "female";
 }
 
+//  shipment
 export type ShipmentPayload = Omit<
   IShipment,
-  "createdBy" | "success" | "events"
+  "createdBy" | "success" | "events" | "_id"
 >;

@@ -27,7 +27,7 @@ export const NewShipmentValidationSchema = Joi.object<ShipmentPayload>({
   other_category: Joi.when("package_category", {
     is: "others",
     then: Joi.string().trim().required(),
-    otherwise: Joi.string().trim().allow("").optional(),
+    otherwise: Joi.string().trim().optional(),
   }),
 
   sender: Joi.object({
@@ -41,7 +41,7 @@ export const NewShipmentValidationSchema = Joi.object<ShipmentPayload>({
 
   receiver: Joi.ref("sender"),
 
+  shipment_id: Joi.string().trim().min(6).required(),
+
   termsOfService: Joi.boolean().valid(true).required(),
-})
-  .unknown(true)
-  .required();
+}).required();

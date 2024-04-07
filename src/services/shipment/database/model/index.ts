@@ -104,6 +104,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       required: [true, "A brief description of the package is required"],
     },
 
+    shipment_id: {
+      type: String,
+      trim: true,
+      unique: true,
+      required: [true, "A unique shipment id is required"],
+    },
+
     package_category: {
       type: String,
       enum: {

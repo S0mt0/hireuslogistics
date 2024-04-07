@@ -32,9 +32,10 @@ export type Payment = {
 
 export interface IShipment {
   _id: string;
+  shipment_id: string;
   sender: Person;
   receiver: Person;
-  createdBy: ObjectId;
+  createdBy: ObjectId | string;
   package_category: Package;
   other_category?: string;
   description: string;
