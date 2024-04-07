@@ -35,7 +35,7 @@ export interface IShipment {
   shipment_id: string;
   sender: Person;
   receiver: Person;
-  createdBy: ObjectId | string;
+  createdBy: ObjectId;
   package_category: Package;
   other_category?: string;
   description: string;

@@ -37,9 +37,16 @@ export const NewShipmentValidationSchema = Joi.object<ShipmentPayload>({
 
     email: Joi.string().email({ minDomainSegments: 2 }).optional(),
     landmark: Joi.string().trim().optional(),
-  }),
+  }).required(),
 
-  receiver: Joi.ref("sender"),
+  receiver: Joi.object({
+    name: Joi.string().trim().required(),
+    phone: Joi.string().trim().required(),
+    location: Joi.string().trim().required(),
+
+    email: Joi.string().email({ minDomainSegments: 2 }).optional(),
+    landmark: Joi.string().trim().optional(),
+  }).required(),
 
   shipment_id: Joi.string().trim().min(6).required(),
 

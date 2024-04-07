@@ -13,8 +13,6 @@ import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
 import YAML from "yamljs";
 
-const swaggarDocs = YAML.load("./src/library/docs/01_auth.yaml");
-
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary } from "./config";
 import { errorHandler } from "./library";
@@ -31,6 +29,7 @@ initializeCloudinary();
 
 const app = express();
 const PORT = envs.port || 5000;
+const swaggarDocs = YAML.load("./src/library/docs/swagger.yaml");
 
 if (envs.env === "production") {
   app.use(cors(corsOptions));
