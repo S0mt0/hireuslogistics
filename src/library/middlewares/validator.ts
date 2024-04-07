@@ -12,11 +12,7 @@ import { sendError } from "../../library/errors";
 export const validate =
   (fieldsSchema: ObjectSchema, fileSchema?: ObjectSchema) =>
   (req: CustomRequest, res: Response, next: NextFunction) => {
-    const payload = req.body;
-
-    const { error, value } = fieldsSchema.validate(payload, {
-      abortEarly: false,
-    });
+    const { error, value } = fieldsSchema.validate(req.body);
 
     if (error)
       sendError.BadRequestError(

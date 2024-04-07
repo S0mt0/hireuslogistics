@@ -1,4 +1,10 @@
 import { IUser } from "../services/user/database/interface";
+import {
+  IShipment,
+  Package,
+  Payment,
+  Person,
+} from "../services/shipment/database/interface";
 
 export interface MailOptions {
   to: string;
@@ -10,6 +16,7 @@ export interface MailOptions {
   attachments?: any;
 }
 
+// user
 export interface EmailVerify {
   verification_code: string;
 }
@@ -21,7 +28,7 @@ export interface PasswordReset {
   confirm_password: string;
 }
 
-export interface SignUpData {
+export interface SignUpPayload {
   firstName: string;
   lastName: string;
   email: string;
@@ -34,3 +41,9 @@ export interface SignUpData {
   other_category?: string;
   gender?: "male" | "female";
 }
+
+//  shipment
+export type ShipmentPayload = Omit<
+  IShipment,
+  "createdBy" | "success" | "events" | "_id"
+>;

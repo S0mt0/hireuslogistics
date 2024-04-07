@@ -30,6 +30,5 @@ export class UserController extends AuthService {
 /**
  * Instance of the UserController Class
  * @description User routes Handlers Class
- * @instance {UserController}
  */
 export const userController = new UserController();

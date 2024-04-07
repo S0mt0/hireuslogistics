@@ -1,9 +1,10 @@
 import { CookieOptions } from "express";
 import { Request } from "express";
+import { ObjectId } from "mongoose";
 
 export interface CustomRequest extends Request {
   form: { [key: string]: any };
-  user: { userID: string };
+  user: { userID: ObjectId };
   files: File;
 }
 

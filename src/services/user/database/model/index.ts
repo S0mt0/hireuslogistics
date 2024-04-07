@@ -161,7 +161,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
 // userSchema.plugin(aggregatePaginate);
 
 // Indexing the doc for quick fetch
-userSchema.index({ email: 1, deletedAt: 1 }, { unique: true });
+userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ slug: 1 });
 userSchema.index({ location: "2dsphere" });
 

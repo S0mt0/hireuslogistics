@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import users from "../services/user/routes/index.routes";
+import userRoutes from "../services/user/routes/index.routes";
+import shipmentRoutes from "../services/shipment/routes/index.routes";
 
 const router = Router();
 
@@ -11,9 +12,10 @@ const router = Router();
  */
 export default () => {
   /** Open routes */
-  users(router);
+  userRoutes(router);
 
   /** Protected routes */
+  shipmentRoutes(router);
 
   /** Catch all route handler */
   router.use((_, res) => {
