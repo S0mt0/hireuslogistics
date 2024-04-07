@@ -190,8 +190,7 @@ export class AuthService {
 
     const payload = data as { email: string };
 
-    if (error || !payload.email)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (error || !payload.email) sendError.unauthorizationError(error);
 
     const foundUser = await this.userModel.findByEmail(payload.email);
 
@@ -230,8 +229,7 @@ export class AuthService {
 
     const payload = data as { email: string };
 
-    if (error || !payload.email)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (error || !payload.email) sendError.unauthorizationError(error);
 
     const foundUser = await this.userModel.findByEmail(payload.email);
 
@@ -272,8 +270,7 @@ export class AuthService {
 
     const { data, error } = verifyAuthorization(req);
 
-    if (error)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (error) sendError.unauthorizationError(error);
 
     const { code, email, expiresAt } = data as {
       code: number;
@@ -317,10 +314,14 @@ export class AuthService {
 
     const { data, error } = verifyAuthorization(req);
 
+    if (error) sendError.unauthorizationError(error);
+
     const { userID } = data as typeof req.user;
 
-    if (error || !userID)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (!userID)
+      sendError.unauthorizationError(
+        "Sorry, we could not find this user in our database!"
+      );
 
     const foundUser = await this.userModel.findByIdIncludePassword(userID);
 

@@ -11,9 +11,12 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
+import YAML from "yamljs";
+
+const swaggarDocs = YAML.load("./src/library/docs/01_auth.yaml");
 
 // Imports - custom modules
-import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
+import { corsOptions, envs, initializeCloudinary } from "./config";
 import { errorHandler } from "./library";
 import router from "./api/router";
 
@@ -47,7 +50,7 @@ app.use(mongoSanitize());
 app.use(
   "/api/v1/docs",
   swaggerUi.serve,
-  swaggerUi.setup(swagger.config, {
+  swaggerUi.setup(swaggarDocs, {
     customCss: ".swagger-ui .topbar { display: none }",
   })
 );

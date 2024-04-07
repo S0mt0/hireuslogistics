@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 import { IEvent, IEventModel } from "../interface";
-import { transformSchema } from "../../../library";
+import { transformSchema } from "../../../../library";
 
 const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
   {
@@ -10,7 +10,7 @@ const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
       required: [true, "Specify a timestamp for the current status of event"],
     },
 
-    eventId: {
+    event_id: {
       type: String,
       unique: true,
       required: true,

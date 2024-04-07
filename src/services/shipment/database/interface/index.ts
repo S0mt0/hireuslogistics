@@ -1,6 +1,6 @@
 import { HydratedDocument, Model, ObjectId } from "mongoose";
 
-import { IEvent } from "../../../../services/shipment-event/interface";
+import { IEvent } from "../../shipment-event/interface";
 
 export type Person = {
   name: string;
