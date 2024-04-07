@@ -188,9 +188,11 @@ export class AuthService {
   ) => {
     const { data, error } = verifyAuthorization(req);
 
+    if (error) sendError.unauthorizationError(error);
+
     const payload = data as { email: string };
 
-    if (error || !payload.email) sendError.unauthorizationError(error);
+    if (!payload.email) sendError.unauthorizationError();
 
     const foundUser = await this.userModel.findByEmail(payload.email);
 
@@ -227,9 +229,10 @@ export class AuthService {
   public resendVerifyEmailToken = async (req: CustomRequest, res: Response) => {
     const { data, error } = verifyAuthorization(req);
 
-    const payload = data as { email: string };
+    if (error) sendError.unauthorizationError(error);
 
-    if (error || !payload.email) sendError.unauthorizationError(error);
+    const payload = data as { email: string };
+    if (!payload.email) sendError.unauthorizationError();
 
     const foundUser = await this.userModel.findByEmail(payload.email);
 
@@ -342,7 +345,7 @@ export class AuthService {
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your password has been updated successfully. ",
+      message: "Your password has been updated successfully.",
       data: { user: foundUser },
     });
   };
