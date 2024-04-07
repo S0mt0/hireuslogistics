@@ -1,11 +1,19 @@
-import { IUser } from "../services/user/database/interface";
-import {
-  IShipment,
-  Package,
-  Payment,
-  Person,
-} from "../services/shipment/database/interface";
+import { Request } from "express";
+import { ObjectId } from "mongoose";
 
+import { IUser } from "../services/user/database/interface";
+import { IShipment } from "../services/shipment/database/interface";
+
+// request
+export interface CustomRequest extends Request {
+  form: { [key: string]: any };
+  user: { userID: ObjectId };
+  files: File;
+}
+
+export type ErrorData = Record<string, any>;
+
+// mail options
 export interface MailOptions {
   to: string;
   html: string;

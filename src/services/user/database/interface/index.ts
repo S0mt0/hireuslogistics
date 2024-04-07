@@ -1,4 +1,4 @@
-import { HydratedDocument, Model } from "mongoose";
+import { HydratedDocument, Model, ObjectId } from "mongoose";
 
 import { IProduct } from "../../../../services/product/database/interface";
 import { IShipment } from "../../../../services/shipment/database/interface";
@@ -94,6 +94,6 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 
   findByIdIncludePassword(
-    _id: string
+    _id: ObjectId
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }
