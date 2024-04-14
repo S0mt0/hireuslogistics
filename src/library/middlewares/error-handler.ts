@@ -39,13 +39,11 @@ export const errorHandler = (
       .status(status.BAD_REQUEST)
       .json({ success: false, message: err.message });
 
-  // if (err?.code === "EAUTH")
-  //   return res
-  //     .status(status.BAD_GATEWAY)
-  //     .json({
-  //       success: false,
-  //       message: "Something went wrong, please try again.",
-  //     });
+  if (err instanceof CustomError && err?.code === "EAUTH")
+    return res.status(status.BAD_GATEWAY).json({
+      success: false,
+      message: "Something went wrong, please try again.",
+    });
 
   return res
     .status(status.INTERNAL_SERVER_ERROR)
