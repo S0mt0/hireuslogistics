@@ -9,7 +9,7 @@ import {
   CustomRequest,
   EmailVerify,
   PasswordReset,
-  SignUpData,
+  SignUpPayload,
   UserLogin,
 } from "../../../types";
 
@@ -29,12 +29,12 @@ import {
  * @description User Authentication Class containing several user route controllers/handlers mainly for authentication
  */
 export class AuthService {
-  constructor(
-    protected userModel: IUserModel = User,
-    protected service: UserService = userService
-  ) {
-    this.service = service;
-    this.userModel = userModel;
+  protected userModel: IUserModel;
+  protected service: UserService;
+
+  constructor() {
+    this.service = userService;
+    this.userModel = User;
   }
 
   /**
@@ -43,7 +43,7 @@ export class AuthService {
    * @access public
    */
   public signUp = async (req: CustomRequest, res: Response) => {
-    const payload = req.form as SignUpData;
+    const payload = req.form as SignUpPayload;
 
     const { code, email, token, username } =
       await this.service.createUser(payload);
@@ -178,7 +178,7 @@ export class AuthService {
   };
 
   /**
-   * Reset-Password-Request Controller
+   * Controller handles resending reset password code
    * @route {GET} /api/v1/auth/resend-token
    * @access public
    */
@@ -188,10 +188,11 @@ export class AuthService {
   ) => {
     const { data, error } = verifyAuthorization(req);
 
+    if (error) sendError.unauthorizationError(error);
+
     const payload = data as { email: string };
 
-    if (error || !payload.email)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (!payload.email) sendError.unauthorizationError();
 
     const foundUser = await this.userModel.findByEmail(payload.email);
 
@@ -228,10 +229,10 @@ export class AuthService {
   public resendVerifyEmailToken = async (req: CustomRequest, res: Response) => {
     const { data, error } = verifyAuthorization(req);
 
-    const payload = data as { email: string };
+    if (error) sendError.unauthorizationError(error);
 
-    if (error || !payload.email)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    const payload = data as { email: string };
+    if (!payload.email) sendError.unauthorizationError();
 
     const foundUser = await this.userModel.findByEmail(payload.email);
 
@@ -272,8 +273,7 @@ export class AuthService {
 
     const { data, error } = verifyAuthorization(req);
 
-    if (error)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (error) sendError.unauthorizationError(error);
 
     const { code, email, expiresAt } = data as {
       code: number;
@@ -317,10 +317,14 @@ export class AuthService {
 
     const { data, error } = verifyAuthorization(req);
 
+    if (error) sendError.unauthorizationError(error);
+
     const { userID } = data as typeof req.user;
 
-    if (error || !userID)
-      sendError.unauthorizationError("Your session expired, please try again.");
+    if (!userID)
+      sendError.unauthorizationError(
+        "Sorry, we could not find this user in our database!"
+      );
 
     const foundUser = await this.userModel.findByIdIncludePassword(userID);
 
@@ -341,7 +345,7 @@ export class AuthService {
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your password has been updated successfully. ",
+      message: "Your password has been updated successfully.",
       data: { user: foundUser },
     });
   };

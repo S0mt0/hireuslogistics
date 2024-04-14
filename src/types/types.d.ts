@@ -1,5 +1,20 @@
-import { IUser } from "../services/user/database/interface";
+import { Request } from "express";
+import { ObjectId } from "mongoose";
 
+import { IUser } from "../services/user/database/interface";
+import { IShipment } from "../services/shipment/database/interface";
+import { IEvent } from "services/shipment/shipment-event/interface";
+
+// request
+export interface CustomRequest extends Request {
+  form: { [key: string]: any };
+  user: { userID: ObjectId };
+  files: File;
+}
+
+export type ErrorData = Record<string, any>;
+
+// mail options
 export interface MailOptions {
   to: string;
   html: string;
@@ -10,6 +25,7 @@ export interface MailOptions {
   attachments?: any;
 }
 
+// user
 export interface EmailVerify {
   verification_code: string;
 }
@@ -21,7 +37,7 @@ export interface PasswordReset {
   confirm_password: string;
 }
 
-export interface SignUpData {
+export interface SignUpPayload {
   firstName: string;
   lastName: string;
   email: string;
@@ -34,3 +50,11 @@ export interface SignUpData {
   other_category?: string;
   gender?: "male" | "female";
 }
+
+//  shipment
+export type NewShipmentPayload = Omit<
+  IShipment,
+  "createdBy" | "success" | "events"
+>;
+
+export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;

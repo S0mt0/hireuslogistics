@@ -1,7 +1,6 @@
-import { HydratedDocument, Model } from "mongoose";
+import { HydratedDocument, Model, ObjectId } from "mongoose";
 
 import { IProduct } from "../../../../services/product/database/interface";
-import { IShipment } from "../../../../services/shipment/database/interface";
 
 export type Business =
   | "food & beverage"
@@ -26,34 +25,30 @@ export type Business =
   | "nonprofit & community services"
   | "others";
 
-type All_Shipment_History = IShipment[];
-
 export interface IUser {
-  _id: string;
   firstName: string;
   lastName: string;
-  avatar: string;
+  avatar?: string;
   stateOfResidence: string;
   email: string;
   verified: boolean;
   phone: string;
-  gender: "male" | "female";
+  gender?: "male" | "female";
   address: string;
   password: string;
   account_type: "personal" | "vendor";
-  business_name: string;
+  business_name?: string;
   business_category: Business;
-  other_category: string;
-  products: IProduct[];
+  other_category?: string;
+  products?: IProduct[];
   slug: string;
-  referrer: string;
+  referrer?: string;
   location: {
     type: string;
     coordinates: number[];
   };
   longitude: number;
   latitude: number;
-  all_shipment_history: All_Shipment_History;
   termsOfService: boolean;
 }
 
@@ -94,6 +89,6 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 
   findByIdIncludePassword(
-    _id: string
+    _id: ObjectId
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }

@@ -1,0 +1,161 @@
+import mongoose from "mongoose";
+import { isEmail } from "validator";
+
+import { IShipment, IShipmentModel } from "../interface";
+import { package_category, transformSchema } from "../../../../library";
+
+const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
+  {
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    success: {
+      type: Boolean,
+      default: false,
+    },
+
+    status: {
+      type: String,
+      enum: { values: ["pending", "ongoing", "cancelled", "delivered"] },
+      default: "pending",
+    },
+
+    payment: {
+      payer: {
+        type: String,
+        enum: { values: ["sender", "receiver"] },
+        default: "sender",
+      },
+
+      method: {
+        type: String,
+        enum: { values: ["cash", "bank transfer", "card"] },
+        default: "bank transfer",
+      },
+    },
+
+    sender: {
+      name: {
+        type: String,
+        trim: true,
+        required: [true, "Name of sender is required"],
+      },
+
+      phone: {
+        type: String,
+        trim: true,
+        required: [true, "A reachable phone of sender is required"],
+      },
+
+      sender_address: {
+        type: String,
+        trim: true,
+        required: [true, "Address of sender is required"],
+      },
+
+      email: {
+        type: String,
+        trim: true,
+        validate: [isEmail, "Provide a valid email address"],
+      },
+
+      landmark: {
+        type: String,
+        trim: true,
+      },
+    },
+
+    receiver: {
+      name: {
+        type: String,
+        trim: true,
+        required: [true, "Name of sender is required"],
+      },
+
+      phone: {
+        type: String,
+        trim: true,
+        required: [true, "A reachable phone of sender is required"],
+      },
+
+      receiver_address: {
+        type: String,
+        trim: true,
+        required: [true, "Address of receiver is required"],
+      },
+
+      email: {
+        type: String,
+        trim: true,
+        validate: [isEmail, "Provide a valid email address"],
+      },
+
+      landmark: {
+        type: String,
+        trim: true,
+      },
+    },
+
+    description: {
+      type: String,
+      trim: true,
+      required: [true, "A brief description of the package is required"],
+    },
+
+    tracking_number: {
+      type: String,
+      trim: true,
+      unique: true,
+      required: [true, "A unique shipment id is required"],
+      min: 10,
+      max: 10,
+    },
+
+    package_category: {
+      type: String,
+      enum: {
+        values: package_category,
+        message: "Select a supported category for your package",
+      },
+    },
+
+    other_category: {
+      type: String,
+      trim: true,
+    },
+
+    events: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Event",
+      },
+    ],
+
+    termsOfService: {
+      type: Boolean,
+      default: false,
+    },
+  },
+
+  {
+    timestamps: true,
+    toObject: transformSchema(),
+    toJSON: transformSchema(),
+  }
+);
+
+// Indexing the doc for quick fetch
+shipmentSchema.index({ createdBy: 1 });
+shipmentSchema.index({ status: 1 });
+
+// Schema statics
+shipmentSchema.statics.findByCreator = async function (createdBy) {
+  return await this.findOne({ createdBy });
+};
+
+export const Shipment = mongoose.model<IShipment, IShipmentModel>(
+  "Shipment",
+  shipmentSchema
+);

@@ -1,7 +1,7 @@
 import { IUserModel } from "../interface";
 import { sendError } from "../../../../library";
 import { User } from "../model";
-import { SignUpData, UserLogin } from "../../../../types";
+import { SignUpPayload, UserLogin } from "../../../../types";
 
 /**
  * User Class.
@@ -9,16 +9,17 @@ import { SignUpData, UserLogin } from "../../../../types";
  */
 export class UserService {
   public libName = "User";
+  private userModel: IUserModel;
 
-  constructor(private userModel: IUserModel = User) {
-    this.userModel = userModel;
+  constructor() {
+    this.userModel = User;
   }
 
   /**
    * @param data Registration data of type `IUser`
    * @returns username, email, email verification code, and Access Token
    */
-  public async createUser(data: SignUpData) {
+  public async createUser(data: SignUpPayload) {
     const userExists = await this.userModel.findOne({ email: data.email });
 
     if (userExists)

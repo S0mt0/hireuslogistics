@@ -11,9 +11,10 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
+import YAML from "yamljs";
 
 // Imports - custom modules
-import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
+import { corsOptions, envs, initializeCloudinary } from "./config";
 import { errorHandler } from "./library";
 import router from "./api/router";
 
@@ -28,6 +29,7 @@ initializeCloudinary();
 
 const app = express();
 const PORT = envs.port || 5000;
+const swaggarDocs = YAML.load("./src/library/docs/swagger.yaml");
 
 if (envs.env === "production") {
   app.use(cors(corsOptions));
@@ -47,7 +49,7 @@ app.use(mongoSanitize());
 app.use(
   "/api/v1/docs",
   swaggerUi.serve,
-  swaggerUi.setup(swagger.config, {
+  swaggerUi.setup(swaggarDocs, {
     customCss: ".swagger-ui .topbar { display: none }",
   })
 );
@@ -59,16 +61,12 @@ app.use(errorHandler);
 /**
  * Start Server only after successful connection to database
  */
-
 const startServer = async () => {
   try {
     await connect(process.env.DB_URL!);
     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
   } catch (error) {
-    console.log(
-      "SERVER DOWN ===>> Something went wrong, please try again.\n\nError: ",
-      error
-    );
+    console.log("Something went wrong, please try again: ", error);
   }
 };
 

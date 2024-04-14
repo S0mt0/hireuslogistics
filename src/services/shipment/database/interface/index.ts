@@ -1,12 +1,16 @@
 import { HydratedDocument, Model, ObjectId } from "mongoose";
 
+import { IEvent } from "../../shipment-event/interface";
+
 type Person = {
   name: string;
   phone: string;
-  location: string;
   email?: string;
   landmark?: string;
 };
+
+type Sender = Person & { sender_address: string };
+type Receiver = Person & { receiver_address: string };
 
 export type Package =
   | "document"
@@ -23,34 +27,31 @@ export type Package =
   | "beauty & cosmetics"
   | "others";
 
-type Payment = {
+export type Payment = {
   payer: "sender" | "receiver";
   method: "cash" | "bank transfer" | "card";
 };
 
-export interface IEvent {
-  eventId: string;
-  timestamp: Date;
-  description: string;
-  current_location: string;
-}
-
 export interface IShipment {
-  _id: string;
-  sender: Person | string;
-  receiver: Person;
+  tracking_number: string;
+  sender: Sender;
+  receiver: Receiver;
   createdBy: ObjectId;
   package_category: Package;
-  other_category: string;
+  other_category?: string;
   description: string;
   payment: Payment;
   status: "pending" | "ongoing" | "cancelled" | "delivered";
-  // the events property is for the purpose of tracking the shipment
-  events: IEvent[];
+
+  // the 'events' property is for the purpose of tracking the shipment
+  events?: IEvent[];
   success: boolean;
   termsOfService: boolean;
 }
 
 export interface IShipmentModel extends Model<IShipment> {
-  findByCreator(createdBy: string): Promise<HydratedDocument<IShipment>>;
+  /**
+   * Finds a shipment document by the 'createdBy' property, but does not return the shipment with the events field populated
+   */
+  findByCreator(createdBy: ObjectId): Promise<HydratedDocument<IShipment>>;
 }
