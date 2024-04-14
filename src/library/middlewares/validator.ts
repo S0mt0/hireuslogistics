@@ -16,10 +16,11 @@ export const validate =
 
     if (error)
       sendError.BadRequestError(
-        "Invalid data. Please provide all required field!",
-        {
-          validation_error_message: error.message,
-        }
+        error.message
+        // "Invalid data. Please provide all required field!",
+        // {
+        //   validation_error_message: error.message,
+        // }
       );
 
     req.form = { ...req.form, ...value };

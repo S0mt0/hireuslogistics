@@ -1,6 +1,6 @@
-import mongoose, { ObjectId } from "mongoose";
+import { ObjectId } from "mongoose";
 
-import { IShipment, IShipmentModel } from "../interface";
+import { IShipmentModel } from "../interface";
 import { sendError } from "../../../../library";
 import { Shipment } from "../model";
 import { ShipmentEventPayload, NewShipmentPayload } from "../../../../types";
@@ -34,7 +34,7 @@ export class ShipmentService {
 
     if (shipmentExists)
       sendError.BadRequestError(
-        `Shipment with id '${data.tracking_number}' already exists, try again.`
+        `Shipment '${data.tracking_number}' already exists.`
       );
 
     const shipment = await this.shipmentModel.create(data);

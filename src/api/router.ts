@@ -11,10 +11,10 @@ const router = Router();
  * @summary Router
  */
 export default () => {
-  /** Open routes */
+  /** user routes */
   userRoutes(router);
 
-  /** Protected routes */
+  /** shipment routes */
   shipmentRoutes(router);
 
   /** Catch all route handler */
