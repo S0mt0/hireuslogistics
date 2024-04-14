@@ -49,7 +49,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "A reachable phone of sender is required"],
       },
 
-      location: {
+      sender_address: {
         type: String,
         trim: true,
         required: [true, "Address of sender is required"],
@@ -80,10 +80,10 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "A reachable phone of sender is required"],
       },
 
-      location: {
+      receiver_address: {
         type: String,
         trim: true,
-        required: [true, "Address of sender is required"],
+        required: [true, "Address of receiver is required"],
       },
 
       email: {
@@ -104,11 +104,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       required: [true, "A brief description of the package is required"],
     },
 
-    shipment_id: {
+    tracking_number: {
       type: String,
       trim: true,
       unique: true,
       required: [true, "A unique shipment id is required"],
+      min: 10,
+      max: 10,
     },
 
     package_category: {

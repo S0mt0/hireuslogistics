@@ -1,7 +1,6 @@
 import { HydratedDocument, Model, ObjectId } from "mongoose";
 
 import { IProduct } from "../../../../services/product/database/interface";
-import { IShipment } from "../../../../services/shipment/database/interface";
 
 export type Business =
   | "food & beverage"
@@ -26,10 +25,7 @@ export type Business =
   | "nonprofit & community services"
   | "others";
 
-type All_Shipment_History = IShipment[];
-
 export interface IUser {
-  _id: string;
   firstName: string;
   lastName: string;
   avatar?: string;
@@ -53,7 +49,6 @@ export interface IUser {
   };
   longitude: number;
   latitude: number;
-  all_shipment_history: All_Shipment_History;
   termsOfService: boolean;
 }
 

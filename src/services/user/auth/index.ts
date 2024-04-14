@@ -29,12 +29,12 @@ import {
  * @description User Authentication Class containing several user route controllers/handlers mainly for authentication
  */
 export class AuthService {
-  constructor(
-    protected userModel: IUserModel = User,
-    protected service: UserService = userService
-  ) {
-    this.service = service;
-    this.userModel = userModel;
+  protected userModel: IUserModel;
+  protected service: UserService;
+
+  constructor() {
+    this.service = userService;
+    this.userModel = User;
   }
 
   /**
@@ -178,7 +178,7 @@ export class AuthService {
   };
 
   /**
-   * Reset-Password-Request Controller
+   * Controller handles resending reset password code
    * @route {GET} /api/v1/auth/resend-token
    * @access public
    */

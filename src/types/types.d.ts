@@ -3,6 +3,7 @@ import { ObjectId } from "mongoose";
 
 import { IUser } from "../services/user/database/interface";
 import { IShipment } from "../services/shipment/database/interface";
+import { IEvent } from "services/shipment/shipment-event/interface";
 
 // request
 export interface CustomRequest extends Request {
@@ -51,7 +52,9 @@ export interface SignUpPayload {
 }
 
 //  shipment
-export type ShipmentPayload = Omit<
+export type NewShipmentPayload = Omit<
   IShipment,
-  "createdBy" | "success" | "events" | "_id"
+  "createdBy" | "success" | "events"
 >;
+
+export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;

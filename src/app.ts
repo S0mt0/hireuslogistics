@@ -61,16 +61,12 @@ app.use(errorHandler);
 /**
  * Start Server only after successful connection to database
  */
-
 const startServer = async () => {
   try {
     await connect(process.env.DB_URL!);
     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
   } catch (error) {
-    console.log(
-      "SERVER DOWN ===>> Something went wrong, please try again.\n\nError: ",
-      error
-    );
+    console.log("Something went wrong, please try again: ", error);
   }
 };
 

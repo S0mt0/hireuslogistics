@@ -20,7 +20,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
     firstName: {
       type: String,
       required: [true, "User Must Have A First Name!"],
-      validate: [isAlpha, "First Name Must Contain Only Letters!"],
+      validate: [isAlpha, "First name must contain only letters!"],
       minlength: 3,
       maxlength: 40,
       trim: true,
@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
     lastName: {
       type: String,
       required: [true, "User Must Have A Last Name!"],
-      validate: [isAlpha, "Last Name Must Contain Only Letters!"],
+      validate: [isAlpha, "Last name must contain only letters!"],
       minlength: 3,
       maxlength: 20,
       trim: true,
@@ -38,7 +38,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
     email: {
       type: String,
       required: true,
-      validate: [isEmail, "User Must Have A Valid Email Address!"],
+      validate: [isEmail, "User must have a valid email address!"],
       unique: true,
     },
 
@@ -68,7 +68,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
       enum: {
         values: business_category,
-        message: "Unsupported business category!",
+        message: "Unsupported business category",
       },
     },
 
@@ -98,7 +98,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
 
     password: {
       type: String,
-      required: [true, "Password Is Required!"],
+      required: [true, "Password is required!"],
     },
 
     verified: {
@@ -157,8 +157,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
 );
 
 // Plugins
-// userSchema.plugin(paginate);
-// userSchema.plugin(aggregatePaginate);
+userSchema.plugin(paginate);
+userSchema.plugin(aggregatePaginate);
 
 // Indexing the doc for quick fetch
 userSchema.index({ email: 1 }, { unique: true });
@@ -172,7 +172,7 @@ userSchema.pre("save", async function (next) {
     this.slug = `${this.firstName.toLowerCase()}-${this.lastName.toLowerCase()}-${randomUUID()}`;
   }
 
-  if (!this.isModified("password")) next();
+  if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
 });
