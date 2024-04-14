@@ -53,10 +53,7 @@ export class ShipmentService {
         createdBy: userID,
         _id: id,
       })
-      .populate({
-        path: "events",
-        match: { belongsTo: id },
-      });
+      .populate("events");
 
     if (!shipment) sendError.notfoundError("That shipment was not found");
 
@@ -64,13 +61,9 @@ export class ShipmentService {
   }
 
   public async findAllShipment(createdBy: ObjectId) {
-    const shipments = (await this.shipmentModel.find({ createdBy })).map(
-      (shipment) =>
-        shipment.populate({
-          path: "events",
-          match: { belongsTo: shipment._id },
-        })
-    );
+    const shipments = await this.shipmentModel
+      .find({ createdBy })
+      .populate("events");
 
     return shipments;
   }
@@ -83,8 +76,12 @@ export class ShipmentService {
     const shipment = await this.findShipment(_shipment, userID);
 
     const event = await this.eventService.createEvent(data);
-    event.belongsTo = _shipment as unknown as ObjectId;
 
+    event.belongsTo = _shipment as unknown as ObjectId;
+    // push the newly created event into the shipment events array
+    shipment.events.push(event);
+
+    await shipment.save();
     await event.save();
 
     return { event, shipment };
