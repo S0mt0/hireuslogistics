@@ -146,6 +146,9 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
   }
 );
 
+// plugins
+// shipmentSchema.plugin(require("mongoose-autopopulate"));
+
 // Indexing the doc for quick fetch
 shipmentSchema.index({ createdBy: 1 });
 shipmentSchema.index({ status: 1 });
