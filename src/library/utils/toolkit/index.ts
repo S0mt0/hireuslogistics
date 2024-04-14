@@ -1,3 +1,4 @@
+import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 
 import { envs } from "../../../config";
@@ -55,18 +56,14 @@ export const verifyJwtToken = (
  */
 
 export function getRandomNumbers(length: number = 4, exp: number = 15) {
+  const { randomUUID } = new ShortUniqueId({
+    length,
+    dictionary: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  });
+
+  const code = randomUUID();
   //set code expiration
   const expiresAt = Date.now() + exp * 60 * 1000; // by default, code expires 15 minutes after it's generated.
-
-  // const characters = "0123456789";
-  const characters = "123456789";
-  let code = "";
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * characters.length);
-    code += characters[randomIndex];
-  }
-
-  // if (code.startsWith("0") || code.endsWith("0")) getRandomNumbers();
 
   return { code: +code, expiresAt };
 }
@@ -92,11 +89,26 @@ export const verifyAuthorization = (
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
     sendError.unauthorizationError(
-      errorMessage ||
-        "Request Header requires a valid 'Bearer' authorization token."
+      errorMessage || "Request header requires a valid 'Bearer' token."
     );
   }
 
   const authToken = authorization.split(" ")[1];
   return verifyJwtToken(authToken);
+};
+
+/**
+ * Removes a property or properties contained in an array of properties from a provided object
+ * @param obj
+ * @param props
+ */
+export const removeObjectProps = (
+  obj: Record<string, any>,
+  props: string | string[]
+) => {
+  if (Array.isArray(props)) {
+    props.forEach((prop) => delete obj[prop]);
+  } else delete obj[props];
+
+  return obj;
 };

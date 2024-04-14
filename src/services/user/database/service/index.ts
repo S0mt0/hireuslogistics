@@ -9,9 +9,10 @@ import { SignUpPayload, UserLogin } from "../../../../types";
  */
 export class UserService {
   public libName = "User";
+  private userModel: IUserModel;
 
-  constructor(private userModel: IUserModel = User) {
-    this.userModel = userModel;
+  constructor() {
+    this.userModel = User;
   }
 
   /**

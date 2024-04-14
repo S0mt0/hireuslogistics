@@ -10,12 +10,6 @@ const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
       required: [true, "Specify a timestamp for the current status of event"],
     },
 
-    event_id: {
-      type: String,
-      unique: true,
-      required: true,
-    },
-
     description: {
       type: String,
       trim: true,
@@ -30,7 +24,7 @@ const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
       ],
     },
 
-    eventOf: {
+    belongsTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Shipment",
     },

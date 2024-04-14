@@ -8,11 +8,27 @@ import { shipmentController } from "../controller";
  * Shipment Routes
  */
 export default (router: Router) => {
-  // create-shipment
-  router.post(
-    "/shipment",
+  router
+    .route("/shipment")
+    .post(
+      authenticator,
+      validate(_.NewShipmentValidationSchema),
+      shipmentController.createShipment
+    )
+    .get(authenticator, shipmentController.getAllShipment);
+
+  // get single shipment
+  router.get(
+    "/shipment/:id",
     authenticator,
-    validate(_.NewShipmentValidationSchema),
-    shipmentController.createShipment
+    shipmentController.getSingleShipment
+  );
+
+  // create shipment event
+  router.post(
+    "/shipment/:id/event",
+    authenticator,
+    validate(_.NewEventValidationSchema),
+    shipmentController.addShipmentEvent
   );
 };

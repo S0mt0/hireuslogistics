@@ -1,12 +1,12 @@
 import Joi from "joi";
 
-import { ShipmentPayload } from "../../types";
+import { ShipmentEventPayload, NewShipmentPayload } from "../../types";
 import { package_category } from "../../library";
 
 /**
  * Joi Validation Schema to validate a new shipment payload using the `validate` validation middleware
  */
-export const NewShipmentValidationSchema = Joi.object<ShipmentPayload>({
+export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
   status: Joi.string()
     .valid("pending", "ongoing", "cancelled", "delivered")
     .default("pending"),
@@ -33,7 +33,7 @@ export const NewShipmentValidationSchema = Joi.object<ShipmentPayload>({
   sender: Joi.object({
     name: Joi.string().trim().required(),
     phone: Joi.string().trim().required(),
-    location: Joi.string().trim().required(),
+    sender_address: Joi.string().trim().required(),
 
     email: Joi.string().email({ minDomainSegments: 2 }).optional(),
     landmark: Joi.string().trim().optional(),
@@ -42,13 +42,24 @@ export const NewShipmentValidationSchema = Joi.object<ShipmentPayload>({
   receiver: Joi.object({
     name: Joi.string().trim().required(),
     phone: Joi.string().trim().required(),
-    location: Joi.string().trim().required(),
+    receiver_address: Joi.string().trim().required(),
 
     email: Joi.string().email({ minDomainSegments: 2 }).optional(),
     landmark: Joi.string().trim().optional(),
   }).required(),
 
-  shipment_id: Joi.string().trim().min(6).required(),
+  tracking_number: Joi.string().trim().min(10).max(10).required(),
 
   termsOfService: Joi.boolean().valid(true).required(),
+}).required();
+
+/**
+ * Joi Validation Schema to validate a new shipment event using the `validate` validation middleware
+ */
+export const NewEventValidationSchema = Joi.object<ShipmentEventPayload>({
+  description: Joi.string().trim().min(10).required(),
+
+  timestamp: Joi.date().required(),
+
+  current_location: Joi.string().trim().required(),
 }).required();

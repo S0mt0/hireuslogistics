@@ -18,14 +18,7 @@ import { AuthService } from "../auth";
  * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
  * @description User Controller Class containing several user route controllers/handlers
  */
-export class UserController extends AuthService {
-  constructor(
-    protected userModel = User,
-    protected service = userService
-  ) {
-    super(userModel, service);
-  }
-}
+export class UserController extends AuthService {}
 
 /**
  * Instance of the UserController Class
