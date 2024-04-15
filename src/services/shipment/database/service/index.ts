@@ -79,8 +79,10 @@ export class ShipmentService {
 
     event.belongsTo = _shipment as unknown as ObjectId;
     // push the newly created event into the shipment events array
-    shipment.events.push(event);
+    let events = shipment.events;
+    events.push(event);
 
+    shipment.events = events;
     await shipment.save();
     await event.save();
 

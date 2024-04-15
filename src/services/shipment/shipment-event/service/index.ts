@@ -15,7 +15,12 @@ export class EventService {
   }
 
   public async createEvent(data: ShipmentEventPayload) {
+    const eventExists = this.eventModel.findOne(data);
+
+    if (eventExists) sendError.BadRequestError("Duplicate event");
+
     const event = this.eventModel.create(data);
+
     return event;
   }
 }
