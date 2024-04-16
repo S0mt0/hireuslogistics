@@ -2,7 +2,6 @@ import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import { ShipmentService, shipmentService } from "../database/service";
-import { Shipment } from "../database/model";
 
 import {
   CustomRequest,
@@ -10,8 +9,7 @@ import {
   NewShipmentPayload,
 } from "../../../types";
 
-import { sendError } from "../../../library";
-import { ObjectId } from "mongoose";
+import { getRandomNumbers, sendError } from "../../../library";
 
 /**
  * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
@@ -19,7 +17,6 @@ import { ObjectId } from "mongoose";
  */
 export class ShipmentController {
   private service: ShipmentService;
-  private shipmentModel = Shipment;
 
   constructor() {
     this.service = shipmentService;
@@ -38,6 +35,7 @@ export class ShipmentController {
     const shipment = await this.service.addShipment(payload);
 
     shipment.createdBy = userID;
+    shipment.tracking_number = getRandomNumbers(10).code.toString();
     await shipment.save();
 
     return res.status(status.CREATED).json({
@@ -74,16 +72,16 @@ export class ShipmentController {
 
   /**
    * get single Shipment Controller
-   * @route {GET} /api/v1/shipment/:id
+   * @route {GET} /api/v1/shipment/:shipmentId
    * @access protected
    */
   public getSingleShipment = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const id = req.params?.id;
+    const shipmentId = req.params?.shipmentId;
 
-    if (!id) sendError.notfoundError("Missing shipment id");
+    if (!shipmentId) sendError.notfoundError("Missing shipment id");
 
-    const shipment = await this.service.findShipment(id, userID);
+    const shipment = await this.service.findShipment(shipmentId, userID);
 
     return res.status(status.OK).json({
       success: true,
@@ -114,22 +112,51 @@ export class ShipmentController {
    */
   public addShipmentEvent = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const shipment_id = req.params?.id;
+    const shipmentId = req.params?.shipmentId;
 
-    if (!shipment_id) sendError.notfoundError("Missing shipment id");
+    if (!shipmentId) sendError.notfoundError("Missing shipment id");
 
-    const payload = req.form as ShipmentEventPayload;
+    const data = req.form as ShipmentEventPayload;
 
-    const { event, shipment } = await this.service.createEvent(
-      shipment_id,
-      payload,
-      userID
-    );
+    const event = await this.service.createEvent({
+      shipmentId,
+      data,
+      userID,
+    });
 
     return res.status(status.CREATED).json({
       success: true,
       message: "Event created successfully",
-      data: { event, shipment },
+      data: { event },
+    });
+  };
+
+  /**
+   * Update a shipment event Controller
+   * @route {PATCH} /api/v1/shipment/:id/event/:eventId
+   * @access protected
+   */
+  public updateShipmentEvent = async (req: CustomRequest, res: Response) => {
+    const { userID } = req.user;
+    const shipmentId = req.params?.shipmentId;
+    const eventId = req.params?.eventId;
+
+    if (!shipmentId) sendError.notfoundError("Missing shipment id");
+    if (!eventId) sendError.notfoundError("Missing event id");
+
+    const data = req.form as Partial<ShipmentEventPayload>;
+
+    const event = await this.service.updateEvent({
+      shipmentId,
+      data,
+      userID,
+      eventId,
+    });
+
+    return res.status(status.CREATED).json({
+      success: true,
+      message: "Event updated successfully",
+      data: { event },
     });
   };
 }

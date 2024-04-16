@@ -19,11 +19,6 @@ const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
     current_location: {
       type: String,
     },
-
-    belongsTo: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Shipment",
-    },
   },
 
   {

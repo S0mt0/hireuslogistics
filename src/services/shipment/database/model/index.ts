@@ -108,7 +108,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: String,
       trim: true,
       unique: true,
-      required: [true, "A unique shipment id is required"],
       min: 10,
       max: 10,
     },
@@ -130,6 +129,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Event",
+        autopopulate: true,
       },
     ],
 
@@ -145,6 +145,9 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     toJSON: transformSchema(),
   }
 );
+
+// plugin
+shipmentSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ createdBy: 1 });

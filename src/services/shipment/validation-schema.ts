@@ -48,8 +48,6 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
     landmark: Joi.string().trim().optional(),
   }).required(),
 
-  tracking_number: Joi.string().trim().min(10).max(10).required(),
-
   termsOfService: Joi.boolean().valid(true).required(),
 })
   .unknown(false)
@@ -58,7 +56,7 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
 /**
  * Joi Validation Schema to validate a new shipment event using the `validate` validation middleware
  */
-export const NewEventValidationSchema = Joi.object<ShipmentEventPayload>({
+export const EventValidationSchema = Joi.object<ShipmentEventPayload>({
   description: Joi.string().trim().min(10).required(),
 
   timestamp: Joi.date().required(),
