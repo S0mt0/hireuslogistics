@@ -18,7 +18,9 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
     status: {
       type: String,
-      enum: { values: ["pending", "ongoing", "cancelled", "delivered"] },
+      enum: {
+        values: ["pending", "accepted", "ongoing", "cancelled", "delivered"],
+      },
       default: "pending",
     },
 

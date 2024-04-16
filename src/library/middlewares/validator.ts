@@ -14,14 +14,7 @@ export const validate =
   (req: CustomRequest, res: Response, next: NextFunction) => {
     const { error, value } = fieldsSchema.validate(req.body);
 
-    if (error)
-      sendError.BadRequestError(
-        error.message
-        // "Invalid data. Please provide all required field!",
-        // {
-        //   validation_error_message: error.message,
-        // }
-      );
+    if (error) sendError.BadRequestError(error.message);
 
     req.form = { ...req.form, ...value };
 
@@ -30,7 +23,7 @@ export const validate =
 
       if (error) sendError.BadRequestError(error.message);
 
-      req.form = { ...req.form, ...files };
+      req.files = { ...req.files, ...files };
     }
 
     next();

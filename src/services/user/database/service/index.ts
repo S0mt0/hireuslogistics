@@ -2,16 +2,18 @@ import { IUserModel } from "../interface";
 import { sendError } from "../../../../library";
 import { User } from "../model";
 import { SignUpPayload, UserLogin } from "../../../../types";
+import { AddressService } from "../../address/service";
 
 /**
  * User Class.
  * @class
  */
-export class UserService {
+export class UserService extends AddressService {
   public libName = "User";
   private userModel: IUserModel;
 
   constructor() {
+    super();
     this.userModel = User;
   }
 

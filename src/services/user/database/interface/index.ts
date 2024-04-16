@@ -1,54 +1,28 @@
 import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
 
 import { IProduct } from "../../../../services/product/database/interface";
-
-export type Business =
-  | "food & beverage"
-  | "retail"
-  | "health & beauty"
-  | "home & garden"
-  | "electronics"
-  | "clothing & accessories"
-  | "automotive"
-  | "entertainment"
-  | "sports & fitness"
-  | "arts & craft"
-  | "pets & animals"
-  | "travel & tourism"
-  | "professional services"
-  | "financial services"
-  | "education & training"
-  | "events & occassions"
-  | "real estate"
-  | "technology & software"
-  | "media & publishing"
-  | "nonprofit & community services"
-  | "others";
+import { Business } from "../../../../types";
+import { AddressDoc } from "../../address/interface";
 
 export interface IUser {
   firstName: string;
   lastName: string;
-  avatar?: string;
+  avatar: string;
   stateOfResidence: string;
   email: string;
+  location: string;
   verified: boolean;
   phone: string;
-  gender?: "male" | "female";
-  address: string;
+  gender: "male" | "female";
   password: string;
   account_type: "personal" | "vendor";
-  business_name?: string;
+  business_name: string;
   business_category: Business;
-  other_category?: string;
-  products?: IProduct[];
+  other_category: string;
+  products: IProduct[];
   slug: string;
-  referrer?: string;
-  location: {
-    type: string;
-    coordinates: number[];
-  };
-  longitude: number;
-  latitude: number;
+  referrer: string;
+  addresses: AddressDoc[];
   termsOfService: boolean;
 }
 
@@ -93,4 +67,4 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }
 
-export interface IUserDoc extends Document, IUser {}
+export interface UserDoc extends Document<{}, {}, IUser> {}
