@@ -62,4 +62,9 @@ export default (router: Router) => {
   );
 
   // *************USER UPDATE ROUTES*************
+  router.post(
+    "/user/address",
+    validate(_.UserAddressValidationSchema),
+    userController.addAddress
+  );
 };

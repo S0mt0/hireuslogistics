@@ -1,4 +1,4 @@
-import { Document, Model, ObjectId } from "mongoose";
+import { Document, Model } from "mongoose";
 
 export interface IEvent {
   timestamp: Date;
@@ -8,4 +8,4 @@ export interface IEvent {
 
 export interface IEventModel extends Model<IEvent> {}
 
-export interface EventDoc extends Document, IEvent {}
+export interface EventDoc extends Document<{}, {}, IEvent> {}

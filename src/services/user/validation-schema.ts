@@ -1,7 +1,12 @@
 import Joi from "joi";
 import { joiPasswordExtendCore, type JoiPasswordExtend } from "joi-password";
 
-import { business_category, ng_states } from "../../library";
+import {
+  business_category,
+  ng_states,
+  supported_countries,
+} from "../../library";
+import { AddressPayload } from "../../types";
 
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 
@@ -121,4 +126,20 @@ export const UserImageFileValidationSchema = Joi.object({
     length: Joi.number().required(),
     bytes: Joi.array<number>(),
   }),
+}).unknown(true);
+
+/**
+ * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware
+ */
+export const UserAddressValidationSchema = Joi.object<AddressPayload>({
+  coordinates: Joi.array<number>().required(),
+  country: Joi.string()
+    .valid(...supported_countries)
+    .required(),
+  state: Joi.string()
+    .valid(...ng_states)
+    .required(),
+  description: Joi.string().trim(),
+  latitude: Joi.number().required(),
+  longitude: Joi.number().required(),
 }).unknown(true);

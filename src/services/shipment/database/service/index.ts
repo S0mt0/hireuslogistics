@@ -109,7 +109,7 @@ export class ShipmentService extends EventService {
       (event) => event._id.toString() !== updatedEvent._id.toString()
     );
 
-    // push the updated event into the shipment events array
+    // push the updated event into the updated_events array
     updated_events.push(updatedEvent);
 
     shipment.events = updated_events;

@@ -4,6 +4,7 @@ import { ObjectId } from "mongoose";
 import { IUser } from "../services/user/database/interface";
 import { IShipment } from "../services/shipment/database/interface";
 import { IEvent } from "services/shipment/shipment-event/interface";
+import { IAddress } from "services/user/address/interface";
 
 // request
 export interface CustomRequest extends Request {
@@ -37,14 +38,30 @@ export interface PasswordReset {
   confirm_password: string;
 }
 
-export interface SignUpPayload {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  stateOfResidence: string;
-  phone: string;
-  account_type: "personal" | "vendor";
+export type Business =
+  | "food & beverage"
+  | "retail"
+  | "health & beauty"
+  | "home & garden"
+  | "electronics"
+  | "clothing & accessories"
+  | "automotive"
+  | "entertainment"
+  | "sports & fitness"
+  | "arts & craft"
+  | "pets & animals"
+  | "travel & tourism"
+  | "professional services"
+  | "financial services"
+  | "education & training"
+  | "events & occassions"
+  | "real estate"
+  | "technology & software"
+  | "media & publishing"
+  | "nonprofit & community services"
+  | "others";
+
+export interface SignUpPayload extends IUser {
   business_name?: string;
   business_category?: string;
   other_category?: string;
@@ -58,3 +75,7 @@ export type NewShipmentPayload = Omit<
 >;
 
 export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;
+
+export interface AddressPayload extends IAddress {
+  description?: string;
+}

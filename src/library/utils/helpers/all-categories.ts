@@ -1,5 +1,5 @@
 import { Package } from "../../../services/shipment/database/interface";
-import { Business } from "../../../services/user/database/interface";
+import { Business } from "../../../types";
 
 export const business_category: Business[] = [
   "food & beverage",

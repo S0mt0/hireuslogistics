@@ -91,7 +91,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
     },
 
-    address: {
+    location: {
       type: String,
       trim: true,
     },
@@ -109,7 +109,6 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
     avatar: {
       type: String,
       trim: true,
-      default: "",
     },
 
     termsOfService: {
@@ -133,18 +132,15 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
     },
 
-    location: {
-      type: { type: String },
-      coordinates: [Number],
-    },
+    addresses: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Address",
+      },
+    ],
 
-    longitude: {
-      type: Number,
-      trim: true,
-    },
-
-    latitude: {
-      type: Number,
+    other_category: {
+      type: String,
       trim: true,
     },
   },
@@ -163,7 +159,6 @@ userSchema.plugin(aggregatePaginate);
 // Indexing the doc for quick fetch
 userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ slug: 1 });
-userSchema.index({ location: "2dsphere" });
 
 // Schema pre-save middlewares
 userSchema.pre("save", async function (next) {
