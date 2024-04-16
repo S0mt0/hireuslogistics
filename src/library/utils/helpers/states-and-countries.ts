@@ -954,3 +954,4 @@ export const ngStatesAndLgaData = [
 ];
 
 export const ng_states = ngStatesAndLgaData.map(({ state }) => state);
+export const supported_countries = ["Nigeria"];
