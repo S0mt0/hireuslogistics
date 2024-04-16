@@ -42,7 +42,7 @@ export interface IShipment {
   other_category: string;
   description: string;
   payment: Payment;
-  status: "pending" | "ongoing" | "cancelled" | "delivered";
+  status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
   // the 'events' property is for the purpose of tracking the shipment
   events: EventDoc[];

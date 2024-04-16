@@ -77,5 +77,5 @@ export type NewShipmentPayload = Omit<
 export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;
 
 export interface AddressPayload extends IAddress {
-  description?: string;
+  label?: string;
 }

@@ -8,7 +8,7 @@ import { package_category } from "../../library";
  */
 export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
   status: Joi.string()
-    .valid("pending", "ongoing", "cancelled", "delivered")
+    .valid("pending", "accepted", "ongoing", "cancelled", "delivered")
     .default("pending"),
 
   payment: Joi.object({

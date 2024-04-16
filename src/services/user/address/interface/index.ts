@@ -3,7 +3,7 @@ import { Document, Model } from "mongoose";
 export interface IAddress {
   country: string;
   state: string;
-  description: string;
+  label: string;
   coordinates: [number, number];
   latitude: number;
   longitude: number;

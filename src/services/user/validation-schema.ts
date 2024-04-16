@@ -139,7 +139,7 @@ export const UserAddressValidationSchema = Joi.object<AddressPayload>({
   state: Joi.string()
     .valid(...ng_states)
     .required(),
-  description: Joi.string().trim(),
+  label: Joi.string().trim(),
   latitude: Joi.number().required(),
   longitude: Joi.number().required(),
 }).unknown(true);

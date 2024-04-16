@@ -40,6 +40,44 @@ export class UserController extends AuthService {
       data: { address },
     });
   }
+  public async updateAddress(req: CustomRequest, res: Response) {
+    const { userID } = req.user;
+    const addressId = req.params.addressId;
+
+    if (!addressId) sendError.BadRequestError("Missing address Id");
+
+    const data = req.form as Partial<AddressPayload>;
+
+    const user = await this.userModel.findById(userID);
+    const addresses = user.addresses;
+
+    const foundAddress = addresses.find(
+      (address) => address._id.toString() === addressId
+    );
+
+    if (!foundAddress) sendError.notfoundError("That address was not found");
+
+    const updatedAddress = await this.service.editAddress({
+      data,
+      addressId,
+    });
+
+    const updated_addresses = addresses.filter(
+      (address) => address._id.toString() !== updatedAddress._id.toString()
+    );
+
+    // push the newly updated address into the addresses field
+    updated_addresses.push(updatedAddress);
+
+    user.addresses = updated_addresses;
+    await user.save();
+
+    res.status(status.CREATED).json({
+      success: true,
+      message: "Address updated successfully",
+      data: { address: updatedAddress },
+    });
+  }
 }
 
 /**

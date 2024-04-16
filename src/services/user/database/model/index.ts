@@ -136,6 +136,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Address",
+        autopopulate: true,
       },
     ],
 
@@ -152,7 +153,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
   }
 );
 
-// Plugins
+// plugin
+userSchema.plugin(require("mongoose-autopopulate"));
 userSchema.plugin(paginate);
 userSchema.plugin(aggregatePaginate);
 

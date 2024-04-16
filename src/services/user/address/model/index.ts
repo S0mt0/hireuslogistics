@@ -24,7 +24,7 @@ const addressSchema = new mongoose.Schema<IAddress, IAddressModel>(
       required: [true, "Longitude is required"],
     },
 
-    description: {
+    label: {
       type: String,
       trim: true,
     },
