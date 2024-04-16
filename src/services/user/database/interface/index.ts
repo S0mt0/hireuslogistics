@@ -1,4 +1,4 @@
-import { HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
 
 import { IProduct } from "../../../../services/product/database/interface";
 
@@ -92,3 +92,5 @@ export interface IUserModel extends Model<IUser, {}, IUserMethods> {
     _id: ObjectId
   ): Promise<HydratedDocument<IUser, IUserMethods>>;
 }
+
+export interface IUserDoc extends Document, IUser {}

@@ -4,22 +4,18 @@ import { IShipmentModel } from "../interface";
 import { sendError } from "../../../../library";
 import { Shipment } from "../model";
 import { ShipmentEventPayload, NewShipmentPayload } from "../../../../types";
-import {
-  EventService,
-  eventService,
-} from "../../../../services/shipment/shipment-event/service";
+import { EventService } from "../../../../services/shipment/shipment-event/service";
 
 /**
  * Shipment Service Class.
  */
-export class ShipmentService {
+export class ShipmentService extends EventService {
   public libName = "Shipment";
   private shipmentModel: IShipmentModel;
-  private eventService: EventService;
 
   constructor() {
+    super();
     this.shipmentModel = Shipment;
-    this.eventService = eventService;
   }
 
   /**
@@ -47,13 +43,11 @@ export class ShipmentService {
    * @param data
    * @returns Shipment Document
    */
-  public async findShipment(id: string, userID?: ObjectId) {
-    const shipment = await this.shipmentModel
-      .findOne({
-        createdBy: userID,
-        _id: id,
-      })
-      .populate("events");
+  public async findShipment(shipmentId: string, userID?: ObjectId) {
+    const shipment = await this.shipmentModel.findOne({
+      createdBy: userID,
+      _id: shipmentId,
+    });
 
     if (!shipment) sendError.notfoundError("That shipment was not found");
 
@@ -61,32 +55,67 @@ export class ShipmentService {
   }
 
   public async findAllShipment(createdBy: ObjectId) {
-    const shipments = await this.shipmentModel
-      .find({ createdBy })
-      .populate("events");
+    const shipments = await this.shipmentModel.find({ createdBy });
 
     return shipments;
   }
 
-  public async createEvent(
-    _shipment: string,
-    data: ShipmentEventPayload,
-    userID: ObjectId
-  ) {
-    const shipment = await this.findShipment(_shipment, userID);
+  public async createEvent({
+    data,
+    shipmentId,
+    userID,
+  }: {
+    shipmentId: string;
+    data: ShipmentEventPayload;
+    userID?: ObjectId;
+  }) {
+    const shipment = await this.findShipment(shipmentId, userID);
 
-    const event = await this.eventService.createEvent(data);
+    const event = await this.addEvent(data);
 
-    event.belongsTo = _shipment as unknown as ObjectId;
     // push the newly created event into the shipment events array
-    let events = shipment.events;
+    const events = shipment.events;
     events.push(event);
 
     shipment.events = events;
     await shipment.save();
-    await event.save();
 
-    return { event, shipment };
+    return event;
+  }
+
+  public async updateEvent({
+    data,
+    shipmentId,
+    userID,
+    eventId,
+  }: {
+    shipmentId: string;
+    data: Partial<ShipmentEventPayload>;
+    eventId: string;
+    userID?: ObjectId;
+  }) {
+    const shipment = await this.findShipment(shipmentId, userID);
+
+    const events = shipment.events;
+
+    const foundEvent = events.find((event) => event._id.toString() === eventId);
+
+    if (!foundEvent)
+      sendError.notfoundError("No such event found for this shipment.");
+
+    const updatedEvent = await this.editEvent({ eventId, data });
+
+    const updated_events = events.filter(
+      (event) => event._id.toString() !== updatedEvent._id.toString()
+    );
+
+    // push the updated event into the shipment events array
+    updated_events.push(updatedEvent);
+
+    shipment.events = updated_events;
+    await shipment.save();
+
+    return updatedEvent;
   }
 }
 

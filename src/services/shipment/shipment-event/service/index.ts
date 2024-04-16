@@ -1,4 +1,4 @@
-import { IEvent, IEventModel } from "../interface";
+import { IEventModel } from "../interface";
 import { sendError } from "../../../../library";
 import { Event } from "../model";
 import { ShipmentEventPayload } from "../../../../types";
@@ -14,12 +14,27 @@ export class EventService {
     this.eventModel = Event;
   }
 
-  public async createEvent(data: ShipmentEventPayload) {
-    const eventExists = this.eventModel.findOne(data);
+  public async addEvent(data: ShipmentEventPayload) {
+    const eventExists = await this.eventModel.findOne(data);
 
     if (eventExists) sendError.BadRequestError("Duplicate event");
 
     const event = this.eventModel.create(data);
+
+    return event;
+  }
+
+  public async editEvent({
+    eventId,
+    data,
+  }: {
+    eventId: string;
+    data: Partial<ShipmentEventPayload>;
+  }) {
+    const event = await this.eventModel.findByIdAndUpdate(eventId, data, {
+      new: true,
+      runValidators: true,
+    });
 
     return event;
   }
