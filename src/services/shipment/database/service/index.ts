@@ -52,8 +52,6 @@ export class ShipmentService extends EventService {
     userID?: ObjectId;
     query?: Record<string, any>;
   }) {
-    const { fields } = query;
-
     const queryObject: { [key: string]: any } = { _id: shipmentId };
 
     if (userID) {
@@ -62,8 +60,8 @@ export class ShipmentService extends EventService {
 
     let result = this.shipmentModel.findOne(queryObject);
 
-    if (fields) {
-      const fieldsList = fields.split(",").join(" ");
+    if (query?.fields) {
+      const fieldsList = query?.fields.split(",").join(" ");
       result = result.select(fieldsList) as any;
     }
 
@@ -80,25 +78,23 @@ export class ShipmentService extends EventService {
   ) {
     const { sort, fields, tracking, status, success } = query;
 
-    const queryObject: { [key: string]: any } = {};
-
-    let result = this.shipmentModel.find(queryObject);
+    let result = this.shipmentModel.find();
 
     // filtering
     if (createdBy) {
-      queryObject.createdBy = createdBy;
+      result = result.where("createdBy").equals(createdBy);
     }
 
     if (success) {
-      queryObject.success = success === "true" ? true : false;
+      result = result.where("success").equals(success === "true");
     }
 
-    if (tracking && !isNaN(Number(tracking))) {
-      queryObject.tracking_number = tracking;
+    if (tracking) {
+      result = result.where("tracking_number").equals(tracking);
     }
 
     if (status && allowedShipmentStati.includes(status.toLowerCase())) {
-      queryObject.status = status.toLowerCase();
+      result = result.where("status").equals(status.toLowerCase());
     }
 
     // sorting
@@ -115,6 +111,8 @@ export class ShipmentService extends EventService {
       result = result.select(fieldsList) as any;
     }
 
+    // console.log(queryObject);
+
     // pagination
     const page = Number(query?.page) || 1;
     const limit = Number(query?.limit) || 10;
@@ -122,7 +120,7 @@ export class ShipmentService extends EventService {
 
     result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents are returned
 
-    const shipments = await result;
+    const shipments = await result.exec();
 
     return shipments;
   }

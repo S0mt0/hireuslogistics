@@ -132,7 +132,9 @@ export const UserImageFileValidationSchema = Joi.object({
  * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware
  */
 export const UserAddressValidationSchema = Joi.object<AddressPayload>({
-  coordinates: Joi.array<number>().required(),
+  location: Joi.object({
+    coordinates: Joi.array<number>().required(),
+  }).required(),
   country: Joi.string()
     .valid(...supported_countries)
     .required(),
