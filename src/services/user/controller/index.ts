@@ -19,7 +19,7 @@ import { AuthService } from "../auth";
  * @description User Controller Class containing several user route controllers/handlers
  */
 export class UserController extends AuthService {
-  public async addAddress(req: CustomRequest, res: Response) {
+  public addAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
     const payload = req.form as AddressPayload;
 
@@ -39,8 +39,8 @@ export class UserController extends AuthService {
       message: "New address added",
       data: { address },
     });
-  }
-  public async updateAddress(req: CustomRequest, res: Response) {
+  };
+  public updateAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
     const { addressId } = req.params;
 
@@ -77,7 +77,7 @@ export class UserController extends AuthService {
       message: "Address updated successfully",
       data: { address: updatedAddress },
     });
-  }
+  };
 }
 
 /**

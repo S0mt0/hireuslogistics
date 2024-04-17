@@ -63,7 +63,7 @@ app.use(errorHandler);
  */
 const startServer = async () => {
   try {
-    await connect(process.env.DB_URL!);
+    await connect(process.env.DB_URL!, { autoIndex: false });
     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
   } catch (error) {
     console.log("Something went wrong, please try again: ", error);

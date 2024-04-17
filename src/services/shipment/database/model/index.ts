@@ -161,6 +161,7 @@ shipmentSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ tracking_number: 1 });
+shipmentSchema.index({ createdBy: 1 });
 
 // Schema statics
 shipmentSchema.statics.findByCreator = async function (createdBy) {

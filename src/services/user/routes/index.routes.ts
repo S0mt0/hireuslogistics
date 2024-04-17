@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { validate } from "../../../library";
+import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
 import { userController } from "../controller";
 
@@ -64,12 +64,14 @@ export default (router: Router) => {
   // *************USER UPDATE ROUTES*************
   router.post(
     "/user/address",
+    authenticator,
     validate(_.UserAddressValidationSchema),
     userController.addAddress
   );
 
   router.patch(
     "/user/address/:addressId",
+    authenticator,
     validate(_.UserAddressValidationSchema),
     userController.updateAddress
   );

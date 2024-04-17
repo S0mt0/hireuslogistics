@@ -4,7 +4,7 @@ export interface IAddress {
   country: string;
   state: string;
   label: string;
-  coordinates: [number, number];
+  location: { type: string; coordinates: [number, number] };
   latitude: number;
   longitude: number;
 }
