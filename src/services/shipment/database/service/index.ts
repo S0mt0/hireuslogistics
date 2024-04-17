@@ -84,6 +84,7 @@ export class ShipmentService extends EventService {
 
     let result = this.shipmentModel.find(queryObject);
 
+    // filtering
     if (createdBy) {
       queryObject.createdBy = createdBy;
     }
@@ -100,23 +101,26 @@ export class ShipmentService extends EventService {
       queryObject.status = status.toLowerCase();
     }
 
+    // sorting
     if (sort) {
       const sortList = sort.split(",").join(" ");
       result = result.sort(sortList);
     } else {
-      result = result.sort("createdAt");
+      result = result.sort("createdAt"); // shipments will be sorted by time of creation by default
     }
 
+    // fields selection
     if (fields) {
       const fieldsList = fields.split(",").join(" ");
       result = result.select(fieldsList) as any;
     }
 
+    // pagination
     const page = Number(query?.page) || 1;
     const limit = Number(query?.limit) || 10;
     const skip = (page - 1) * limit;
 
-    result = result.skip(skip).limit(limit);
+    result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents are returned
 
     const shipments = await result;
 
