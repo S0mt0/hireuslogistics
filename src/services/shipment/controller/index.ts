@@ -78,10 +78,15 @@ export class ShipmentController {
   public getSingleShipment = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
     const shipmentId = req.params?.shipmentId;
+    const query = req.query;
 
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
 
-    const shipment = await this.service.findShipment(shipmentId, userID);
+    const shipment = await this.service.findShipment({
+      shipmentId,
+      userID,
+      query,
+    });
 
     return res.status(status.OK).json({
       success: true,

@@ -43,11 +43,31 @@ export class ShipmentService extends EventService {
    * @param data
    * @returns Shipment Document
    */
-  public async findShipment(shipmentId: string, userID?: ObjectId) {
-    const shipment = await this.shipmentModel.findOne({
-      createdBy: userID,
-      _id: shipmentId,
-    });
+  public async findShipment({
+    shipmentId,
+    userID,
+    query,
+  }: {
+    shipmentId: string;
+    userID?: ObjectId;
+    query?: Record<string, any>;
+  }) {
+    const { fields } = query;
+
+    const queryObject: { [key: string]: any } = { _id: shipmentId };
+
+    if (userID) {
+      queryObject.createdBy = userID;
+    }
+
+    let result = this.shipmentModel.findOne(queryObject);
+
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
+    const shipment = await result;
 
     if (!shipment) sendError.notfoundError("That shipment was not found");
 
@@ -112,7 +132,7 @@ export class ShipmentService extends EventService {
     data: ShipmentEventPayload;
     userID?: ObjectId;
   }) {
-    const shipment = await this.findShipment(shipmentId, userID);
+    const shipment = await this.findShipment({ shipmentId, userID });
 
     const event = await this.addEvent(data);
 
@@ -137,7 +157,7 @@ export class ShipmentService extends EventService {
     eventId: string;
     userID?: ObjectId;
   }) {
-    const shipment = await this.findShipment(shipmentId, userID);
+    const shipment = await this.findShipment({ shipmentId, userID });
 
     const events = shipment.events;
 
