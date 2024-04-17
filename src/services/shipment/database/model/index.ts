@@ -2,7 +2,12 @@ import mongoose from "mongoose";
 import { isEmail } from "validator";
 
 import { IShipment, IShipmentModel } from "../interface";
-import { package_category, transformSchema } from "../../../../library";
+import {
+  allowedPaymentMethods,
+  allowedShipmentStati,
+  package_category,
+  transformSchema,
+} from "../../../../library";
 
 const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
   {
@@ -19,7 +24,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     status: {
       type: String,
       enum: {
-        values: ["pending", "accepted", "ongoing", "cancelled", "delivered"],
+        values: allowedShipmentStati,
       },
       default: "pending",
     },
@@ -33,7 +38,10 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
       method: {
         type: String,
-        enum: { values: ["cash", "bank transfer", "card"] },
+        enum: {
+          values: allowedPaymentMethods,
+          message: "{VALUE} is not a supported payment method",
+        },
         default: "bank transfer",
       },
     },

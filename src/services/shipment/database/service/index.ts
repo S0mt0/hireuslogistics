@@ -1,7 +1,7 @@
 import { ObjectId } from "mongoose";
 
 import { IShipmentModel } from "../interface";
-import { sendError } from "../../../../library";
+import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
 import { ShipmentEventPayload, NewShipmentPayload } from "../../../../types";
 import { EventService } from "../../../../services/shipment/shipment-event/service";
@@ -43,19 +43,86 @@ export class ShipmentService extends EventService {
    * @param data
    * @returns Shipment Document
    */
-  public async findShipment(shipmentId: string, userID?: ObjectId) {
-    const shipment = await this.shipmentModel.findOne({
-      createdBy: userID,
-      _id: shipmentId,
-    });
+  public async findShipment({
+    shipmentId,
+    userID,
+    query,
+  }: {
+    shipmentId: string;
+    userID?: ObjectId;
+    query?: Record<string, any>;
+  }) {
+    const { fields } = query;
+
+    const queryObject: { [key: string]: any } = { _id: shipmentId };
+
+    if (userID) {
+      queryObject.createdBy = userID;
+    }
+
+    let result = this.shipmentModel.findOne(queryObject);
+
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
+    const shipment = await result;
 
     if (!shipment) sendError.notfoundError("That shipment was not found");
 
     return shipment;
   }
 
-  public async findAllShipment(createdBy: ObjectId) {
-    const shipments = await this.shipmentModel.find({ createdBy });
+  public async findAllShipment(
+    createdBy?: ObjectId,
+    query?: Record<string, any>
+  ) {
+    const { sort, fields, tracking, status, success } = query;
+
+    const queryObject: { [key: string]: any } = {};
+
+    let result = this.shipmentModel.find(queryObject);
+
+    // filtering
+    if (createdBy) {
+      queryObject.createdBy = createdBy;
+    }
+
+    if (success) {
+      queryObject.success = success === "true" ? true : false;
+    }
+
+    if (tracking && !isNaN(Number(tracking))) {
+      queryObject.tracking_number = tracking;
+    }
+
+    if (status && allowedShipmentStati.includes(status.toLowerCase())) {
+      queryObject.status = status.toLowerCase();
+    }
+
+    // sorting
+    if (sort) {
+      const sortList = sort.split(",").join(" ");
+      result = result.sort(sortList);
+    } else {
+      result = result.sort("createdAt"); // shipments will be sorted by time of creation by default
+    }
+
+    // fields selection
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
+    // pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents are returned
+
+    const shipments = await result;
 
     return shipments;
   }
@@ -69,7 +136,7 @@ export class ShipmentService extends EventService {
     data: ShipmentEventPayload;
     userID?: ObjectId;
   }) {
-    const shipment = await this.findShipment(shipmentId, userID);
+    const shipment = await this.findShipment({ shipmentId, userID });
 
     const event = await this.addEvent(data);
 
@@ -94,7 +161,7 @@ export class ShipmentService extends EventService {
     eventId: string;
     userID?: ObjectId;
   }) {
-    const shipment = await this.findShipment(shipmentId, userID);
+    const shipment = await this.findShipment({ shipmentId, userID });
 
     const events = shipment.events;
 
