@@ -1,7 +1,7 @@
 import { ObjectId } from "mongoose";
 
 import { IShipmentModel } from "../interface";
-import { sendError } from "../../../../library";
+import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
 import { ShipmentEventPayload, NewShipmentPayload } from "../../../../types";
 import { EventService } from "../../../../services/shipment/shipment-event/service";
@@ -54,8 +54,51 @@ export class ShipmentService extends EventService {
     return shipment;
   }
 
-  public async findAllShipment(createdBy: ObjectId) {
-    const shipments = await this.shipmentModel.find({ createdBy });
+  public async findAllShipment(
+    createdBy?: ObjectId,
+    query?: Record<string, any>
+  ) {
+    const { sort, fields, tracking, status, success } = query;
+
+    const queryObject: { [key: string]: any } = {};
+
+    let result = this.shipmentModel.find(queryObject);
+
+    if (createdBy) {
+      queryObject.createdBy = createdBy;
+    }
+
+    if (success) {
+      queryObject.success = success === "true" ? true : false;
+    }
+
+    if (tracking && !isNaN(Number(tracking))) {
+      queryObject.tracking_number = tracking;
+    }
+
+    if (status && allowedShipmentStati.includes(status.toLowerCase())) {
+      queryObject.status = status.toLowerCase();
+    }
+
+    if (sort) {
+      const sortList = sort.split(",").join(" ");
+      result = result.sort(sortList);
+    } else {
+      result = result.sort("createdAt");
+    }
+
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    result = result.skip(skip).limit(limit);
+
+    const shipments = await result;
 
     return shipments;
   }

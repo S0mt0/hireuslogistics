@@ -1,20 +1,24 @@
 import Joi from "joi";
 
 import { ShipmentEventPayload, NewShipmentPayload } from "../../types";
-import { package_category } from "../../library";
+import {
+  allowedPaymentMethods,
+  allowedShipmentStati,
+  package_category,
+} from "../../library";
 
 /**
  * Joi Validation Schema to validate a new shipment payload using the `validate` validation middleware
  */
 export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
   status: Joi.string()
-    .valid("pending", "accepted", "ongoing", "cancelled", "delivered")
+    .valid(...allowedShipmentStati)
     .default("pending"),
 
   payment: Joi.object({
     payer: Joi.string().valid("sender", "receiver").default("sender"),
     method: Joi.string()
-      .valid("cash", "bank transfer", "card")
+      .valid(...allowedPaymentMethods)
       .default("bank transfer"),
   }),
 

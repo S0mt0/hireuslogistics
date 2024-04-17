@@ -1,4 +1,4 @@
-import { Response } from "express";
+import { Response, query } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import { ShipmentService, shipmentService } from "../database/service";
@@ -96,12 +96,13 @@ export class ShipmentController {
    */
   public getAllShipment = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
+    const query = req.query;
 
-    const all_shipment = await this.service.findAllShipment(userID);
+    const all_shipment = await this.service.findAllShipment(userID, query);
 
     return res.status(status.OK).json({
       success: true,
-      data: { all_shipment, nbHits: all_shipment.length },
+      data: { nbHits: all_shipment.length, all_shipment },
     });
   };
 
