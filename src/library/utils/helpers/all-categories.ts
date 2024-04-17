@@ -40,3 +40,13 @@ export const package_category: Package[] = [
   "beauty & cosmetics",
   "others",
 ];
+
+export const allowedShipmentStati = [
+  "pending",
+  "accepted",
+  "ongoing",
+  "cancelled",
+  "delivered",
+];
+
+export const allowedPaymentMethods = ["cash", "bank transfer", "card"];

@@ -3,8 +3,6 @@ import { isAlpha, isEmail } from "validator";
 import ShortUniqueId from "short-unique-id";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import paginate from "mongoose-paginate-v2";
-import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 import { IUser, IUserMethods, IUserModel } from "../interface";
 import {
@@ -155,8 +153,6 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
 
 // plugin
 userSchema.plugin(require("mongoose-autopopulate"));
-userSchema.plugin(paginate);
-userSchema.plugin(aggregatePaginate);
 
 // Indexing the doc for quick fetch
 userSchema.index({ email: 1 }, { unique: true });
