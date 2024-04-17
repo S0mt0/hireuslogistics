@@ -156,7 +156,6 @@ userSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
 userSchema.index({ email: 1 }, { unique: true });
-userSchema.index({ slug: 1 });
 
 // Schema pre-save middlewares
 userSchema.pre("save", async function (next) {

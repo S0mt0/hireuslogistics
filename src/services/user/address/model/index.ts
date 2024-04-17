@@ -60,7 +60,7 @@ const addressSchema = new mongoose.Schema<IAddress, IAddressModel>(
 // Indexing the doc for quick fetch
 addressSchema.index({ state: 1 });
 addressSchema.index({ description: 1 });
-addressSchema.index({ location: "2dsphere" });
+addressSchema.index({ coordinates: "2dsphere" });
 
 export const Address = mongoose.model<IAddress, IAddressModel>(
   "Address",

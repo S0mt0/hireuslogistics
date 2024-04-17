@@ -42,7 +42,7 @@ export class UserController extends AuthService {
   }
   public async updateAddress(req: CustomRequest, res: Response) {
     const { userID } = req.user;
-    const addressId = req.params.addressId;
+    const { addressId } = req.params;
 
     if (!addressId) sendError.BadRequestError("Missing address Id");
 
