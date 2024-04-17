@@ -138,7 +138,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     events: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Event",
+        ref: "Shipment-event",
         autopopulate: true,
       },
     ],
@@ -160,8 +160,8 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 shipmentSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
+shipmentSchema.index({ tracking_number: 1 });
 shipmentSchema.index({ createdBy: 1 });
-shipmentSchema.index({ status: 1 });
 
 // Schema statics
 shipmentSchema.statics.findByCreator = async function (createdBy) {
