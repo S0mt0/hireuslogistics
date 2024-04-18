@@ -9,7 +9,8 @@ import {
   NewShipmentPayload,
 } from "../../../types";
 
-import { getRandomNumbers, sendError } from "../../../library";
+import { getRandomNumbers, multiply, sendError } from "../../../library";
+import { shipmentCosts } from "../../../config";
 
 /**
  * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
@@ -34,8 +35,18 @@ export class ShipmentController {
 
     const shipment = await this.service.addShipment(payload);
 
+    // update shipment's intrinsic properties
     shipment.createdBy = userID;
+
     shipment.tracking_number = getRandomNumbers(10).code.toString();
+
+    shipment.price.value = multiply(
+      shipmentCosts.COST_PER_KM,
+      payload.cost_factor.distance.value
+    );
+
+    shipment.active = true;
+
     await shipment.save();
 
     return res.status(status.CREATED).json({
@@ -129,6 +140,9 @@ export class ShipmentController {
       data,
       userID,
     });
+
+    event.belongsTo = userID;
+    await event.save();
 
     return res.status(status.CREATED).json({
       success: true,

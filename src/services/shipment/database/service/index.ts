@@ -24,14 +24,9 @@ export class ShipmentService extends EventService {
    * @returns Shipment Document
    */
   public async addShipment(data: NewShipmentPayload) {
-    const shipmentExists = await this.shipmentModel.findOne({
-      tracking_number: data.tracking_number,
-    });
+    const shipmentExists = await this.shipmentModel.findOne(data);
 
-    if (shipmentExists)
-      sendError.BadRequestError(
-        `Shipment '${data.tracking_number}' already exists.`
-      );
+    if (shipmentExists) sendError.BadRequestError(`Duplicate shipment`);
 
     const shipment = await this.shipmentModel.create(data);
 

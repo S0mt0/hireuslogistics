@@ -112,3 +112,19 @@ export const removeObjectProps = (
 
   return obj;
 };
+
+/**
+ * Multiplies all the number arguments and returns their product
+ * @param args Numbers
+ * @returns Product of the passed in numbers
+ */
+export const multiply = (...args: number[]) => {
+  if (args.length === 0) {
+    return 0; // If no numbers are provided, return 0
+  }
+
+  return args.reduce(
+    (accumulator, currentValue) => accumulator * currentValue,
+    1
+  );
+};

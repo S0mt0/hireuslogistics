@@ -169,6 +169,14 @@ userSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, 10);
 });
 
+// cascade-delete all documents associated with user
+userSchema.post("findOneAndDelete", async function (doc) {
+  await Promise.all([
+    mongoose.model("Address").deleteMany({ belongsTo: doc._id }),
+    mongoose.model("Shipment").deleteMany({ createdBy: doc._id }),
+  ]);
+});
+
 // Schema statics
 userSchema.statics.findByEmail = async function (email) {
   return await this.findOne({ email });
