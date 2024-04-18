@@ -3,24 +3,21 @@ import Joi from "joi";
 import { ShipmentEventPayload, NewShipmentPayload } from "../../types";
 import {
   allowedPaymentMethods,
-  allowedShipmentStati,
+  ng_states,
   package_category,
+  supported_countries,
 } from "../../library";
 
 /**
  * Joi Validation Schema to validate a new shipment payload using the `validate` validation middleware
  */
 export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
-  status: Joi.string()
-    .valid(...allowedShipmentStati)
-    .default("pending"),
-
   payment: Joi.object({
     payer: Joi.string().valid("sender", "receiver").default("sender"),
     method: Joi.string()
       .valid(...allowedPaymentMethods)
       .default("bank transfer"),
-  }),
+  }).required(),
 
   description: Joi.string().trim().min(10).required(),
 
@@ -34,28 +31,52 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
     otherwise: Joi.string().trim().optional(),
   }),
 
+  dropoff_location: Joi.object({
+    location: Joi.object({
+      coordinates: Joi.array<number>().required(),
+    }).required(),
+    country: Joi.string()
+      .valid(...supported_countries)
+      .required(),
+    state: Joi.string()
+      .valid(...ng_states)
+      .required(),
+    label: Joi.string().trim(),
+    latitude: Joi.number().required(),
+    longitude: Joi.number().required(),
+  }).required(),
+
+  pickup_location: Joi.object({
+    location: Joi.object({
+      coordinates: Joi.array<number>().required(),
+    }).required(),
+    country: Joi.string()
+      .valid(...supported_countries)
+      .required(),
+    state: Joi.string()
+      .valid(...ng_states)
+      .required(),
+    label: Joi.string().trim(),
+    latitude: Joi.number().required(),
+    longitude: Joi.number().required(),
+  }).required(),
+
   sender: Joi.object({
     name: Joi.string().trim().required(),
     phone: Joi.string().trim().required(),
-    sender_address: Joi.string().trim().required(),
 
     email: Joi.string().email({ minDomainSegments: 2 }).optional(),
-    landmark: Joi.string().trim().optional(),
   }).required(),
 
   receiver: Joi.object({
     name: Joi.string().trim().required(),
     phone: Joi.string().trim().required(),
-    receiver_address: Joi.string().trim().required(),
 
     email: Joi.string().email({ minDomainSegments: 2 }).optional(),
-    landmark: Joi.string().trim().optional(),
   }).required(),
 
   termsOfService: Joi.boolean().valid(true).required(),
-})
-  .unknown(false)
-  .required();
+}).required();
 
 /**
  * Joi Validation Schema to validate a new shipment event using the `validate` validation middleware
