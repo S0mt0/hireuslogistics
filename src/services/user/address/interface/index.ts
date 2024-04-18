@@ -1,4 +1,4 @@
-import { Document, Model } from "mongoose";
+import { Document, Model, ObjectId } from "mongoose";
 
 export interface IAddress {
   country: string;
@@ -7,6 +7,7 @@ export interface IAddress {
   location: { type: string; coordinates: [number, number] };
   latitude: number;
   longitude: number;
+  belongsTo: ObjectId;
 }
 
 export interface IAddressModel extends Model<IAddress> {}

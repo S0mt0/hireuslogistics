@@ -9,6 +9,8 @@ import {
 
 const addressSchema = new mongoose.Schema<IAddress, IAddressModel>(
   {
+    belongsTo: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+
     location: {
       type: { type: String, default: "Point" },
       coordinates: { type: [Number], required: true },

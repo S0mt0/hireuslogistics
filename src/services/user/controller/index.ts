@@ -49,6 +49,7 @@ export class UserController extends AuthService {
     const data = req.form as Partial<AddressPayload>;
 
     const user = await this.userModel.findById(userID);
+
     const addresses = user.addresses;
 
     const foundAddress = addresses.find(
@@ -61,6 +62,9 @@ export class UserController extends AuthService {
       data,
       addressId,
     });
+
+    updatedAddress.belongsTo = userID;
+    await updatedAddress.save();
 
     const updated_addresses = addresses.filter(
       (address) => address._id.toString() !== updatedAddress._id.toString()

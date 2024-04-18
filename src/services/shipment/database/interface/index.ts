@@ -1,13 +1,12 @@
-import { HydratedDocument, Model, ObjectId } from "mongoose";
+import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
 
-import { EventDoc, IEvent } from "../../shipment-event/interface";
-import { Document } from "mongoose";
+import { EventDoc } from "../../shipment-event/interface";
+import { IAddress } from "../../../../services/user/address/interface";
 
 type Person = {
   name: string;
   phone: string;
   email?: string;
-  landmark?: string;
 };
 
 type Sender = Person & { sender_address: string };
@@ -31,12 +30,13 @@ export type Package =
 export type Payment = {
   payer: "sender" | "receiver";
   method: "cash" | "bank transfer" | "card";
+  price: number;
 };
 
 export interface IShipment {
   tracking_number: string;
-  sender: Sender;
-  receiver: Receiver;
+  sender: Person;
+  receiver: Person;
   createdBy: ObjectId;
   package_category: Package;
   other_category: string;
@@ -47,6 +47,11 @@ export interface IShipment {
   // the 'events' property is for the purpose of tracking the shipment
   events: EventDoc[];
   success: boolean;
+  price: number;
+  active: boolean;
+  rider: ObjectId;
+  pickup_location: Omit<IAddress, "belongsTo">;
+  dropoff_location: Omit<IAddress, "belongsTo">;
   termsOfService: boolean;
 }
 
@@ -57,4 +62,4 @@ export interface IShipmentModel extends Model<IShipment> {
   findByCreator(createdBy: ObjectId): Promise<HydratedDocument<IShipment>>;
 }
 
-export interface IShipmentDoc extends Document, IShipment {}
+export interface IShipmentDoc extends Document<{}, {}, IShipment> {}

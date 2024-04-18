@@ -71,7 +71,14 @@ export interface SignUpPayload extends IUser {
 //  shipment
 export type NewShipmentPayload = Omit<
   IShipment,
-  "createdBy" | "success" | "events"
+  | "createdBy"
+  | "success"
+  | "events"
+  | "rider"
+  | "active"
+  | "price"
+  | "status"
+  | "tracking_number"
 >;
 
 export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;

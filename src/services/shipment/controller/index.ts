@@ -130,6 +130,9 @@ export class ShipmentController {
       userID,
     });
 
+    event.belongsTo = userID;
+    await event.save();
+
     return res.status(status.CREATED).json({
       success: true,
       message: "Event created successfully",

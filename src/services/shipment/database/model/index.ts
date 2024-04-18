@@ -5,7 +5,9 @@ import { IShipment, IShipmentModel } from "../interface";
 import {
   allowedPaymentMethods,
   allowedShipmentStati,
+  ng_states,
   package_category,
+  supported_countries,
   transformSchema,
 } from "../../../../library";
 
@@ -44,6 +46,10 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         },
         default: "bank transfer",
       },
+
+      price: {
+        type: Number,
+      },
     },
 
     sender: {
@@ -56,24 +62,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       phone: {
         type: String,
         trim: true,
-        required: [true, "A reachable phone of sender is required"],
-      },
-
-      sender_address: {
-        type: String,
-        trim: true,
-        required: [true, "Address of sender is required"],
+        required: [true, "A valid phone number is required"],
       },
 
       email: {
         type: String,
         trim: true,
         validate: [isEmail, "Provide a valid email address"],
-      },
-
-      landmark: {
-        type: String,
-        trim: true,
       },
     },
 
@@ -87,24 +82,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       phone: {
         type: String,
         trim: true,
-        required: [true, "A reachable phone of sender is required"],
-      },
-
-      receiver_address: {
-        type: String,
-        trim: true,
-        required: [true, "Address of receiver is required"],
+        required: [true, "A valid phone number is required"],
       },
 
       email: {
         type: String,
         trim: true,
         validate: [isEmail, "Provide a valid email address"],
-      },
-
-      landmark: {
-        type: String,
-        trim: true,
       },
     },
 
@@ -116,10 +100,108 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
     tracking_number: {
       type: String,
-      trim: true,
       unique: true,
-      min: 10,
-      max: 10,
+      minlength: 10,
+      maxlength: 10,
+    },
+
+    price: {
+      type: Number,
+    },
+
+    active: {
+      type: Boolean,
+      default: false,
+    },
+
+    rider: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Rider",
+      autopopulate: true,
+    },
+
+    dropoff_location: {
+      location: {
+        type: { type: String, default: "Point" },
+        coordinates: { type: [Number], required: true },
+      },
+
+      longitude: {
+        type: Number,
+        required: [true, "Longitude is required"],
+      },
+
+      latitude: {
+        type: Number,
+        required: [true, "Latitude is required"],
+      },
+
+      label: {
+        type: String,
+        trim: true,
+      },
+
+      country: {
+        type: String,
+        trim: true,
+        required: [true, "Country is required"],
+        enum: {
+          values: supported_countries,
+          message: "Unsupported",
+        },
+      },
+
+      state: {
+        type: String,
+        required: [true, "State of residence is required"],
+        trim: true,
+        enum: {
+          values: ng_states,
+          message: "Select a state in Nigeria",
+        },
+      },
+    },
+
+    pickup_location: {
+      location: {
+        type: { type: String, default: "Point" },
+        coordinates: { type: [Number], required: true },
+      },
+
+      longitude: {
+        type: Number,
+        required: [true, "Longitude is required"],
+      },
+
+      latitude: {
+        type: Number,
+        required: [true, "Latitude is required"],
+      },
+
+      label: {
+        type: String,
+        trim: true,
+      },
+
+      country: {
+        type: String,
+        trim: true,
+        required: [true, "Country is required"],
+        enum: {
+          values: supported_countries,
+          message: "Unsupported",
+        },
+      },
+
+      state: {
+        type: String,
+        required: [true, "State of residence is required"],
+        trim: true,
+        enum: {
+          values: ng_states,
+          message: "Select a state in Nigeria",
+        },
+      },
     },
 
     package_category: {
@@ -138,7 +220,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     events: [
       {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Shipment-event",
+        ref: "Shipment-Event",
         autopopulate: true,
       },
     ],
@@ -158,6 +240,12 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
 // plugin
 shipmentSchema.plugin(require("mongoose-autopopulate"));
+
+// middlewares
+shipmentSchema.post("findOneAndDelete", async function (doc) {
+  // cascade-delete all documents associated with a shipment
+  await mongoose.model("Shipment-Event").deleteMany({ createdBy: doc._id });
+});
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ tracking_number: 1 });
