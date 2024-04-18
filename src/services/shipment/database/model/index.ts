@@ -7,6 +7,8 @@ import {
   allowedShipmentStati,
   ng_states,
   package_category,
+  supportedCurrencies,
+  supportedDistanceUnits,
   supported_countries,
   transformSchema,
 } from "../../../../library";
@@ -16,6 +18,24 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+    },
+
+    cost_factor: {
+      distance: {
+        unit: {
+          type: String,
+          enum: supportedDistanceUnits,
+          default: "km",
+        },
+
+        value: Number,
+      },
+
+      duration: {
+        hour: Number,
+        minute: { type: Number, required: true },
+        second: Number,
+      },
     },
 
     success: {
@@ -48,7 +68,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       },
 
       price: {
-        type: Number,
+        currency: {
+          type: String,
+          enum: supportedCurrencies,
+          default: "NGN",
+        },
+
+        value: Number,
       },
     },
 

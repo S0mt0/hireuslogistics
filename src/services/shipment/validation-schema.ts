@@ -5,6 +5,7 @@ import {
   allowedPaymentMethods,
   ng_states,
   package_category,
+  supportedDistanceUnits,
   supported_countries,
 } from "../../library";
 
@@ -44,6 +45,23 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
     label: Joi.string().trim(),
     latitude: Joi.number().required(),
     longitude: Joi.number().required(),
+  }).required(),
+
+  cost_factor: Joi.object({
+    distance: Joi.object({
+      unit: Joi.string()
+        .valid(...supportedDistanceUnits)
+        .default("km")
+        .required(),
+
+      value: Joi.number().default(5).required(),
+    }).required(),
+
+    duration: Joi.object({
+      hour: Joi.number().default(0),
+      minute: Joi.number().default(45).required(),
+      second: Joi.number().default(0),
+    }),
   }).required(),
 
   pickup_location: Joi.object({

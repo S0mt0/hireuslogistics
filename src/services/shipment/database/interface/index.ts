@@ -30,8 +30,21 @@ export type Package =
 export type Payment = {
   payer: "sender" | "receiver";
   method: "cash" | "bank transfer" | "card";
-  price: number;
+  price: { currency: "Naira" | "NGN" | "NAIRA"; value: number };
 };
+
+interface CostFactor {
+  distance: {
+    unit: "km" | "mi" | "kilometer" | "miles";
+    value: number;
+  };
+
+  duration: {
+    hour?: number;
+    minute: number;
+    second?: number;
+  };
+}
 
 export interface IShipment {
   tracking_number: string;
@@ -47,11 +60,12 @@ export interface IShipment {
   // the 'events' property is for the purpose of tracking the shipment
   events: EventDoc[];
   success: boolean;
-  price: number;
+  price: { currency: "Naira" | "NGN" | "NAIRA"; value: number };
   active: boolean;
   rider: ObjectId;
   pickup_location: Omit<IAddress, "belongsTo">;
   dropoff_location: Omit<IAddress, "belongsTo">;
+  cost_factor: CostFactor;
   termsOfService: boolean;
 }
 

@@ -50,3 +50,7 @@ export const allowedShipmentStati = [
 ];
 
 export const allowedPaymentMethods = ["cash", "bank transfer", "card"];
+
+export const supportedDistanceUnits = ["km", "kilometer", "mi", "mile"];
+
+export const supportedCurrencies = ["Naira", "NGN", "NAIRA"];
