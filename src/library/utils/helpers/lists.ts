@@ -1,3 +1,4 @@
+import { CancellationReason } from "../../../services/shipment-cancellation-reason/database/interface";
 import { Business, Package } from "../../../types";
 
 export const business_category: Business[] = [
@@ -53,3 +54,13 @@ export const allowedPaymentMethods = ["cash", "bank transfer", "card"];
 export const supportedDistanceUnits = ["km", "kilometer", "mi", "mile"];
 
 export const supportedCurrencies = ["Naira", "NGN", "NAIRA"];
+
+export const cancellationReasons: CancellationReason[] = [
+  "long waiting time",
+  "long pickup time",
+  "receiver is not available",
+  "rider was rude",
+  "poor communication with rider",
+  "shipment was no longer necessary",
+  "others",
+];

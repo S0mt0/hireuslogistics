@@ -4,21 +4,15 @@ export interface IReport {
   message: string;
   reportedBy: ObjectId | string;
   reportee: ObjectId | string;
-  marked_as_read: boolean;
+  marked_as_seen: boolean;
 }
 
-export interface IReportMethods {
-  // report methods go here
-}
-
-export interface IReportModel extends Model<IReport, {}, IReportMethods> {
+export interface IReportModel extends Model<IReport> {
   findByReporter(
     reportedBy: string | ObjectId
-  ): Promise<HydratedDocument<IReport, IReportMethods>>;
+  ): Promise<HydratedDocument<IReport>>;
 
-  findByReportee(
-    reportee: string
-  ): Promise<HydratedDocument<IReport, IReportMethods>>;
+  findByReportee(reportee: string): Promise<HydratedDocument<IReport>>;
 }
 
 export interface ReportDoc extends Document<{}, {}, IReport> {}

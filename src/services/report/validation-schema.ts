@@ -12,11 +12,11 @@ export const ReportValidationSchema = Joi.object<IReport>({
 
   reportedBy: Joi.string().trim().required(),
 
-  marked_as_read: Joi.boolean(),
+  marked_as_seen: Joi.boolean(),
 }).required();
 
 /**
- * Joi Validation Schema to validate a new report using the `validate` validation middleware
+ * Joi Validation Schema to validate a report update request payload using the `validate` validation middleware
  */
 export const UpdateReportValidationSchema = Joi.object<Partial<IReport>>({
   message: Joi.string().trim().min(10),
@@ -25,5 +25,5 @@ export const UpdateReportValidationSchema = Joi.object<Partial<IReport>>({
 
   reportedBy: Joi.string().trim(),
 
-  marked_as_read: Joi.boolean(),
+  marked_as_seen: Joi.boolean(),
 }).required();

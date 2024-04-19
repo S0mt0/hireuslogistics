@@ -11,7 +11,7 @@ import { EventService } from "../../../../services/shipment/shipment-event/servi
  */
 export class ShipmentService extends EventService {
   public libName = "Shipment";
-  private shipmentModel: IShipmentModel;
+  protected shipmentModel: IShipmentModel;
 
   constructor() {
     super();
