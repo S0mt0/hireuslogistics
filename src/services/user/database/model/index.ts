@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
   {
     firstName: {
       type: String,
-      required: [true, "User Must Have A First Name!"],
+      required: [true, "User must have a first name!"],
       validate: [isAlpha, "First name must contain only letters!"],
       minlength: 3,
       maxlength: 40,
@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
 
     lastName: {
       type: String,
-      required: [true, "User Must Have A Last Name!"],
+      required: [true, "User must have a last name!"],
       validate: [isAlpha, "Last name must contain only letters!"],
       minlength: 3,
       maxlength: 20,

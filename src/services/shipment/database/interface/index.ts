@@ -2,30 +2,13 @@ import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
 
 import { EventDoc } from "../../shipment-event/interface";
 import { IAddress } from "../../../../services/user/address/interface";
+import { Package } from "../../../../types";
 
 type Person = {
   name: string;
   phone: string;
   email?: string;
 };
-
-type Sender = Person & { sender_address: string };
-type Receiver = Person & { receiver_address: string };
-
-export type Package =
-  | "document"
-  | "clothing"
-  | "grocery"
-  | "industrial materials"
-  | "gadget"
-  | "books"
-  | "large items"
-  | "food items"
-  | "medical supply"
-  | "artwork"
-  | "personal items"
-  | "beauty & cosmetics"
-  | "others";
 
 export type Payment = {
   payer: "sender" | "receiver";

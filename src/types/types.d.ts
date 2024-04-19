@@ -3,8 +3,9 @@ import { ObjectId } from "mongoose";
 
 import { IUser } from "../services/user/database/interface";
 import { IShipment } from "../services/shipment/database/interface";
-import { IEvent } from "services/shipment/shipment-event/interface";
-import { IAddress } from "services/user/address/interface";
+import { IEvent } from "../services/shipment/shipment-event/interface";
+import { IAddress } from "../services/user/address/interface";
+import { IReport } from "../services/report/database/interface";
 
 // request
 export interface CustomRequest extends Request {
@@ -59,6 +60,21 @@ export type Business =
   | "technology & software"
   | "media & publishing"
   | "nonprofit & community services"
+  | "others";
+
+export type Package =
+  | "document"
+  | "clothing"
+  | "grocery"
+  | "industrial materials"
+  | "gadget"
+  | "books"
+  | "large items"
+  | "food items"
+  | "medical supply"
+  | "artwork"
+  | "personal items"
+  | "beauty & cosmetics"
   | "others";
 
 export interface SignUpPayload extends IUser {

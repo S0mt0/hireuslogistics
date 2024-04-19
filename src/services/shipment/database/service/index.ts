@@ -71,7 +71,7 @@ export class ShipmentService extends EventService {
     createdBy?: ObjectId,
     query?: Record<string, any>
   ) {
-    const { sort, fields, tracking, status, success } = query;
+    const { sort, fields, tracking, status, success, active, rider } = query;
 
     let result = this.shipmentModel.find();
 
@@ -80,8 +80,16 @@ export class ShipmentService extends EventService {
       result = result.where("createdBy").equals(createdBy);
     }
 
+    // if (rider) {
+    //   result = result.where("rider").equals(rider);
+    // }
+
     if (success) {
       result = result.where("success").equals(success === "true");
+    }
+
+    if (active) {
+      result = result.where("active").equals(active === "true");
     }
 
     if (tracking) {
