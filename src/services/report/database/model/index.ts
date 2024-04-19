@@ -11,7 +11,7 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
       required: [true, "A report message is required"],
     },
 
-    marked_as_read: {
+    marked_as_seen: {
       type: Boolean,
       default: false,
     },
@@ -34,11 +34,6 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
   }
 );
 
-export const Report = mongoose.model<IReport, IReportModel>(
-  "Report",
-  reportSchema
-);
-
 // Schema statics
 reportSchema.statics.findByReporter = async function (reportedBy) {
   return await this.findOne({ reportedBy });
@@ -47,3 +42,8 @@ reportSchema.statics.findByReporter = async function (reportedBy) {
 reportSchema.statics.findByReportee = async function (reportee) {
   return await this.findOne({ reportee });
 };
+
+export const Report = mongoose.model<IReport, IReportModel>(
+  "Report",
+  reportSchema
+);

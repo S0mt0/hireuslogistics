@@ -3,6 +3,8 @@ import { StatusCodes as status } from "http-status-codes";
 
 import userRoutes from "../services/user/routes/index.routes";
 import shipmentRoutes from "../services/shipment/routes/index.routes";
+import cancelShipmentRoutes from "../services/shipment-cancellation-reason/routes/index.routes";
+import reportRiderRoutes from "../services/report/routes/index.routes";
 
 const router = Router();
 
@@ -16,6 +18,12 @@ export default () => {
 
   /** shipment routes */
   shipmentRoutes(router);
+
+  /** cancel shipment routes */
+  cancelShipmentRoutes(router);
+
+  /** report rider routes */
+  reportRiderRoutes(router);
 
   /** Catch all route handler */
   router.use((_, res) => {

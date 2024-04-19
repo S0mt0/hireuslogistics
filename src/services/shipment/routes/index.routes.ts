@@ -17,6 +17,13 @@ export default (router: Router) => {
     )
     .get(authenticator, shipmentController.getAllShipment);
 
+  // cancel shipment
+  router.patch(
+    "/shipment/:shipmentId",
+    authenticator
+    // shipmentController.updateShipment
+  );
+
   // get single shipment
   router.get(
     "/shipment/:shipmentId",
