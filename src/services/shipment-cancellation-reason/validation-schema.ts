@@ -13,5 +13,7 @@ export const CancellationReasonSchema = Joi.object({
     is: "others",
     then: Joi.string().trim().required(),
     otherwise: Joi.string().trim().optional(),
-  }),
+  }).required(),
+
+  shipment: Joi.string().trim().required(),
 }).required();

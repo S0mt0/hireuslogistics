@@ -35,15 +35,18 @@ export class ShipmentController {
 
     const shipment = await this.service.addShipment(payload);
 
+    const price = multiply(
+      shipmentCosts.COST_PER_KM,
+      payload.cost_factor.distance.value
+    );
+
     // update shipment's intrinsic properties
     shipment.createdBy = userID;
 
     shipment.tracking_number = getRandomNumbers(10).code.toString();
 
-    shipment.price.value = multiply(
-      shipmentCosts.COST_PER_KM,
-      payload.cost_factor.distance.value
-    );
+    shipment.price.value = price;
+    shipment.payment.price.value = price;
 
     shipment.active = true;
 

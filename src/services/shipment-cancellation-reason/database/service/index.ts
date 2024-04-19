@@ -25,7 +25,8 @@ export class CancellationReasonService extends ShipmentService {
   }) {
     const shipment = await this.shipmentModel.findById(data.shipment);
 
-    if (shipment.createdBy !== userID) sendError.unauthorizationError();
+    if (shipment.createdBy.toString() !== userID.toString())
+      sendError.unauthorizationError();
 
     if (shipment.status === "cancelled")
       sendError.BadRequestError(
@@ -40,7 +41,7 @@ export class CancellationReasonService extends ShipmentService {
 
     await shipment.save();
 
-    return { reason, shipment };
+    return reason;
   }
 
   // Note: after a shipment has been cancelled and reason submitted, there won't be any need to update the reasons further
