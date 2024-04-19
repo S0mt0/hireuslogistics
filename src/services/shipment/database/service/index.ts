@@ -60,7 +60,7 @@ export class ShipmentService extends EventService {
       result = result.select(fieldsList) as any;
     }
 
-    const shipment = await result;
+    const shipment = await result.populate("rider");
 
     if (!shipment) sendError.notfoundError("That shipment was not found");
 
@@ -80,9 +80,9 @@ export class ShipmentService extends EventService {
       result = result.where("createdBy").equals(createdBy);
     }
 
-    // if (rider) {
-    //   result = result.where("rider").equals(rider);
-    // }
+    if (rider) {
+      result = result.where("rider").equals(rider);
+    }
 
     if (success) {
       result = result.where("success").equals(success === "true");
@@ -114,8 +114,6 @@ export class ShipmentService extends EventService {
       result = result.select(fieldsList) as any;
     }
 
-    // console.log(queryObject);
-
     // pagination
     const page = Number(query?.page) || 1;
     const limit = Number(query?.limit) || 10;
@@ -123,7 +121,7 @@ export class ShipmentService extends EventService {
 
     result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents are returned
 
-    const shipments = await result.exec();
+    const shipments = await result.populate("rider");
 
     return shipments;
   }

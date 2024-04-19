@@ -18,7 +18,7 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
     method: Joi.string()
       .valid(...allowedPaymentMethods)
       .default("bank transfer"),
-  }).required(),
+  }),
 
   description: Joi.string().trim().min(10).required(),
 
@@ -51,8 +51,7 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
     distance: Joi.object({
       unit: Joi.string()
         .valid(...supportedDistanceUnits)
-        .default("km")
-        .required(),
+        .default("km"),
 
       value: Joi.number().default(5).required(),
     }).required(),
@@ -61,7 +60,7 @@ export const NewShipmentValidationSchema = Joi.object<NewShipmentPayload>({
       hour: Joi.number().default(0),
       minute: Joi.number().default(45).required(),
       second: Joi.number().default(0),
-    }),
+    }).required(),
   }).required(),
 
   pickup_location: Joi.object({
