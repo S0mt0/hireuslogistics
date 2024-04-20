@@ -8,10 +8,7 @@ import reportRiderRoutes from "../services/report/routes/index.routes";
 
 const router = Router();
 
-/**
- * @returns All App Routes and their Handlers
- * @summary Router
- */
+/** App router. Returns all the routes for the entire app */
 export default () => {
   /** user routes */
   userRoutes(router);

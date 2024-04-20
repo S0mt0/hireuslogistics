@@ -3,17 +3,16 @@ import { sendError } from "../../../../library";
 import { Address } from "../model";
 import { AddressPayload } from "../../../../types";
 
-/**
- * Address Service Class.
- */
+/** Address Service Class. */
 export class AddressService {
-  public libName = "Address";
+  public db = "Address";
   private addressModel: IAddressModel;
 
   constructor() {
     this.addressModel = Address;
   }
 
+  /** Creates a new address in the database */
   public async createAddress(data: AddressPayload) {
     const addressExists = await this.addressModel.findOne({
       latitude: data.latitude,
@@ -27,6 +26,7 @@ export class AddressService {
     return address;
   }
 
+  /** Updates a specific address in the database */
   public async editAddress({
     addressId,
     data,
@@ -43,7 +43,5 @@ export class AddressService {
   }
 }
 
-/**
- * Instance of the AddressService class used to handle address-related database queries
- */
+/** Instance of the AddressService class used to handle address-related database queries */
 export const addressService = new AddressService();

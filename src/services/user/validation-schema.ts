@@ -6,14 +6,17 @@ import {
   ng_states,
   supported_countries,
 } from "../../library";
-import { AddressPayload } from "../../types";
+import {
+  AddressPayload,
+  EmailVerify,
+  SignUpPayload,
+  UserLogin,
+} from "../../types";
 
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 
-/**
- * Joi Validation Schema to validate User sign-up payload using the `validate` validation middleware
- */
-export const UserSignUpPayloadValidationSchema = Joi.object({
+/** Joi Validation Schema for signup data */
+export const SignUpDataSchema = Joi.object<SignUpPayload>({
   // required properties
   email: Joi.string().email({ minDomainSegments: 2 }).required(),
   firstName: Joi.string().trim().required(),
@@ -62,43 +65,32 @@ export const UserSignUpPayloadValidationSchema = Joi.object({
 
   // optional properties
   gender: Joi.string().trim().valid("male", "female").optional(),
-})
-  .unknown(true)
-  .required();
+  referrer: Joi.string().trim().optional(),
+}).required();
 
-/**
- * Joi Validation Schema to validate User Login payload using the `validate` validation middleware
- */
-export const UserLoginDataValidationSchema = Joi.object({
+/** Joi Validation Schema for login data */
+export const LoginDataSchema = Joi.object<UserLogin>({
   email: Joi.string().trim().required(),
   password: Joi.string().trim().required(),
 });
 
-/**
- * Joi Validation Schema to validate email verification payload using the `validate` validation middleware
- */
-export const EmailVerificationDataValidationSchema = Joi.object({
+/** Joi Validation Schema for email verification data */
+export const VerifyEmailDataSchema = Joi.object<EmailVerify>({
   verification_code: Joi.string().trim().required(),
 });
 
-/**
- * Joi Validation Schema to validate reset-password request payload using the `validate` validation middleware
- */
-export const EmailDataValidationSchema = Joi.object({
+/** Joi Validation Schema for email data */
+export const EmailDataSchema = Joi.object({
   email: Joi.string().email({ minDomainSegments: 2 }).required(),
 });
 
-/**
- * Joi Validation Schema to validate verify-reset-password request payload using the `validate` validation middleware
- */
-export const VerifyPasswordRequestDataValidationSchema = Joi.object({
+/** Joi Validation Schema for reset password code */
+export const PasswordResetDataSchema = Joi.object({
   password_reset_code: Joi.string().trim().required(),
 });
 
-/**
- * Joi Validation Schema to validate new-password payload using the `validate` validation middleware
- */
-export const NewPasswordRequestDataValidationSchema = Joi.object({
+/** Joi Validation Schema for new password reset */
+export const NewPasswordResetDataSchema = Joi.object({
   new_password: joiPassword
     .string()
     .min(6)
@@ -115,26 +107,13 @@ export const NewPasswordRequestDataValidationSchema = Joi.object({
   confirm_password: Joi.ref("new_password"),
 }).with("new_password", "confirm_password");
 
-/**
- * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware
- */
-export const UserImageFileValidationSchema = Joi.object({
-  avatar: Joi.object({
-    fileName: Joi.string(),
-    path: Joi.string().required(),
-    contentType: Joi.string().valid("image/jpeg", "image/jpg", "image/png"),
-    length: Joi.number().required(),
-    bytes: Joi.array<number>(),
-  }),
-}).unknown(true);
-
-/**
- * Joi Validation Schema to validate user Image File Upload payload using the `validate` validation middleware
- */
-export const UserAddressValidationSchema = Joi.object<AddressPayload>({
+/** Joi Validation Schema to create a new or update a user's address */
+export const UserAddressDataSchema = Joi.object<AddressPayload>({
   location: Joi.object({
     coordinates: Joi.array<number>().required(),
-  }).required(),
+  })
+    .unknown(true)
+    .required(),
   country: Joi.string()
     .valid(...supported_countries)
     .required(),
@@ -144,4 +123,4 @@ export const UserAddressValidationSchema = Joi.object<AddressPayload>({
   label: Joi.string().trim(),
   latitude: Joi.number().required(),
   longitude: Joi.number().required(),
-}).unknown(true);
+}).required();

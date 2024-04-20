@@ -1,3 +1,4 @@
+/** Shipment price rates */
 export const shipmentCosts = {
   COST_PER_MILE: 1000,
   COST_PER_KM: 700,
