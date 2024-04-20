@@ -19,11 +19,15 @@ import { AuthService } from "../auth";
  * @description User Controller Class containing several user route controllers/handlers
  */
 export class UserController extends AuthService {
+  /**
+   * Adds a new address to the list of a user's addresses
+   * @route {POST} /user/address
+   */
   public addAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const payload = req.form as AddressPayload;
+    const data = { ...(req.form as AddressPayload), belongsTo: userID };
 
-    const address = await this.service.createAddress(payload);
+    const address = await this.service.createAddress(data);
 
     const user = await this.userModel.findById(userID);
 
@@ -40,13 +44,17 @@ export class UserController extends AuthService {
       data: { address },
     });
   };
+
+  /**
+   * Updates a user's address
+   * @route {PATCH} /user/address/{addressId}
+   */
   public updateAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
     const { addressId } = req.params;
+    const data = req.form as Partial<AddressPayload>;
 
     if (!addressId) sendError.BadRequestError("Missing address Id");
-
-    const data = req.form as Partial<AddressPayload>;
 
     const user = await this.userModel.findById(userID);
 
@@ -63,9 +71,6 @@ export class UserController extends AuthService {
       addressId,
     });
 
-    updatedAddress.belongsTo = userID;
-    await updatedAddress.save();
-
     const updated_addresses = addresses.filter(
       (address) => address._id.toString() !== updatedAddress._id.toString()
     );
@@ -76,7 +81,7 @@ export class UserController extends AuthService {
     user.addresses = updated_addresses;
     await user.save();
 
-    res.status(status.CREATED).json({
+    res.status(status.OK).json({
       success: true,
       message: "Address updated successfully",
       data: { address: updatedAddress },
@@ -85,7 +90,6 @@ export class UserController extends AuthService {
 }
 
 /**
- * Instance of the UserController Class
- * @description User routes Handlers Class
+ * Class containing all user route handlers
  */
-export const userController = new UserController();
+export const controller = new UserController();

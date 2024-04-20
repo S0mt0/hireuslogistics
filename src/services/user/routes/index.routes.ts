@@ -2,77 +2,63 @@ import { Router } from "express";
 
 import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
-import { userController } from "../controller";
+import { controller } from "../controller";
 
-/**
- * User registration and authentication routes
- * @returns User Routes
- */
+/**  User routes */
 export default (router: Router) => {
   // *************REGISTRATION AND AUTHENTICATION ROUTES*************
   // sign-up
-  router.post(
-    "/auth/sign-up",
-    validate(_.UserSignUpPayloadValidationSchema),
-    userController.signUp
-  );
+  router.post("/auth/sign-up", validate(_.SignUpDataSchema), controller.signUp);
 
   // verify email
   router.post(
     "/auth/verify-email",
-    validate(_.EmailVerificationDataValidationSchema),
-    userController.verifyEmail
+    validate(_.VerifyEmailDataSchema),
+    controller.verifyEmail
   );
 
   // login
-  router.post(
-    "/auth/login",
-    validate(_.UserLoginDataValidationSchema),
-    userController.logIn
-  );
+  router.post("/auth/login", validate(_.LoginDataSchema), controller.logIn);
 
   // forgot password
   router.post(
     "/auth/forgot-password",
-    validate(_.EmailDataValidationSchema),
-    userController.resetPasswordRequest
+    validate(_.EmailDataSchema),
+    controller.resetPasswordRequest
   );
 
   // verify password-reset token
   router.post(
     "/auth/verify-token",
-    validate(_.VerifyPasswordRequestDataValidationSchema),
-    userController.verifyPasswordResetToken
+    validate(_.PasswordResetDataSchema),
+    controller.verifyPasswordResetToken
   );
 
   // resend password-reset token
-  router.get("/auth/resend-token", userController.resendPasswordResetToken);
+  router.get("/auth/resend-token", controller.resendPasswordResetToken);
 
   // resend verify-email token
-  router.get(
-    "/auth/verify/resend-token",
-    userController.resendVerifyEmailToken
-  );
+  router.get("/auth/verify/resend-token", controller.resendVerifyEmailToken);
 
   // password-reset
-  router.patch(
+  router.put(
     "/auth/reset-password",
-    validate(_.NewPasswordRequestDataValidationSchema),
-    userController.resetPassword
+    validate(_.NewPasswordResetDataSchema),
+    controller.resetPassword
   );
 
   // *************USER UPDATE ROUTES*************
   router.post(
     "/user/address",
     authenticator,
-    validate(_.UserAddressValidationSchema),
-    userController.addAddress
+    validate(_.UserAddressDataSchema),
+    controller.addAddress
   );
 
   router.patch(
     "/user/address/:addressId",
     authenticator,
-    validate(_.UserAddressValidationSchema),
-    userController.updateAddress
+    validate(_.UserAddressDataSchema),
+    controller.updateAddress
   );
 };

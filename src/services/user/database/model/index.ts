@@ -169,7 +169,7 @@ userSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-// cascade-delete all documents associated with user
+// cascade-delete all documents associated with user when a user deletes their account
 userSchema.post("findOneAndDelete", async function (doc) {
   await Promise.all([
     mongoose.model("Address").deleteMany({ belongsTo: doc._id }),
@@ -188,14 +188,6 @@ userSchema.statics.findBySlug = async function (slug) {
 
 userSchema.statics.findByReferrer = async function (referrer) {
   return await this.findOne({ referrer });
-};
-
-userSchema.statics.findByEmailIncludePassword = async function (email) {
-  return await this.findOne({ email }).select("+password");
-};
-
-userSchema.statics.findByIdIncludePassword = async function (_id) {
-  return await this.findOne({ _id }).select("+password");
 };
 
 // Schema methods

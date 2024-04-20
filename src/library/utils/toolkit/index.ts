@@ -5,6 +5,11 @@ import { envs } from "../../../config";
 import { CustomRequest } from "../../../types";
 import { sendError } from "../../../library/errors";
 
+/**
+ * Transforms the return mongodb document by removing specified schema properties
+ * @param schemaProps - array of schema properties
+ * @returns Transform function of a mongodb schema
+ */
 export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
     if (schemaProps) {
@@ -18,6 +23,10 @@ export const removeSchemaProps = (schemaProps: string[]) => {
   };
 };
 
+/**
+ * @param schemaProps - array of optional schema properties that should be removed when converting a mongo document to plain javascript object or when toJSON is called
+ * @returns toObject/toJSON document options
+ */
 export const transformSchema = (schemaProps?: string[]) => {
   return {
     virtuals: true,
@@ -26,6 +35,12 @@ export const transformSchema = (schemaProps?: string[]) => {
   };
 };
 
+/**
+ * Verifies a jwt token and returns the decoded data if verified, or an error message if token fails verification
+ * @param token
+ * @param secret
+ * @returns decoded `data` OR `error message`
+ */
 export const verifyJwtToken = (
   token: string,
   secret: string = envs.jwtSecret
@@ -73,13 +88,19 @@ export function getRandomNumbers(length: number = 4, exp: number = 15) {
  * @param email string
  * @returns Obscured email
  */
-export const obscureEmail = (email: any) => {
+export const obscureEmail = (email: string) => {
   if (email) {
     const [name, domain] = email.split("@");
-    return `${name[0]}${new Array(name.length - 1).join("*")}@${domain}`;
+    return `${name[0]}${name.padEnd(name.length - 1, "*")}@${domain}`;
   }
 };
 
+/**
+ * Checks for an `Authorization` header in the provided `request` and verifies the token
+ * @param req
+ * @param errorMessage optional error message
+ * @returns decoded `data` OR `error message`
+ */
 export const verifyAuthorization = (
   req: CustomRequest,
   errorMessage?: string
@@ -126,5 +147,21 @@ export const multiply = (...args: number[]) => {
   return args.reduce(
     (accumulator, currentValue) => accumulator * currentValue,
     1
+  );
+};
+
+/**
+ * Adds up all the provided number and returns their `sum`
+ * @param args Numbers
+ * @returns Sum of the passed in numbers
+ */
+export const sum = (...args: number[]) => {
+  if (args.length === 0) {
+    return 0; // If no numbers are provided, return 0
+  }
+
+  return args.reduce(
+    (accumulator, currentValue) => accumulator + currentValue,
+    0
   );
 };

@@ -9,7 +9,7 @@ import { AddressService } from "../../address/service";
  * @class
  */
 export class UserService extends AddressService {
-  public libName = "User";
+  public db = "User";
   private userModel: IUserModel;
 
   constructor() {
@@ -18,7 +18,7 @@ export class UserService extends AddressService {
   }
 
   /**
-   * @param data Registration data of type `IUser`
+   * Creates a new user document
    * @returns username, email, email verification code, and Access Token
    */
   public async createUser(data: SignUpPayload) {
@@ -26,7 +26,7 @@ export class UserService extends AddressService {
 
     if (userExists)
       sendError.BadRequestError(
-        `User with email ${data.email} already exists, try again.`
+        `That email is associated with an existing account, please try again.`
       );
 
     const user = await this.userModel.create(data);
@@ -42,7 +42,7 @@ export class UserService extends AddressService {
    * @returns User Document and Access Token
    */
   public async authenticate({ email, password }: UserLogin) {
-    const foundUser = await this.userModel.findByEmailIncludePassword(email);
+    const foundUser = await this.userModel.findByEmail(email);
 
     if (!foundUser)
       sendError.unauthenticatedError(`Invalid email or password!`);

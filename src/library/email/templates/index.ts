@@ -83,7 +83,7 @@ export const emailVerificationTemplate = (
 
                     .footer small {
                       color: #b1b0b0;
-                      font-size: 11px;
+                      font-size: 10px;
                       text-align: center;
                     }
                   </style>
@@ -204,7 +204,7 @@ export const emailVerificationResendTemplate = (
 
                     .footer small {
                       color: #b1b0b0;
-                      font-size: 11px;
+                      font-size: 10px;
                       text-align: center;
                     }
                   </style>
@@ -316,7 +316,7 @@ export const resetPasswordTemplate = (
 
                   .ps small {
                     color: #b1b0b0;
-                    font-size: 11px;
+                    font-size: 10px;
                     text-align: center;
                   }
 
@@ -438,7 +438,7 @@ export const newPasswordSuccessTemplate = (
 
                   .ps small {
                     color: #b1b0b0;
-                    font-size: 11px;
+                    font-size: 10px;
                     text-align: center;
                   }
 

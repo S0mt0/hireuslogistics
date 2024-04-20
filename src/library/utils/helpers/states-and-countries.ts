@@ -1,3 +1,4 @@
+/** Nigeria states and respective LGAs */
 export const ngStatesAndLgaData = [
   {
     state: "Abia",
@@ -953,5 +954,8 @@ export const ngStatesAndLgaData = [
   },
 ];
 
+/** Nigeria states */
 export const ng_states = ngStatesAndLgaData.map(({ state }) => state);
+
+/** Supported countries */
 export const supported_countries = ["Nigeria"];

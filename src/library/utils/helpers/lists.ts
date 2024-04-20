@@ -1,6 +1,7 @@
 import { CancellationReason } from "../../../services/shipment-cancellation-reason/database/interface";
 import { Business, Package } from "../../../types";
 
+/** Available business categories */
 export const business_category: Business[] = [
   "food & beverage",
   "retail",
@@ -25,6 +26,7 @@ export const business_category: Business[] = [
   "others",
 ];
 
+/** Available package/shipment categories */
 export const package_category: Package[] = [
   "document",
   "clothing",
@@ -49,12 +51,16 @@ export const allowedShipmentStati = [
   "delivered",
 ];
 
+/** Supported payment methods */
 export const allowedPaymentMethods = ["cash", "bank transfer", "card"];
 
+/** Supported distance/length units */
 export const supportedDistanceUnits = ["km", "kilometer", "mi", "mile"];
 
+/** Supported payment currencies */
 export const supportedCurrencies = ["Naira", "NGN", "NAIRA"];
 
+/** Available reasons for cancelling a shipment */
 export const cancellationReasons: CancellationReason[] = [
   "long waiting time",
   "long pickup time",

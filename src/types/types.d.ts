@@ -77,11 +77,16 @@ export type Package =
   | "beauty & cosmetics"
   | "others";
 
-export interface SignUpPayload extends IUser {
+export interface SignUpPayload
+  extends Omit<
+    IUser,
+    "verified" | "avatar" | "products" | "slug" | "addresses"
+  > {
   business_name?: string;
   business_category?: string;
   other_category?: string;
   gender?: "male" | "female";
+  referrer?: string;
 }
 
 //  shipment
