@@ -16,6 +16,7 @@ export interface ICancellationReason {
 }
 
 export interface ICancellationReasonModel extends Model<ICancellationReason> {
+  /** Finds a cancellation reason by the `reason` property */
   findByReason(
     reason: Omit<CancellationReason, "others">
   ): Promise<HydratedDocument<ICancellationReason>>;

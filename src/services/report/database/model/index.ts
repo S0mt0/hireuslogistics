@@ -11,11 +11,6 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
       required: [true, "A report message is required"],
     },
 
-    marked_as_seen: {
-      type: Boolean,
-      default: false,
-    },
-
     reportedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

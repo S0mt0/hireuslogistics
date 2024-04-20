@@ -39,4 +39,4 @@ cancellationReasonSchema.statics.findByReason = async function (reason) {
 export const CancellationReason = mongoose.model<
   ICancellationReason,
   ICancellationReasonModel
->("Shipment-Cancellation-Reason", cancellationReasonSchema);
+>("Cancellation-Reason", cancellationReasonSchema);

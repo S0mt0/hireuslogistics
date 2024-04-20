@@ -4,7 +4,6 @@ export interface IReport {
   message: string;
   reportedBy: ObjectId | string;
   reportee: ObjectId | string;
-  marked_as_seen: boolean;
 }
 
 export interface IReportModel extends Model<IReport> {

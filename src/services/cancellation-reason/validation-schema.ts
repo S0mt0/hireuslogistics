@@ -1,9 +1,7 @@
 import Joi from "joi";
 import { cancellationReasons } from "../../library";
 
-/**
- * Joi Validation Schema to validate a new shipment cancellation reason payload using the `validate` validation middleware
- */
+/** Joi Validation Schema for shipment cancellation reasons data */
 export const CancellationReasonSchema = Joi.object({
   reason: Joi.string()
     .valid(...cancellationReasons)

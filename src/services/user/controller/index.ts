@@ -21,7 +21,7 @@ import { AuthService } from "../auth";
 export class UserController extends AuthService {
   /**
    * Adds a new address to the list of a user's addresses
-   * @route {POST} /user/address
+   * @route {POST} /api/v1/user/address
    */
   public addAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
@@ -47,7 +47,7 @@ export class UserController extends AuthService {
 
   /**
    * Updates a user's address
-   * @route {PATCH} /user/address/{addressId}
+   * @route {PATCH} /api/v1/user/address/{addressId}
    */
   public updateAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;

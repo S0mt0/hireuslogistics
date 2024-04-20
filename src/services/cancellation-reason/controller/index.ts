@@ -1,4 +1,4 @@
-import { Response, query } from "express";
+import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import {
@@ -6,10 +6,9 @@ import {
   cancellationReasonService,
 } from "../database/service";
 
-import { CustomRequest, NewShipmentPayload } from "../../../types";
+import { CustomRequest } from "../../../types";
 
-import { getRandomNumbers, multiply, sendError } from "../../../library";
-import { shipmentCosts } from "../../../config";
+import { sendError } from "../../../library";
 import { ICancellationReason } from "../database/interface";
 
 /**
@@ -24,7 +23,7 @@ export class CancelReasonController {
   }
 
   /**
-   * New Cancellation reason Controller
+   * Handles request to cancel a shipment and also cancellation reasons
    * @route {POST} /api/v1/shipment/:shipmentId/cancel
    * @access protected
    */
@@ -36,7 +35,7 @@ export class CancelReasonController {
 
     const data = req.form as ICancellationReason;
 
-    const reason = await this.service.addCancellationReason({
+    const reason = await this.service.addReason({
       data,
       userID,
     });
@@ -49,8 +48,5 @@ export class CancelReasonController {
   };
 }
 
-/**
- * Instance of the ShipmentController Class
- * @description Shipment routes Handlers
- */
-export const cancellationReasonController = new CancelReasonController();
+/** Class containing all the handlers for cancelling a shipment */
+export const controller = new CancelReasonController();

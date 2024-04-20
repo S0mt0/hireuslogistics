@@ -1,14 +1,15 @@
+import { ObjectId } from "mongoose";
+
 import { ICancellationReason, ICancellationReasonModel } from "../interface";
 import { sendError } from "../../../../library";
 import { CancellationReason } from "../model";
 import { ShipmentService } from "../../../shipment/database/service";
-import { ObjectId } from "mongoose";
 
 /**
  * CancellationReason Service Class.
  */
 export class CancellationReasonService extends ShipmentService {
-  public libName = "CancellationReason";
+  public db = "CancellationReason";
   private reasonModel: ICancellationReasonModel;
 
   constructor() {
@@ -16,7 +17,7 @@ export class CancellationReasonService extends ShipmentService {
     this.reasonModel = CancellationReason;
   }
 
-  public async addCancellationReason({
+  public async addReason({
     data,
     userID,
   }: {

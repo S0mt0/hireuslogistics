@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
-import { cancellationReasonController } from "../controller";
+import { controller } from "../controller";
 
 /**
  * Shipment Routes
@@ -13,6 +13,6 @@ export default (router: Router) => {
     "/shipment/:shipmentId/cancel",
     authenticator,
     validate(_.CancellationReasonSchema),
-    cancellationReasonController.cancelShipment
+    controller.cancelShipment
   );
 };
