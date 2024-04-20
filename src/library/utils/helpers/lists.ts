@@ -1,4 +1,4 @@
-import { CancellationReason } from "../../../services/shipment-cancellation-reason/database/interface";
+import { CancellationReason } from "../../../services/cancellation-reason/database/interface";
 import { Business, Package } from "../../../types";
 
 /** Available business categories */

@@ -14,26 +14,17 @@ export class ReportService {
   }
 
   public async addReport(data: IReport) {
-    const reportExists = await this.reportModel.findOne(data);
+    const reportExists = await this.reportModel.findOne({
+      message: data.message,
+      reportedBy: data.reportedBy,
+    });
 
-    if (reportExists) sendError.BadRequestError("Duplicate report");
+    if (reportExists)
+      sendError.BadRequestError(
+        "We have already received this exact report from you. We will look into it shortly."
+      );
 
     const report = this.reportModel.create(data);
-
-    return report;
-  }
-
-  public async editReport({
-    reportId,
-    data,
-  }: {
-    reportId: string;
-    data: Partial<IReport>;
-  }) {
-    const report = await this.reportModel.findByIdAndUpdate(reportId, data, {
-      new: true,
-      runValidators: true,
-    });
 
     return report;
   }

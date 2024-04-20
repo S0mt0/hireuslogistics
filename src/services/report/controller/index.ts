@@ -1,11 +1,11 @@
-import { Response, query } from "express";
+import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import { ReportService, reportService } from "../database/service";
 
 import { CustomRequest } from "../../../types";
 
-import { getRandomNumbers, multiply, sendError } from "../../../library";
+import { sendError } from "../../../library";
 import { IReport } from "../database/interface";
 
 /**
@@ -20,11 +20,11 @@ export class ReportController {
   }
 
   /**
-   * New Report Controller
+   * Handles reporting a rider
    * @route {POST} /api/v1/reports
    * @access protected
    */
-  public addReport = async (req: CustomRequest, res: Response) => {
+  public reportRider = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
 
     const payload = req.form as IReport;
@@ -35,39 +35,11 @@ export class ReportController {
 
     return res.status(status.CREATED).json({
       success: true,
-      message: "Your report was sent successfully",
+      message: "Thank you for submitting your report to us.",
       data: { report },
-    });
-  };
-
-  /**
-   * Update a report Controller
-   * @route {PATCH} /api/v1/reports/:reportId
-   * @access protected
-   */
-  public updateReport = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
-    const reportId = req.params?.reportId;
-    const data = req.form as IReport;
-
-    if (!reportId) sendError.notfoundError("Missing report id");
-    if (userID !== data.reportedBy) sendError.unauthorizationError();
-
-    const updatedReport = await this.service.editReport({
-      reportId,
-      data,
-    });
-
-    return res.status(status.CREATED).json({
-      success: true,
-      message: "Your report has been updated",
-      data: { report: updatedReport },
     });
   };
 }
 
-/**
- * Instance of the ReportController Class
- * @description Report routes Handlers
- */
-export const reportController = new ReportController();
+/** Class containing all report-rider handlers */
+export const controller = new ReportController();

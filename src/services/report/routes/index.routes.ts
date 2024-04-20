@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
-import { reportController } from "../controller";
+import { controller } from "../controller";
 
 /**
  * Report Routes
@@ -12,15 +12,7 @@ export default (router: Router) => {
   router.post(
     "/reports",
     authenticator,
-    validate(_.ReportValidationSchema),
-    reportController.addReport
-  );
-
-  // update report
-  router.patch(
-    "/reports/:reportId",
-    authenticator,
-    validate(_.UpdateReportValidationSchema),
-    reportController.updateReport
+    validate(_.ReportRiderDataSchema),
+    controller.reportRider
   );
 };
