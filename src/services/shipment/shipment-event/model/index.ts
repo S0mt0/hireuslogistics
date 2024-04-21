@@ -18,10 +18,6 @@ const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
 
     current_location: {
       type: String,
-      required: [
-        true,
-        "You have to specify the location of event as of time of update",
-      ],
     },
 
     belongsTo: {
@@ -37,13 +33,7 @@ const eventSchema = new mongoose.Schema<IEvent, IEventModel>(
   }
 );
 
-// Indexing the doc for quick fetch
-eventSchema.index({ createdBy: 1 });
-eventSchema.index({ status: 1 });
-
-// Schema statics
-eventSchema.statics.findByCreator = async function (createdBy) {
-  return await this.findOne({ createdBy });
-};
-
-export const Event = mongoose.model<IEvent, IEventModel>("Event", eventSchema);
+export const Event = mongoose.model<IEvent, IEventModel>(
+  "Shipment-Event",
+  eventSchema
+);

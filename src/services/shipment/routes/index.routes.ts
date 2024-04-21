@@ -17,18 +17,33 @@ export default (router: Router) => {
     )
     .get(authenticator, shipmentController.getAllShipment);
 
+  // cancel shipment
+  router.patch(
+    "/shipment/:shipmentId",
+    authenticator
+    // shipmentController.updateShipment
+  );
+
   // get single shipment
   router.get(
-    "/shipment/:id",
+    "/shipment/:shipmentId",
     authenticator,
     shipmentController.getSingleShipment
   );
 
   // create shipment event
   router.post(
-    "/shipment/:id/event",
+    "/shipment/:shipmentId/event",
     authenticator,
-    validate(_.NewEventValidationSchema),
+    validate(_.EventValidationSchema),
     shipmentController.addShipmentEvent
+  );
+
+  // update shipment event
+  router.patch(
+    "/shipment/:shipmentId/event/:eventId",
+    authenticator,
+    validate(_.EventValidationSchema),
+    shipmentController.updateShipmentEvent
   );
 };

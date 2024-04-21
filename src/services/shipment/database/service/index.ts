@@ -1,25 +1,21 @@
-import mongoose, { ObjectId } from "mongoose";
+import { ObjectId } from "mongoose";
 
-import { IShipment, IShipmentModel } from "../interface";
-import { sendError } from "../../../../library";
+import { IShipmentModel } from "../interface";
+import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
 import { ShipmentEventPayload, NewShipmentPayload } from "../../../../types";
-import {
-  EventService,
-  eventService,
-} from "../../../../services/shipment/shipment-event/service";
+import { EventService } from "../../../../services/shipment/shipment-event/service";
 
 /**
  * Shipment Service Class.
  */
-export class ShipmentService {
+export class ShipmentService extends EventService {
   public libName = "Shipment";
-  private shipmentModel: IShipmentModel;
-  private eventService: EventService;
+  protected shipmentModel: IShipmentModel;
 
   constructor() {
+    super();
     this.shipmentModel = Shipment;
-    this.eventService = eventService;
   }
 
   /**
@@ -28,14 +24,9 @@ export class ShipmentService {
    * @returns Shipment Document
    */
   public async addShipment(data: NewShipmentPayload) {
-    const shipmentExists = await this.shipmentModel.findOne({
-      tracking_number: data.tracking_number,
-    });
+    const shipmentExists = await this.shipmentModel.findOne(data);
 
-    if (shipmentExists)
-      sendError.BadRequestError(
-        `Shipment with id '${data.tracking_number}' already exists, try again.`
-      );
+    if (shipmentExists) sendError.BadRequestError(`Duplicate shipment`);
 
     const shipment = await this.shipmentModel.create(data);
 
@@ -47,47 +38,150 @@ export class ShipmentService {
    * @param data
    * @returns Shipment Document
    */
-  public async findShipment(id: string, userID?: ObjectId) {
-    const shipment = await this.shipmentModel
-      .findOne({
-        createdBy: userID,
-        _id: id,
-      })
-      .populate({
-        path: "events",
-        match: { belongsTo: id },
-      });
+  public async findShipment({
+    shipmentId,
+    userID,
+    query,
+  }: {
+    shipmentId: string;
+    userID?: ObjectId;
+    query?: Record<string, any>;
+  }) {
+    const queryObject: { [key: string]: any } = { _id: shipmentId };
+
+    if (userID) {
+      queryObject.createdBy = userID;
+    }
+
+    let result = this.shipmentModel.findOne(queryObject);
+
+    if (query?.fields) {
+      const fieldsList = query?.fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
+    const shipment = await result.populate("rider");
 
     if (!shipment) sendError.notfoundError("That shipment was not found");
 
     return shipment;
   }
 
-  public async findAllShipment(createdBy: ObjectId) {
-    const shipments = (await this.shipmentModel.find({ createdBy })).map(
-      (shipment) =>
-        shipment.populate({
-          path: "events",
-          match: { belongsTo: shipment._id },
-        })
-    );
+  public async findAllShipment(
+    createdBy?: ObjectId,
+    query?: Record<string, any>
+  ) {
+    const { sort, fields, tracking, status, success, active, rider } = query;
+
+    let result = this.shipmentModel.find();
+
+    // filtering
+    if (createdBy) {
+      result = result.where("createdBy").equals(createdBy);
+    }
+
+    if (rider) {
+      result = result.where("rider").equals(rider);
+    }
+
+    if (success) {
+      result = result.where("success").equals(success === "true");
+    }
+
+    if (active) {
+      result = result.where("active").equals(active === "true");
+    }
+
+    if (tracking) {
+      result = result.where("tracking_number").equals(tracking);
+    }
+
+    if (status && allowedShipmentStati.includes(status.toLowerCase())) {
+      result = result.where("status").equals(status.toLowerCase());
+    }
+
+    // sorting
+    if (sort) {
+      const sortList = sort.split(",").join(" ");
+      result = result.sort(sortList);
+    } else {
+      result = result.sort("createdAt"); // shipments will be sorted by time of creation by default
+    }
+
+    // fields selection
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
+    // pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents are returned
+
+    const shipments = await result.populate("rider");
 
     return shipments;
   }
 
-  public async createEvent(
-    _shipment: string,
-    data: ShipmentEventPayload,
-    userID: ObjectId
-  ) {
-    const shipment = await this.findShipment(_shipment, userID);
+  public async createEvent({
+    data,
+    shipmentId,
+    userID,
+  }: {
+    shipmentId: string;
+    data: ShipmentEventPayload;
+    userID?: ObjectId;
+  }) {
+    const shipment = await this.findShipment({ shipmentId, userID });
 
-    const event = await this.eventService.createEvent(data);
-    event.belongsTo = _shipment as unknown as ObjectId;
+    const event = await this.addEvent(data);
 
-    await event.save();
+    // push the newly created event into the shipment events array
+    const events = shipment.events;
+    events.push(event);
 
-    return { event, shipment };
+    shipment.events = events;
+    await shipment.save();
+
+    return event;
+  }
+
+  public async updateEvent({
+    data,
+    shipmentId,
+    userID,
+    eventId,
+  }: {
+    shipmentId: string;
+    data: Partial<ShipmentEventPayload>;
+    eventId: string;
+    userID?: ObjectId;
+  }) {
+    const shipment = await this.findShipment({ shipmentId, userID });
+
+    const events = shipment.events;
+
+    const foundEvent = events.find((event) => event._id.toString() === eventId);
+
+    if (!foundEvent)
+      sendError.notfoundError("No such event found for this shipment.");
+
+    const updatedEvent = await this.editEvent({ eventId, data });
+
+    const updated_events = events.filter(
+      (event) => event._id.toString() !== updatedEvent._id.toString()
+    );
+
+    // push the updated event into the updated_events array
+    updated_events.push(updatedEvent);
+
+    shipment.events = updated_events;
+    await shipment.save();
+
+    return updatedEvent;
   }
 }
 

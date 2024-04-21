@@ -1,13 +1,9 @@
 import { CorsOptions } from "cors";
 
-/**
- * Production origins
- */
+/** Production origins */
 const prodOrigin = ["https://placeholder.origin.prod"];
 
-/**
- * Development origins
- */
+/** Development origins */
 const devOrigin = [
   "http://localhost:3000",
   "http://localhost:4173",
@@ -18,9 +14,7 @@ const devOrigin = [
 const allowedOrigins =
   process.env.NODE_ENV === "production" ? prodOrigin : devOrigin;
 
-/**
- * CORS options
- */
+/** CORS options */
 export const corsOptions: CorsOptions = {
   allowedHeaders: [
     "Content-Type",

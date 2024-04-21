@@ -12,9 +12,12 @@ export class CustomError extends Error {
   constructor(
     message?: string,
     public data?: ErrorData,
-    public statusCode: number = status.BAD_REQUEST
+    public statusCode: number = status.BAD_REQUEST,
+    public code?: string | number
   ) {
     super(message);
+    this.statusCode = statusCode;
+    this.code = code;
 
     Object.setPrototypeOf(this, CustomError.prototype);
     this.data = data;
@@ -43,8 +46,8 @@ export class AuthenticationError extends CustomError {
  * This error means that server could not understand the request due to invalid syntax.
  */
 export class BadRequestError extends CustomError {
-  constructor(message?: string, data?: ErrorData) {
-    super(message, data, status.BAD_REQUEST);
+  constructor(message?: string, data?: ErrorData, code?: number | string) {
+    super(message, data, status.BAD_REQUEST, code);
   }
 }
 
@@ -81,5 +84,18 @@ export class NotFoundError extends CustomError {
     data?: ErrorData
   ) {
     super(message, data, status.NOT_FOUND);
+  }
+}
+
+/**
+ * This error response means that the server, while working as a gateway to get a response needed to handle the request, got an invalid response.
+ */
+export class BadGatewayError extends CustomError {
+  constructor(
+    message: string = "Resource not found, try again later.",
+    data?: ErrorData,
+    code?: number | string
+  ) {
+    super(message, data, status.BAD_GATEWAY, code);
   }
 }

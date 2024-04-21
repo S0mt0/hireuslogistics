@@ -29,16 +29,19 @@ import {
  * @description User Authentication Class containing several user route controllers/handlers mainly for authentication
  */
 export class AuthService {
+  public db = "User";
   protected userModel: IUserModel;
   protected service: UserService;
+  protected mail: Email;
 
   constructor() {
     this.service = userService;
     this.userModel = User;
+    this.mail = new Email();
   }
 
   /**
-   * User sign-up (registration) Controller
+   * Registers a new user
    * @route {POST} /api/v1/auth/sign-up
    * @access public
    */
@@ -48,11 +51,9 @@ export class AuthService {
     const { code, email, token, username } =
       await this.service.createUser(payload);
 
-    const mail = new Email();
-
     const mailOptions = emailVerificationTemplate(username, code);
 
-    await mail.viaNodemailer({ ...mailOptions, to: email });
+    await this.mail.viaNodemailer({ ...mailOptions, to: email });
 
     res.setHeader("Authorization", token);
 
@@ -63,7 +64,7 @@ export class AuthService {
   };
 
   /**
-   * User Email Verification Controller
+   * Verifies a user's email
    * @route {POST} /api/v1/auth/verify-email
    * @access public
    */
@@ -105,7 +106,7 @@ export class AuthService {
   };
 
   /**
-   * User Login Controller
+   * Handles user login
    * @route {POST} /api/v1/auth/login
    * @access public
    */
@@ -118,11 +119,9 @@ export class AuthService {
       const { code, email, token, username } =
         user.createEmailVerificationToken();
 
-      const mail = new Email();
-
       const mailOptions = emailVerificationResendTemplate(username, code);
 
-      await mail.viaNodemailer({ ...mailOptions, to: email });
+      await this.mail.viaNodemailer({ ...mailOptions, to: email });
 
       res.setHeader("Authorization", token);
 
@@ -142,7 +141,7 @@ export class AuthService {
   };
 
   /**
-   * Reset-Password-Request Controller
+   * Hnadles request to initiate resetting forgotten password
    * @route {POST} /api/v1/auth/forgot-passord
    * @access public
    */
@@ -165,9 +164,7 @@ export class AuthService {
 
     const mailOptions = resetPasswordTemplate(username, code);
 
-    const mail = new Email();
-
-    await mail.viaNodemailer({ ...mailOptions, to: email });
+    await this.mail.viaNodemailer({ ...mailOptions, to: email });
 
     res.setHeader("Authorization", token);
 
@@ -178,7 +175,7 @@ export class AuthService {
   };
 
   /**
-   * Controller handles resending reset password code
+   * Handles request to resend code used to initiate resetting forgotten password
    * @route {GET} /api/v1/auth/resend-token
    * @access public
    */
@@ -209,9 +206,7 @@ export class AuthService {
 
     const mailOptions = resetPasswordTemplate(username, code);
 
-    const mail = new Email();
-
-    await mail.viaNodemailer({ ...mailOptions, to: email });
+    await this.mail.viaNodemailer({ ...mailOptions, to: email });
 
     res.setHeader("Authorization", token);
 
@@ -222,7 +217,7 @@ export class AuthService {
   };
 
   /**
-   * Resend verify email token Controller
+   * Handles request to resend email verification code
    * @route {GET} /api/v1/auth/verify/resend-token
    * @access public
    */
@@ -246,11 +241,9 @@ export class AuthService {
     const { code, email, token, username } =
       foundUser.createEmailVerificationToken();
 
-    const mail = new Email();
-
     const mailOptions = emailVerificationResendTemplate(username, code);
 
-    await mail.viaNodemailer({ ...mailOptions, to: email });
+    await this.mail.viaNodemailer({ ...mailOptions, to: email });
 
     res.setHeader("Authorization", token);
 
@@ -261,7 +254,7 @@ export class AuthService {
   };
 
   /**
-   * Controller verifies the reset-password code
+   * Handles verification of the code used to reset password
    * @route {POST} /api/v1/auth/verify-token
    * @access public
    */
@@ -308,8 +301,8 @@ export class AuthService {
   };
 
   /**
-   * Reset password Controller
-   * @route {PATCH} /api/v1/auth/reset-password
+   * Handles resetting forgotten password
+   * @route {PUT} /api/v1/auth/reset-password
    * @access public
    */
   public resetPassword = async (req: CustomRequest, res: Response) => {
@@ -321,14 +314,14 @@ export class AuthService {
 
     const { userID } = data as typeof req.user;
 
-    if (!userID)
+    if (!userID) sendError.unauthorizationError();
+
+    const foundUser = await this.userModel.findById(userID);
+
+    if (!foundUser)
       sendError.unauthorizationError(
         "Sorry, we could not find this user in our database!"
       );
-
-    const foundUser = await this.userModel.findByIdIncludePassword(userID);
-
-    if (!foundUser) sendError.unauthorizationError();
 
     foundUser.password = new_password;
     await foundUser.save();
@@ -337,9 +330,7 @@ export class AuthService {
 
     const mailOptions = newPasswordSuccessTemplate(username);
 
-    const mail = new Email();
-
-    await mail.viaNodemailer({ ...mailOptions, to: foundUser.email });
+    await this.mail.viaNodemailer({ ...mailOptions, to: foundUser.email });
 
     res.setHeader("Authorization", foundUser.createAccessToken());
 

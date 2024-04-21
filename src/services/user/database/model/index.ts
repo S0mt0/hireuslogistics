@@ -3,8 +3,6 @@ import { isAlpha, isEmail } from "validator";
 import ShortUniqueId from "short-unique-id";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import paginate from "mongoose-paginate-v2";
-import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 import { IUser, IUserMethods, IUserModel } from "../interface";
 import {
@@ -19,7 +17,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
   {
     firstName: {
       type: String,
-      required: [true, "User Must Have A First Name!"],
+      required: [true, "User must have a first name!"],
       validate: [isAlpha, "First name must contain only letters!"],
       minlength: 3,
       maxlength: 40,
@@ -28,7 +26,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
 
     lastName: {
       type: String,
-      required: [true, "User Must Have A Last Name!"],
+      required: [true, "User must have a last name!"],
       validate: [isAlpha, "Last name must contain only letters!"],
       minlength: 3,
       maxlength: 20,
@@ -91,7 +89,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
     },
 
-    address: {
+    location: {
       type: String,
       trim: true,
     },
@@ -109,7 +107,6 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
     avatar: {
       type: String,
       trim: true,
-      default: "",
     },
 
     termsOfService: {
@@ -133,18 +130,16 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
     },
 
-    location: {
-      type: { type: String },
-      coordinates: [Number],
-    },
+    addresses: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Address",
+        autopopulate: true,
+      },
+    ],
 
-    longitude: {
-      type: Number,
-      trim: true,
-    },
-
-    latitude: {
-      type: Number,
+    other_category: {
+      type: String,
       trim: true,
     },
   },
@@ -156,14 +151,11 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
   }
 );
 
-// Plugins
-userSchema.plugin(paginate);
-userSchema.plugin(aggregatePaginate);
+// plugin
+userSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
 userSchema.index({ email: 1 }, { unique: true });
-userSchema.index({ slug: 1 });
-userSchema.index({ location: "2dsphere" });
 
 // Schema pre-save middlewares
 userSchema.pre("save", async function (next) {
@@ -177,6 +169,14 @@ userSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, 10);
 });
 
+// cascade-delete all documents associated with user when a user deletes their account
+userSchema.post("findOneAndDelete", async function (doc) {
+  await Promise.all([
+    mongoose.model("Address").deleteMany({ belongsTo: doc._id }),
+    mongoose.model("Shipment").deleteMany({ createdBy: doc._id }),
+  ]);
+});
+
 // Schema statics
 userSchema.statics.findByEmail = async function (email) {
   return await this.findOne({ email });
@@ -188,14 +188,6 @@ userSchema.statics.findBySlug = async function (slug) {
 
 userSchema.statics.findByReferrer = async function (referrer) {
   return await this.findOne({ referrer });
-};
-
-userSchema.statics.findByEmailIncludePassword = async function (email) {
-  return await this.findOne({ email }).select("+password");
-};
-
-userSchema.statics.findByIdIncludePassword = async function (_id) {
-  return await this.findOne({ _id }).select("+password");
 };
 
 // Schema methods
