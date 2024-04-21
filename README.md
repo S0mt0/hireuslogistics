@@ -9,42 +9,62 @@ If you are already here, this is simply a brief description and guide into the a
 
 ## Getting Started
 
-These instructions will guide you through setting up and running this project on your local your machine for development and testing purposes.
+These instructions will guide you through setting up and running this project on your local machine for development and testing purposes.
 
 ### Prerequisites
 
-To run this project locally, first clone this repository into your computer from your terminal with the command:
+To run this project locally, first clone the repository into your computer from your terminal using the command :
 
 ```
 git clone git@github.com:HireUs-NG/HireusServicesapi.git
 ```
 
-Next, install all the dependencies listed in the [`package.json`](package.json) file using the following command:
+Next, install all the dependencies listed in the [`package.json`](package.json) file using the following command :
 
 Using `npm` :
 
-> npm install
+```
+npm install
+```
 
-Using `yarn` :
+or `yarn` :
 
-> yarn install
+```
+yarn install
+```
 
 After installation of dependencies, go ahead and provide your own `environment` variables as suggested in the [`.env.example`](.env.example) file found in the root of this project.
 
 _Run the project in **production** environment using the command :_
 
-`yarn start` or `npm run start`,
+```
+yarn start
+```
+
+or
+
+```
+npm run start
+```
 
 _And in **development** environment using :_
 
-`yarn dev` or `npm run dev`
+```
+yarn dev
+```
+
+or
+
+```
+npm run dev
+```
 
 ## Core Development Stack
 
-- [Expressjs](https://www.expressjs.com)
+- [Expressjs](https://www.expressjs.com) - Nodejs framework
 
-- [Typescript](https://www.typescriptlang.org)
+- [Typescript](https://www.typescriptlang.org) - Javascript extension for static typing
 
-- [MongoDB](https://www.mongodb.com)
+- [MongoDB](https://www.mongodb.com) - For database management
 
-- [Joi](https://www.joi.dev)
+- [Joi](https://www.joi.dev) - For `request` `body` validations
