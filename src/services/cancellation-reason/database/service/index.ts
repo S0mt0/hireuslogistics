@@ -45,7 +45,7 @@ export class CancellationReasonService extends ShipmentService {
     return reason;
   }
 
-  // Note: after a shipment has been cancelled and reason submitted, there won't be any need to update the reasons further
+  // Note: after a shipment has been cancelled and reason submitted, there won't be any need to update the reasons further. This information is simply for analytics purposes.
 }
 
 /**

@@ -73,7 +73,7 @@ export const verifyJwtToken = (
 export function getRandomNumbers(length: number = 4, exp: number = 15) {
   const { randomUUID } = new ShortUniqueId({
     length,
-    dictionary: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+    dictionary: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
   });
 
   const code = randomUUID();
