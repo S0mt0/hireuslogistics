@@ -20,7 +20,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "User",
     },
 
-    cost_factor: {
+    metadata: {
       distance: {
         unit: {
           type: String,
@@ -65,16 +65,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
           message: "{VALUE} is not a supported payment method",
         },
         default: "bank transfer",
-      },
-
-      price: {
-        currency: {
-          type: String,
-          enum: supportedCurrencies,
-          default: "NGN",
-        },
-
-        value: Number,
       },
     },
 
@@ -131,14 +121,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       maxlength: 10,
     },
 
-    price: {
-      currency: {
-        type: String,
-        enum: supportedCurrencies,
-        default: "NGN",
-      },
-      value: Number,
+    currency: {
+      type: String,
+      enum: supportedCurrencies,
+      default: "NGN",
     },
+
+    price: Number,
 
     active: {
       type: Boolean,
@@ -274,7 +263,7 @@ shipmentSchema.plugin(require("mongoose-autopopulate"));
 // middlewares
 shipmentSchema.post("findOneAndDelete", async function (doc) {
   // cascade-delete all documents associated with a shipment
-  await mongoose.model("Shipment-Event").deleteMany({ createdBy: doc._id });
+  await mongoose.model("Shipment-Event").deleteMany({ belongsTo: doc._id });
 });
 
 // Indexing the doc for quick fetch

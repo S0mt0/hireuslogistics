@@ -89,19 +89,6 @@ export interface SignUpPayload
   referrer?: string;
 }
 
-//  shipment
-export type NewShipmentPayload = Omit<
-  IShipment,
-  | "createdBy"
-  | "success"
-  | "events"
-  | "rider"
-  | "active"
-  | "price"
-  | "status"
-  | "tracking_number"
->;
-
 export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;
 
 export interface AddressPayload extends IAddress {

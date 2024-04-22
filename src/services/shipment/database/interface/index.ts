@@ -13,10 +13,9 @@ type Person = {
 export type Payment = {
   payer: "sender" | "receiver";
   method: "cash" | "bank transfer" | "card";
-  price: { currency: "Naira" | "NGN" | "NAIRA"; value: number };
 };
 
-interface CostFactor {
+interface ShipmentMetadata {
   distance: {
     unit: "km" | "mi" | "kilometer" | "miles";
     value: number;
@@ -43,12 +42,13 @@ export interface IShipment {
   // the 'events' property is for the purpose of tracking the shipment
   events: EventDoc[];
   success: boolean;
-  price: { currency: "Naira" | "NGN" | "NAIRA"; value: number };
+  price: number;
+  currency: "Naira" | "NGN" | "NAIRA";
   active: boolean;
   rider: ObjectId;
   pickup_location: Omit<IAddress, "belongsTo">;
   dropoff_location: Omit<IAddress, "belongsTo">;
-  cost_factor: CostFactor;
+  metadata: ShipmentMetadata;
   termsOfService: boolean;
 }
 

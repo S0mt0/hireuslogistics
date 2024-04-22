@@ -7,7 +7,7 @@ import { ShipmentEventPayload } from "../../../../types";
  * Event Service Class.
  */
 export class EventService {
-  public libName = "Event";
+  public db = "Event";
   private eventModel: IEventModel;
 
   constructor() {

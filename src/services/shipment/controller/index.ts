@@ -3,11 +3,7 @@ import { StatusCodes as status } from "http-status-codes";
 
 import { ShipmentService, shipmentService } from "../database/service";
 
-import {
-  CustomRequest,
-  ShipmentEventPayload,
-  NewShipmentPayload,
-} from "../../../types";
+import { CustomRequest, ShipmentEventPayload } from "../../../types";
 
 import { getRandomNumbers, multiply, sendError } from "../../../library";
 import { shipmentCosts } from "../../../config";
@@ -24,33 +20,28 @@ export class ShipmentController {
   }
 
   /**
-   * New Shipment Controller
+   * Creates a new shipment
    * @route {POST} /api/v1/shipment
    * @access protected
    */
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
 
-    const payload = req.form as NewShipmentPayload;
-
-    const shipment = await this.service.addShipment(payload);
-
     const price = multiply(
       shipmentCosts.COST_PER_KM,
-      payload.cost_factor.distance.value
+      req.form.metadata.distance.value
     );
 
     // update shipment's intrinsic properties
-    shipment.createdBy = userID;
+    const data = {
+      ...req.form,
+      active: true,
+      createdBy: userID,
+      tracking_number: getRandomNumbers(10).code.toString(),
+      price,
+    };
 
-    shipment.tracking_number = getRandomNumbers(10).code.toString();
-
-    shipment.price.value = price;
-    shipment.payment.price.value = price;
-
-    shipment.active = true;
-
-    await shipment.save();
+    const shipment = await this.service.addShipment(data);
 
     return res.status(status.CREATED).json({
       success: true,
@@ -60,32 +51,31 @@ export class ShipmentController {
   };
 
   /**
-   * Update single Shipment Controller
-   * @route {PATCH} /api/v1/shipment/:id
+   * Updates a single shipment
+   * @route {PATCH} /api/v1/shipment/:shipmentId
    * @access protected
    */
-  // public updateSingleShipment = async (req: CustomRequest, res: Response) => {
-  //   // const { userID } = req.user;
+  public updateShipment = async (req: CustomRequest, res: Response) => {
+    const { userID } = req.user;
+    const { shipmentId } = req.params;
 
-  //   const payload = req.form as NewShipmentPayload;
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
-  //   // const shipment = await this.service.addShipment(payload);
+    const updated_shipment = await this.service.editShipment({
+      data: req.form,
+      shipmentId,
+      userID,
+    });
 
-  //   // shipment.createdBy = userID;
-  //   // await shipment.save();
-
-  //   console.log("params: ", req.params);
-  //   console.log("query: ", req.query);
-
-  //   return res.status(status.CREATED).json({
-  //     success: true,
-  //     message: "Shipment created successfully",
-  //     // data: { shipment },
-  //   });
-  // };
+    return res.status(status.CREATED).json({
+      success: true,
+      message: "Shipment created successfully",
+      data: { shipment: updated_shipment },
+    });
+  };
 
   /**
-   * get single Shipment Controller
+   * Fetches a single shipment by its id
    * @route {GET} /api/v1/shipment/:shipmentId
    * @access protected
    */
@@ -109,7 +99,7 @@ export class ShipmentController {
   };
 
   /**
-   * Get all Shipment Controller
+   * Fetches all shipment
    * @route {GET} /api/v1/shipment
    * @access protected
    */
@@ -126,7 +116,7 @@ export class ShipmentController {
   };
 
   /**
-   * Add new shipment event Controller
+   * Adds new events to a shipment
    * @route {POST} /api/v1/shipment/:id/event
    * @access protected
    */
@@ -155,7 +145,7 @@ export class ShipmentController {
   };
 
   /**
-   * Update a shipment event Controller
+   * Updates a shipment's event
    * @route {PATCH} /api/v1/shipment/:id/event/:eventId
    * @access protected
    */
@@ -184,8 +174,5 @@ export class ShipmentController {
   };
 }
 
-/**
- * Instance of the ShipmentController Class
- * @description Shipment routes Handlers
- */
-export const shipmentController = new ShipmentController();
+/** Class containing all shipment routes handlers */
+export const controller = new ShipmentController();
