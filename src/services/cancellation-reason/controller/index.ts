@@ -11,7 +11,7 @@ import {
 } from "../database/service";
 
 /**
- * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
+ * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description Shipment Controller Class containing several shipment route controllers/handlers
  */
 export class CancelReasonController {
@@ -32,10 +32,8 @@ export class CancelReasonController {
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
-    const data = req.form as ICancellationReason;
-
     const reason = await this.service.addReason({
-      data,
+      data: req.body,
       userID,
     });
 
@@ -48,7 +46,7 @@ export class CancelReasonController {
 
   /**
    * Handles request to resume a shipment after it was previously cancelled
-   * @route {POST} /api/v1/shipment/:shipmentId/resume
+   * @route {GET} /api/v1/shipment/:shipmentId/resume
    * @access protected
    */
   public resumeShipment = async (req: CustomRequest, res: Response) => {

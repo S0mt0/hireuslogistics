@@ -9,8 +9,7 @@ import { IReport } from "../services/report/database/interface";
 
 // request
 export interface CustomRequest extends Request {
-  form: { [key: string]: any };
-  user: { userID: ObjectId };
+  user: { userID: ObjectId; [key: string]: any };
   files: File;
 }
 
