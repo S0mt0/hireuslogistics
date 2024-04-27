@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
-import { shipmentController } from "../controller";
+import { controller } from "../controller";
 
 /**
  * Shipment Routes
@@ -12,38 +12,29 @@ export default (router: Router) => {
     .route("/shipment")
     .post(
       authenticator,
-      validate(_.NewShipmentValidationSchema),
-      shipmentController.createShipment
+      validate(_.NewShipmentDataSchema),
+      controller.createShipment
     )
-    .get(authenticator, shipmentController.getAllShipment);
+    .get(authenticator, controller.getAllShipment);
 
-  // cancel shipment
-  router.patch(
-    "/shipment/:shipmentId",
-    authenticator
-    // shipmentController.updateShipment
-  );
-
-  // get single shipment
-  router.get(
-    "/shipment/:shipmentId",
-    authenticator,
-    shipmentController.getSingleShipment
-  );
+  router
+    .route("/shipment/:shipmentId")
+    .patch(authenticator, controller.updateShipment)
+    .get(authenticator, controller.getSingleShipment);
 
   // create shipment event
   router.post(
     "/shipment/:shipmentId/event",
     authenticator,
-    validate(_.EventValidationSchema),
-    shipmentController.addShipmentEvent
+    validate(_.EventDataSchema),
+    controller.addShipmentEvent
   );
 
   // update shipment event
   router.patch(
     "/shipment/:shipmentId/event/:eventId",
     authenticator,
-    validate(_.EventValidationSchema),
-    shipmentController.updateShipmentEvent
+    validate(_.EventDataSchema),
+    controller.updateShipmentEvent
   );
 };

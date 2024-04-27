@@ -1,16 +1,16 @@
 import { ObjectId } from "mongoose";
 
-import { IShipmentModel } from "../interface";
+import { IShipment, IShipmentModel } from "../interface";
 import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
-import { ShipmentEventPayload, NewShipmentPayload } from "../../../../types";
+import { ShipmentEventPayload } from "../../../../types";
 import { EventService } from "../../../../services/shipment/shipment-event/service";
 
 /**
  * Shipment Service Class.
  */
 export class ShipmentService extends EventService {
-  public libName = "Shipment";
+  public db = "Shipment";
   protected shipmentModel: IShipmentModel;
 
   constructor() {
@@ -20,11 +20,14 @@ export class ShipmentService extends EventService {
 
   /**
    * Creates a new shipment in the database
-   * @param data
    * @returns Shipment Document
    */
-  public async addShipment(data: NewShipmentPayload) {
-    const shipmentExists = await this.shipmentModel.findOne(data);
+  public async addShipment(data: Partial<IShipment>) {
+    const shipmentExists = await this.shipmentModel.findOne({
+      description: data.description,
+      package_category: data.package_category,
+      price: data.price,
+    });
 
     if (shipmentExists) sendError.BadRequestError(`Duplicate shipment`);
 
@@ -35,7 +38,6 @@ export class ShipmentService extends EventService {
 
   /**
    * Finds a shipment in the database
-   * @param data
    * @returns Shipment Document
    */
   public async findShipment({
@@ -56,7 +58,7 @@ export class ShipmentService extends EventService {
     let result = this.shipmentModel.findOne(queryObject);
 
     if (query?.fields) {
-      const fieldsList = query?.fields.split(",").join(" ");
+      const fieldsList = query.fields.split(",").join(" ");
       result = result.select(fieldsList) as any;
     }
 
@@ -67,21 +69,18 @@ export class ShipmentService extends EventService {
     return shipment;
   }
 
+  /** Finds all shipment with support for sorting, filtering, and field selection */
   public async findAllShipment(
     createdBy?: ObjectId,
     query?: Record<string, any>
   ) {
-    const { sort, fields, tracking, status, success, active, rider } = query;
+    const { sort, fields, tracking, status, success, active, category } = query;
 
     let result = this.shipmentModel.find();
 
     // filtering
     if (createdBy) {
       result = result.where("createdBy").equals(createdBy);
-    }
-
-    if (rider) {
-      result = result.where("rider").equals(rider);
     }
 
     if (success) {
@@ -94,6 +93,10 @@ export class ShipmentService extends EventService {
 
     if (tracking) {
       result = result.where("tracking_number").equals(tracking);
+    }
+
+    if (category) {
+      result = result.where("package_category").equals(category);
     }
 
     if (status && allowedShipmentStati.includes(status.toLowerCase())) {
@@ -126,6 +129,36 @@ export class ShipmentService extends EventService {
     return shipments;
   }
 
+  /** Updates a shipment */
+  public async editShipment({
+    data,
+    shipmentId,
+    userID,
+  }: {
+    shipmentId: string;
+    data: Partial<IShipment>;
+    userID?: ObjectId;
+  }) {
+    const shipment = await this.shipmentModel.findOne({
+      _id: shipmentId,
+      createdBy: userID,
+    });
+
+    if (!shipment) sendError.notfoundError("That shipment was not found.");
+
+    const updated_shipment = await this.shipmentModel.findByIdAndUpdate(
+      shipmentId,
+      data,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    return updated_shipment;
+  }
+
+  /** Creates a new event for a shipment */
   public async createEvent({
     data,
     shipmentId,
@@ -136,6 +169,8 @@ export class ShipmentService extends EventService {
     userID?: ObjectId;
   }) {
     const shipment = await this.findShipment({ shipmentId, userID });
+
+    if (!shipment) sendError.notfoundError("That shipment was not found.");
 
     const event = await this.addEvent(data);
 
@@ -149,6 +184,7 @@ export class ShipmentService extends EventService {
     return event;
   }
 
+  /** Updates a shipment's event */
   public async updateEvent({
     data,
     shipmentId,
@@ -161,6 +197,8 @@ export class ShipmentService extends EventService {
     userID?: ObjectId;
   }) {
     const shipment = await this.findShipment({ shipmentId, userID });
+
+    if (!shipment) sendError.notfoundError("That shipment was not found.");
 
     const events = shipment.events;
 
@@ -185,7 +223,5 @@ export class ShipmentService extends EventService {
   }
 }
 
-/**
- * Instance of the ShipmentService class used to handle shipment-related database queries
- */
+/** Instance of the ShipmentService class used to handle shipment-related database queries */
 export const shipmentService = new ShipmentService();

@@ -7,13 +7,14 @@ import { ShipmentEventPayload } from "../../../../types";
  * Event Service Class.
  */
 export class EventService {
-  public libName = "Event";
+  public db = "Event";
   private eventModel: IEventModel;
 
   constructor() {
     this.eventModel = Event;
   }
 
+  /** Adds an event to a shipment */
   public async addEvent(data: ShipmentEventPayload) {
     const eventExists = await this.eventModel.findOne(data);
 
@@ -24,6 +25,7 @@ export class EventService {
     return event;
   }
 
+  /** Updates/edits a shipment's event */
   public async editEvent({
     eventId,
     data,

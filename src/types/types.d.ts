@@ -9,8 +9,7 @@ import { IReport } from "../services/report/database/interface";
 
 // request
 export interface CustomRequest extends Request {
-  form: { [key: string]: any };
-  user: { userID: ObjectId };
+  user: { userID: ObjectId; [key: string]: any };
   files: File;
 }
 
@@ -88,19 +87,6 @@ export interface SignUpPayload
   gender?: "male" | "female";
   referrer?: string;
 }
-
-//  shipment
-export type NewShipmentPayload = Omit<
-  IShipment,
-  | "createdBy"
-  | "success"
-  | "events"
-  | "rider"
-  | "active"
-  | "price"
-  | "status"
-  | "tracking_number"
->;
 
 export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;
 
