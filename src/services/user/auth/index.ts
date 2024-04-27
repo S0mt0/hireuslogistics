@@ -25,7 +25,7 @@ import {
 } from "../../../library";
 
 /**
- * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
+ * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description User Authentication Class containing several user route controllers/handlers mainly for authentication
  */
 export class AuthService {
@@ -46,10 +46,9 @@ export class AuthService {
    * @access public
    */
   public signUp = async (req: CustomRequest, res: Response) => {
-    const payload = req.form as SignUpPayload;
-
-    const { code, email, token, username } =
-      await this.service.createUser(payload);
+    const { code, email, token, username } = await this.service.createUser(
+      req.body
+    );
 
     const mailOptions = emailVerificationTemplate(username, code);
 
@@ -69,7 +68,7 @@ export class AuthService {
    * @access public
    */
   public verifyEmail = async (req: CustomRequest, res: Response) => {
-    const { verification_code } = req.form as EmailVerify;
+    const { verification_code } = req.body;
 
     const { data, error } = verifyAuthorization(req);
 
@@ -111,9 +110,7 @@ export class AuthService {
    * @access public
    */
   public logIn = async (req: CustomRequest, res: Response) => {
-    const payload = req.form as UserLogin;
-
-    const { user, accessToken } = await this.service.authenticate(payload);
+    const { user, accessToken } = await this.service.authenticate(req.body);
 
     if (!user.verified) {
       const { code, email, token, username } =
@@ -146,9 +143,7 @@ export class AuthService {
    * @access public
    */
   public resetPasswordRequest = async (req: CustomRequest, res: Response) => {
-    const payload = req.form as { email: string };
-
-    const foundUser = await this.userModel.findByEmail(payload.email);
+    const foundUser = await this.userModel.findByEmail(req.body.email);
 
     if (!foundUser) {
       return res.status(status.UNAUTHORIZED).json({
@@ -262,7 +257,7 @@ export class AuthService {
     req: CustomRequest,
     res: Response
   ) => {
-    const { password_reset_code } = req.form as { password_reset_code: string };
+    const { password_reset_code } = req.body;
 
     const { data, error } = verifyAuthorization(req);
 
@@ -306,7 +301,7 @@ export class AuthService {
    * @access public
    */
   public resetPassword = async (req: CustomRequest, res: Response) => {
-    const { new_password } = req.form as PasswordReset;
+    const { new_password } = req.body;
 
     const { data, error } = verifyAuthorization(req);
 

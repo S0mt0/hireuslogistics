@@ -9,7 +9,7 @@ import { sendError } from "../../../library";
 import { IReport } from "../database/interface";
 
 /**
- * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
+ * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description Report Controller Class containing several report route controllers/handlers
  */
 export class ReportController {
@@ -26,12 +26,11 @@ export class ReportController {
    */
   public reportRider = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
+    const data = req.body;
 
-    const payload = req.form as IReport;
+    if (userID !== data.reportedBy) sendError.unauthorizationError();
 
-    if (userID !== payload.reportedBy) sendError.unauthorizationError();
-
-    const report = await this.service.addReport(payload);
+    const report = await this.service.addReport(data);
 
     return res.status(status.CREATED).json({
       success: true,

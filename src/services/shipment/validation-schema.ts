@@ -55,6 +55,7 @@ export const NewShipmentDataSchema = Joi.object({
 
   pickup_location: Joi.object({
     location: Joi.object({
+      type: Joi.string().default("Point"),
       coordinates: Joi.array<number>().required(),
     }).required(),
 
@@ -132,7 +133,7 @@ export const UpdateShipmentDataSchema = Joi.object({
   dropoff_location: Joi.object({
     location: Joi.object({
       type: Joi.string().default("Point"),
-      coordinates: Joi.array<number>(),
+      coordinates: Joi.array<number>().required(),
     }),
 
     country: Joi.string()
@@ -149,7 +150,8 @@ export const UpdateShipmentDataSchema = Joi.object({
 
   pickup_location: Joi.object({
     location: Joi.object({
-      coordinates: Joi.array<number>(),
+      type: Joi.string().default("Point"),
+      coordinates: Joi.array<number>().required(),
     }),
 
     country: Joi.string()

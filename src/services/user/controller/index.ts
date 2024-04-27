@@ -15,7 +15,7 @@ import {
 import { AuthService } from "../auth";
 
 /**
- * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
+ * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description User Controller Class containing several user route controllers/handlers
  */
 export class UserController extends AuthService {
@@ -25,7 +25,7 @@ export class UserController extends AuthService {
    */
   public addAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const data = { ...(req.form as AddressPayload), belongsTo: userID };
+    const data = { ...req.body, belongsTo: userID };
 
     const address = await this.service.createAddress(data);
 
@@ -52,7 +52,6 @@ export class UserController extends AuthService {
   public updateAddress = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
     const { addressId } = req.params;
-    const data = req.form as Partial<AddressPayload>;
 
     if (!addressId) sendError.BadRequestError("Missing address Id");
 
@@ -67,7 +66,7 @@ export class UserController extends AuthService {
     if (!foundAddress) sendError.notfoundError("That address was not found");
 
     const updatedAddress = await this.service.editAddress({
-      data,
+      data: req.body,
       addressId,
     });
 

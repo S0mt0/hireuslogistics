@@ -1,15 +1,16 @@
-import { Response, query } from "express";
+import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
+import { ObjectId } from "mongoose";
 
 import { ShipmentService, shipmentService } from "../database/service";
 
-import { CustomRequest, ShipmentEventPayload } from "../../../types";
+import { CustomRequest } from "../../../types";
 
 import { getRandomNumbers, multiply, sendError } from "../../../library";
 import { shipmentCosts } from "../../../config";
 
 /**
- * After `request` has gone through validation middleware, a `form` property will have been attached to `request` object which contains all the ***required payload*** needed for further operations by respective controllers
+ * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description Shipment Controller Class containing several shipment route controllers/handlers
  */
 export class ShipmentController {
@@ -29,12 +30,12 @@ export class ShipmentController {
 
     const price = multiply(
       shipmentCosts.COST_PER_KM,
-      req.form.metadata.distance.value
+      req.body.metadata.distance.value
     );
 
     // update shipment's intrinsic properties
     const data = {
-      ...req.form,
+      ...req.body,
       active: true,
       createdBy: userID,
       tracking_number: getRandomNumbers(10).code.toString(),
@@ -62,14 +63,14 @@ export class ShipmentController {
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
     const updated_shipment = await this.service.editShipment({
-      data: req.form,
+      data: req.body,
       shipmentId,
       userID,
     });
 
     return res.status(status.CREATED).json({
       success: true,
-      message: "Shipment created successfully",
+      message: "Shipment updated successfully",
       data: { shipment: updated_shipment },
     });
   };
@@ -81,7 +82,7 @@ export class ShipmentController {
    */
   public getSingleShipment = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const shipmentId = req.params?.shipmentId;
+    const { shipmentId } = req.params;
     const query = req.query;
 
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
@@ -122,19 +123,17 @@ export class ShipmentController {
    */
   public addShipmentEvent = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const shipmentId = req.params?.shipmentId;
+    const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
 
-    const data = req.form as ShipmentEventPayload;
-
     const event = await this.service.createEvent({
       shipmentId,
-      data,
+      data: req.body,
       userID,
     });
 
-    event.belongsTo = userID;
+    event.belongsTo = shipmentId as unknown as ObjectId;
     await event.save();
 
     return res.status(status.CREATED).json({
@@ -157,11 +156,9 @@ export class ShipmentController {
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
     if (!eventId) sendError.notfoundError("Missing event id");
 
-    const data = req.form as Partial<ShipmentEventPayload>;
-
     const event = await this.service.updateEvent({
       shipmentId,
-      data,
+      data: req.body,
       userID,
       eventId,
     });
