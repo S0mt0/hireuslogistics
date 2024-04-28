@@ -88,8 +88,6 @@ export interface SignUpPayload
   referrer?: string;
 }
 
-export type ShipmentEventPayload = Omit<IEvent, "belongsTo">;
-
 export interface AddressPayload extends IAddress {
   label?: string;
 }

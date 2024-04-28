@@ -5,9 +5,6 @@ import { ReportService, reportService } from "../database/service";
 
 import { CustomRequest } from "../../../types";
 
-import { sendError } from "../../../library";
-import { IReport } from "../database/interface";
-
 /**
  * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description Report Controller Class containing several report route controllers/handlers
@@ -26,9 +23,7 @@ export class ReportController {
    */
   public reportRider = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const data = req.body;
-
-    if (userID !== data.reportedBy) sendError.unauthorizationError();
+    const data = { ...req.body, reportedBy: userID };
 
     const report = await this.service.addReport(data);
 
