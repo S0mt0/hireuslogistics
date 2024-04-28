@@ -14,10 +14,7 @@ export class ReportService {
   }
 
   public async addReport(data: IReport) {
-    const reportExists = await this.reportModel.findOne({
-      message: data.message,
-      reportedBy: data.reportedBy,
-    });
+    const reportExists = await this.reportModel.findOne(data);
 
     if (reportExists)
       sendError.BadRequestError(

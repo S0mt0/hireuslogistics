@@ -4,7 +4,6 @@ import { StatusCodes as status } from "http-status-codes";
 import { CustomRequest } from "../../../types";
 
 import { sendError } from "../../../library";
-import { ICancellationReason } from "../database/interface";
 import {
   CancellationReasonService,
   cancellationReasonService,
@@ -55,10 +54,7 @@ export class CancelReasonController {
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
-    const shipment = await this.service.findShipment({ shipmentId });
-
-    if (shipment.createdBy.toString() !== userID.toString())
-      sendError.unauthorizationError();
+    const shipment = await this.service.findShipment({ shipmentId, userID });
 
     if (shipment.status !== "cancelled" && shipment.status !== "delivered")
       sendError.BadRequestError("Shipment is already active.");

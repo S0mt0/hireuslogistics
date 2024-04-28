@@ -9,7 +9,7 @@ import {
   supportedDistanceUnits,
   supported_countries,
 } from "../../library";
-import { ShipmentEventPayload } from "../../types";
+import { IEvent } from "./shipment-event/interface";
 
 /** Joi Validation Schema for a new shipment request */
 export const NewShipmentDataSchema = Joi.object({
@@ -210,7 +210,7 @@ export const UpdateShipmentDataSchema = Joi.object({
 }).required();
 
 /**  Joi Validation Schema for a shipment's event */
-export const EventDataSchema = Joi.object<ShipmentEventPayload>({
+export const EventDataSchema = Joi.object<IEvent>({
   description: Joi.string().trim().min(10).required(),
 
   timestamp: Joi.date().required(),

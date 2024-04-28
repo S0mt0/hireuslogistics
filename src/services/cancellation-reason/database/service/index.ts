@@ -17,6 +17,7 @@ export class CancellationReasonService extends ShipmentService {
     this.reasonModel = CancellationReason;
   }
 
+  /** Adds a shipment cancellation reason document to the database */
   public async addReason({
     data,
     userID,
@@ -24,17 +25,17 @@ export class CancellationReasonService extends ShipmentService {
     data: ICancellationReason;
     userID?: ObjectId;
   }) {
-    const shipment = await this.shipmentModel.findById(data.shipment);
-
-    if (shipment.createdBy.toString() !== userID.toString())
-      sendError.unauthorizationError();
+    const shipment = await this.findShipment({
+      shipmentId: data.shipment as unknown as string,
+      userID,
+    });
 
     if (shipment.status === "cancelled")
       sendError.BadRequestError(
         "This shipment is already cancelled and your reason submitted"
       );
 
-    const reason = this.reasonModel.create(data);
+    const reason = await this.reasonModel.create(data);
 
     // update shipment's intrinsic properties
     shipment.active = false;

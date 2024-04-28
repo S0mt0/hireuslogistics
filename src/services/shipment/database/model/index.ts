@@ -137,6 +137,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
+      autopopulate: true,
     },
 
     dropoff_location: {

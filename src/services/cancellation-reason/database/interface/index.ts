@@ -12,7 +12,7 @@ export type CancellationReason =
 export interface ICancellationReason {
   reason: CancellationReason;
   other_reasons: string;
-  shipment: ObjectId | string;
+  shipment: ObjectId;
 }
 
 export interface ICancellationReasonModel extends Model<ICancellationReason> {

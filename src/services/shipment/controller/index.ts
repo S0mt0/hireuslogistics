@@ -129,12 +129,9 @@ export class ShipmentController {
 
     const event = await this.service.createEvent({
       shipmentId,
-      data: req.body,
+      data: { ...req.body, belongsTo: shipmentId },
       userID,
     });
-
-    event.belongsTo = shipmentId as unknown as ObjectId;
-    await event.save();
 
     return res.status(status.CREATED).json({
       success: true,
@@ -145,13 +142,12 @@ export class ShipmentController {
 
   /**
    * Updates a shipment's event
-   * @route {PATCH} /api/v1/shipment/:id/event/:eventId
+   * @route {PATCH} /api/v1/shipment/:shipmentId/event/:eventId
    * @access protected
    */
   public updateShipmentEvent = async (req: CustomRequest, res: Response) => {
     const { userID } = req.user;
-    const shipmentId = req.params?.shipmentId;
-    const eventId = req.params?.eventId;
+    const { shipmentId, eventId } = req.params;
 
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
     if (!eventId) sendError.notfoundError("Missing event id");
