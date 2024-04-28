@@ -110,7 +110,7 @@ export const verifyAuthorization = (
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
     sendError.unauthorizationError(
-      errorMessage || "Request header requires a valid 'Bearer' token."
+      errorMessage || "Missing valid authorization headers!"
     );
   }
 

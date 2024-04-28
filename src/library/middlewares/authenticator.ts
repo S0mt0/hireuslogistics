@@ -21,7 +21,7 @@ export const authenticator = (
     req.headers?.Authorization) as string;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    sendError.unauthorizationError("No access token provided");
+    sendError.unauthorizationError("Missing valid authorization headers!");
   }
 
   const accessToken = authHeader.split(" ")[1];

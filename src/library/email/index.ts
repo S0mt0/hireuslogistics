@@ -5,7 +5,6 @@ import { envs } from "../../config";
 
 /**
  * Class containing methods for sending mail using several mailing services like nodemailer, and sendInBlue etc.
- * @class
  */
 export class Email {
   constructor(
