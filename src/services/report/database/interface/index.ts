@@ -7,11 +7,15 @@ export interface IReport {
 }
 
 export interface IReportModel extends Model<IReport> {
+  /** finds a report by the reporter */
   findByReporter(
     reportedBy: string | ObjectId
   ): Promise<HydratedDocument<IReport>>;
 
-  findByReportee(reportee: string): Promise<HydratedDocument<IReport>>;
+  /** finds a report by the reportee */
+  findByReportee(
+    reportee: string | ObjectId
+  ): Promise<HydratedDocument<IReport>>;
 }
 
 export interface ReportDoc extends Document<{}, {}, IReport> {}
