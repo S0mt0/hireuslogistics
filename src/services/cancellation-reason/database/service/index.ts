@@ -20,14 +20,14 @@ export class CancellationReasonService extends ShipmentService {
   /** Adds a shipment cancellation reason document to the database */
   public async addReason({
     data,
-    userID,
+    userId,
   }: {
     data: ICancellationReason;
-    userID?: ObjectId;
+    userId?: ObjectId;
   }) {
     const shipment = await this.findShipment({
       shipmentId: data.shipment as unknown as string,
-      userID,
+      userId,
     });
 
     if (shipment.status === "cancelled")

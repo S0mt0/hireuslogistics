@@ -42,17 +42,17 @@ export class ShipmentService extends EventService {
    */
   public async findShipment({
     shipmentId,
-    userID,
+    userId,
     query,
   }: {
     shipmentId: string;
-    userID?: ObjectId;
+    userId?: ObjectId;
     query?: Record<string, any>;
   }) {
     const queryObject: { [key: string]: any } = { _id: shipmentId };
 
-    if (userID) {
-      queryObject.createdBy = userID;
+    if (userId) {
+      queryObject.createdBy = userId;
     }
 
     let result = this.shipmentModel.findOne(queryObject);
@@ -129,14 +129,14 @@ export class ShipmentService extends EventService {
   public async editShipment({
     data,
     shipmentId,
-    userID,
+    userId,
   }: {
     shipmentId: string;
     data: Partial<IShipment>;
-    userID?: ObjectId;
+    userId?: ObjectId;
   }) {
     const updated_shipment = await this.shipmentModel.findOneAndUpdate(
-      { _id: shipmentId, createdBy: userID },
+      { _id: shipmentId, createdBy: userId },
       data,
       {
         new: true,
@@ -154,13 +154,13 @@ export class ShipmentService extends EventService {
   public async createEvent({
     data,
     shipmentId,
-    userID,
+    userId,
   }: {
     shipmentId: string;
     data: IEvent;
-    userID?: ObjectId;
+    userId?: ObjectId;
   }) {
-    const shipment = await this.findShipment({ shipmentId, userID });
+    const shipment = await this.findShipment({ shipmentId, userId });
 
     if (!shipment) sendError.notfoundError("That shipment was not found.");
 
@@ -180,15 +180,15 @@ export class ShipmentService extends EventService {
   public async updateEvent({
     data,
     shipmentId,
-    userID,
+    userId,
     eventId,
   }: {
     shipmentId: string;
     data: Partial<IEvent>;
     eventId: string;
-    userID?: ObjectId;
+    userId?: ObjectId;
   }) {
-    const shipment = await this.findShipment({ shipmentId, userID });
+    const shipment = await this.findShipment({ shipmentId, userId });
 
     const events = shipment.events;
 

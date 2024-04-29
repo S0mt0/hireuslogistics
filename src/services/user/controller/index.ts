@@ -24,12 +24,12 @@ export class UserController extends AuthService {
    * @route {POST} /api/v1/user/address
    */
   public addAddress = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
-    const data = { ...req.body, belongsTo: userID };
+    const { userId } = req.user;
+    const data = { ...req.body, belongsTo: userId };
 
     const address = await this.service.createAddress(data);
 
-    const user = await this.userModel.findById(userID);
+    const user = await this.userModel.findById(userId);
 
     const addresses = user.addresses;
     // push the newly created address into the addresses field
@@ -50,12 +50,12 @@ export class UserController extends AuthService {
    * @route {PATCH} /api/v1/user/address/{addressId}
    */
   public updateAddress = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { addressId } = req.params;
 
     if (!addressId) sendError.BadRequestError("Missing address Id");
 
-    const user = await this.userModel.findById(userID);
+    const user = await this.userModel.findById(userId);
 
     const addresses = user.addresses;
 

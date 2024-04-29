@@ -5,8 +5,8 @@ import { Business } from "../../../../types";
 import { AddressDoc } from "../../address/interface";
 
 export interface IUser {
-  firstName: string;
-  lastName: string;
+  first_name: string;
+  last_name: string;
   avatar: string;
   stateOfResidence: string;
   email: string;
@@ -23,14 +23,14 @@ export interface IUser {
   slug: string;
   referrer: string;
   addresses: AddressDoc[];
-  termsOfService: boolean;
+  terms_of_service: boolean;
 }
 
 export interface IUserMethods {
   /** Verifies the provided password by comparing it with the password of the user. */
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
-  /** Creates and returns a `jwt` access token encoded with the `userID` property */
+  /** Creates and returns a `jwt` access token encoded with the `userId` property */
   createAccessToken: (expiresAt?: number) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */

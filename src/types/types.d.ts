@@ -9,7 +9,10 @@ import { IReport } from "../services/report/database/interface";
 
 // request
 export interface CustomRequest extends Request {
-  user: { userID: ObjectId; [key: string]: any };
+  user: {
+    userId: ObjectId;
+    role: "admin" | "rider" | "company" | "vendor" | "user";
+  };
   files: File;
 }
 
@@ -90,4 +93,15 @@ export interface SignUpPayload
 
 export interface AddressPayload extends IAddress {
   label?: string;
+}
+
+export interface Contact {
+  email: string;
+  phone: string[];
+  address: {
+    state: string;
+    city: string;
+    postal_code: string;
+    name: string;
+  };
 }

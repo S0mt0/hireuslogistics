@@ -155,7 +155,7 @@ export class AuthService {
 
     const { code, email, token } = foundUser.createResetPasswordToken();
 
-    const username = `${foundUser.firstName} ${foundUser.lastName}`;
+    const username = `${foundUser.first_name} ${foundUser.last_name}`;
 
     const mailOptions = resetPasswordTemplate(username, code);
 
@@ -197,7 +197,7 @@ export class AuthService {
 
     const { code, email, token } = foundUser.createResetPasswordToken(4);
 
-    const username = `${foundUser.firstName} ${foundUser.lastName}`;
+    const username = `${foundUser.first_name} ${foundUser.last_name}`;
 
     const mailOptions = resetPasswordTemplate(username, code);
 
@@ -307,11 +307,11 @@ export class AuthService {
 
     if (error) sendError.unauthorizationError(error);
 
-    const { userID } = data as typeof req.user;
+    const { userId } = data as typeof req.user;
 
-    if (!userID) sendError.unauthorizationError();
+    if (!userId) sendError.unauthorizationError();
 
-    const foundUser = await this.userModel.findById(userID);
+    const foundUser = await this.userModel.findById(userId);
 
     if (!foundUser)
       sendError.unauthorizationError(
@@ -321,7 +321,7 @@ export class AuthService {
     foundUser.password = new_password;
     await foundUser.save();
 
-    const username = `${foundUser.firstName} ${foundUser.lastName}`;
+    const username = `${foundUser.first_name} ${foundUser.last_name}`;
 
     const mailOptions = newPasswordSuccessTemplate(username);
 

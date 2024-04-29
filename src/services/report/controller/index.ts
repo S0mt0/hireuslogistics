@@ -22,8 +22,8 @@ export class ReportController {
    * @access protected
    */
   public reportRider = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
-    const data = { ...req.body, reportedBy: userID };
+    const { userId } = req.user;
+    const data = { ...req.body, reportedBy: userId };
 
     const report = await this.service.addReport(data);
 

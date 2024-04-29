@@ -15,7 +15,7 @@ import { envs } from "../../../../config";
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
   {
-    firstName: {
+    first_name: {
       type: String,
       required: [true, "User must have a first name!"],
       validate: [isAlpha, "First name must contain only letters!"],
@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
     },
 
-    lastName: {
+    last_name: {
       type: String,
       required: [true, "User must have a last name!"],
       validate: [isAlpha, "Last name must contain only letters!"],
@@ -109,7 +109,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, IUserMethods>(
       trim: true,
     },
 
-    termsOfService: {
+    terms_of_service: {
       type: Boolean,
       default: false,
     },
@@ -161,7 +161,7 @@ userSchema.index({ email: 1 }, { unique: true });
 userSchema.pre("save", async function (next) {
   if (this.isNew) {
     const { randomUUID } = new ShortUniqueId({ length: 10 });
-    this.slug = `${this.firstName.toLowerCase()}-${this.lastName.toLowerCase()}-${randomUUID()}`;
+    this.slug = `${this.first_name.toLowerCase()}-${this.last_name.toLowerCase()}-${randomUUID()}`;
   }
 
   if (!this.isModified("password")) return next();
@@ -196,7 +196,7 @@ userSchema.methods.verifyPassword = async function (password: string) {
 };
 
 userSchema.methods.createAccessToken = function (expiresAt?: number) {
-  return jwt.sign({ userID: this._id }, envs.jwtSecret, {
+  return jwt.sign({ userId: this._id }, envs.jwtSecret, {
     expiresIn: expiresAt || envs.jwtExpiration,
   });
 };
@@ -222,7 +222,7 @@ userSchema.methods.createEmailVerificationToken = function (length?: number) {
   const data = {
     code,
     email: this.email,
-    username: `${this.firstName} ${this.lastName}`,
+    username: `${this.first_name} ${this.last_name}`,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {

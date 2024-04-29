@@ -49,7 +49,7 @@ export interface IShipment {
   pickup_location: Omit<IAddress, "belongsTo">;
   dropoff_location: Omit<IAddress, "belongsTo">;
   metadata: ShipmentMetadata;
-  termsOfService: boolean;
+  terms_of_service: boolean;
 }
 
 export interface IShipmentModel extends Model<IShipment> {
@@ -59,4 +59,4 @@ export interface IShipmentModel extends Model<IShipment> {
   findByCreator(createdBy: ObjectId): Promise<HydratedDocument<IShipment>>;
 }
 
-export interface IShipmentDoc extends Document<{}, {}, IShipment> {}
+export interface ShipmentDoc extends Document<{}, {}, IShipment> {}

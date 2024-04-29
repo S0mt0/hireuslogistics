@@ -19,8 +19,8 @@ const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 export const SignUpDataSchema = Joi.object<SignUpPayload>({
   // required properties
   email: Joi.string().email({ minDomainSegments: 2 }).required(),
-  firstName: Joi.string().trim().required(),
-  lastName: Joi.string().trim().required(),
+  first_name: Joi.string().trim().required(),
+  last_name: Joi.string().trim().required(),
   stateOfResidence: Joi.string()
     .trim()
     .valid(...ng_states)
@@ -61,7 +61,7 @@ export const SignUpDataSchema = Joi.object<SignUpPayload>({
     otherwise: Joi.string().trim().allow("").optional(),
   }),
 
-  termsOfService: Joi.boolean().valid(true).required(),
+  terms_of_service: Joi.boolean().valid(true).required(),
 
   // optional properties
   gender: Joi.string().trim().valid("male", "female").optional(),

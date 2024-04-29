@@ -70,3 +70,7 @@ export const cancellationReasons: CancellationReason[] = [
   "shipment was no longer necessary",
   "others",
 ];
+
+export const identityTypes = ["driver_license", "nin", "voter_card"];
+
+export const roles = ["admin", "company", "rider", "vendor", "user"];

@@ -110,7 +110,7 @@ export const NewShipmentDataSchema = Joi.object({
     .valid(...supportedCurrencies)
     .default("NGN"),
 
-  termsOfService: Joi.boolean().valid(true).required(),
+  terms_of_service: Joi.boolean().valid(true).required(),
 }).required();
 
 /** Joi Validation Schema for updating a shipment*/
@@ -206,7 +206,7 @@ export const UpdateShipmentDataSchema = Joi.object({
 
   success: Joi.boolean(),
 
-  termsOfService: Joi.boolean().valid(true),
+  terms_of_service: Joi.boolean().valid(true),
 }).required();
 
 /**  Joi Validation Schema for a shipment's event */

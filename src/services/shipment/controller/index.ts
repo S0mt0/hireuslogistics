@@ -26,7 +26,7 @@ export class ShipmentController {
    * @access protected
    */
   public createShipment = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
 
     const price = multiply(
       shipmentCosts.COST_PER_KM,
@@ -37,7 +37,7 @@ export class ShipmentController {
     const data = {
       ...req.body,
       active: true,
-      createdBy: userID,
+      createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
       price,
     };
@@ -57,7 +57,7 @@ export class ShipmentController {
    * @access protected
    */
   public updateShipment = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
@@ -65,7 +65,7 @@ export class ShipmentController {
     const updated_shipment = await this.service.editShipment({
       data: req.body,
       shipmentId,
-      userID,
+      userId,
     });
 
     return res.status(status.CREATED).json({
@@ -81,7 +81,7 @@ export class ShipmentController {
    * @access protected
    */
   public getSingleShipment = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { shipmentId } = req.params;
     const query = req.query;
 
@@ -89,7 +89,7 @@ export class ShipmentController {
 
     const shipment = await this.service.findShipment({
       shipmentId,
-      userID,
+      userId,
       query,
     });
 
@@ -105,10 +105,10 @@ export class ShipmentController {
    * @access protected
    */
   public getAllShipment = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const query = req.query;
 
-    const all_shipment = await this.service.findAllShipment(userID, query);
+    const all_shipment = await this.service.findAllShipment(userId, query);
 
     return res.status(status.OK).json({
       success: true,
@@ -122,7 +122,7 @@ export class ShipmentController {
    * @access protected
    */
   public addShipmentEvent = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
@@ -130,7 +130,7 @@ export class ShipmentController {
     const event = await this.service.createEvent({
       shipmentId,
       data: { ...req.body, belongsTo: shipmentId },
-      userID,
+      userId,
     });
 
     return res.status(status.CREATED).json({
@@ -146,7 +146,7 @@ export class ShipmentController {
    * @access protected
    */
   public updateShipmentEvent = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { shipmentId, eventId } = req.params;
 
     if (!shipmentId) sendError.notfoundError("Missing shipment id");
@@ -155,7 +155,7 @@ export class ShipmentController {
     const event = await this.service.updateEvent({
       shipmentId,
       data: req.body,
-      userID,
+      userId,
       eventId,
     });
 
