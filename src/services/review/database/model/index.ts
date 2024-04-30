@@ -1,22 +1,33 @@
 import mongoose from "mongoose";
+import { isEmail } from "validator";
 
-import { IReport, IReportModel } from "../../../report/database/interface";
+import { IReview, IReviewModel } from "../../../review/database/interface";
 import { transformSchema } from "../../../../library";
 
-const reportSchema = new mongoose.Schema<IReport, IReportModel>(
+const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
   {
-    message: {
+    rating: {
+      type: Number,
+      required: [true, "Leave a rating between 0 and 5"],
+      max: [5, "Rating must not exceed 5"],
+      min: [0, "Rating must not be less than 0"],
+    },
+
+    description: {
       type: String,
       trim: true,
-      required: [true, "A report message is required"],
+      required: [true, "A review message is required"],
     },
 
-    reportedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+    reviewedBy: {
+      display_name: { type: String, trim: true, required: true },
+      email: {
+        type: String,
+        validate: [isEmail, "Please provide a valid email address"],
+      },
     },
 
-    reportee: {
+    belongsTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
     },
@@ -24,21 +35,17 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(),
-    toJSON: transformSchema(),
+    toObject: transformSchema(["belongsTo"]),
+    toJSON: transformSchema(["belongsTo"]),
   }
 );
 
 // Schema statics
-reportSchema.statics.findByReporter = async function (reportedBy) {
-  return await this.findOne({ reportedBy });
+reviewSchema.statics.findAllByRating = async function (rating) {
+  return await this.find({ rating });
 };
 
-reportSchema.statics.findByReportee = async function (reportee) {
-  return await this.findOne({ reportee });
-};
-
-export const Report = mongoose.model<IReport, IReportModel>(
-  "Report",
-  reportSchema
+export const Review = mongoose.model<IReview, IReviewModel>(
+  "Review",
+  reviewSchema
 );

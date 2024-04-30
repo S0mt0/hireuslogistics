@@ -44,7 +44,7 @@ export interface IRider {
   /** Brief description of a rider */
   bio: string;
 
-  /** A rider's login usernmae */
+  /** A rider's login username */
   username: string;
 
   /** A rider's login password */
@@ -77,7 +77,7 @@ export interface IRider {
   /** Refers to the Id of the company which a rider represents (or is employed with) */
   company: ObjectId;
 
-  /** Active status of a rider */
+  /** Activity status of a rider */
   status: "suspended" | "active";
 
   /** Tells when/if a driver is offline or online */
@@ -107,7 +107,7 @@ export interface IRiderMethods {
   /** Verifies the provided password by comparing it with the password of the user. */
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
-  /** Creates and returns a `jwt` access token encoded with the `userId` property */
+  /** Creates and returns a `jwt` access token encoded with `userId` and `role` properties */
   createAccessToken: (expiresAt?: number) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
@@ -121,12 +121,12 @@ export interface IRiderMethods {
     email: string;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `username` properties which is required to be sent along when there's a request to verify a user's email */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `display_name` properties which is required to be sent along when there's a request to verify a rider's email */
   createEmailVerificationToken: (maxLength?: number) => {
     code: number;
     token: string;
     email: string;
-    username: string;
+    display_name: string;
   };
 
   /** Retrieves the full name of a rider by concatinating the `first_name` and `last_name` properties */
@@ -151,6 +151,11 @@ export interface IRiderModel extends Model<IRider, {}, IRiderMethods> {
   findByCompanyIdNo(
     company_id_number: string
   ): Promise<HydratedDocument<IRider, IRiderMethods>>;
+
+  /** Finds all riders by their `status` */
+  findAllByStatus(
+    status: "suspended" | "active"
+  ): Promise<HydratedDocument<IRider, IRiderMethods>>[];
 }
 
 /** Interface describing the `Rider` mongo document */

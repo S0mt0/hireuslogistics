@@ -66,7 +66,7 @@ export const verifyJwtToken = (
 /**
  * Used to generate random positive integers of length, 4 by default, otherwise the passed in length, and expiration time for the code which by default is 15 minutes, otherwise the passed in expiration time.
  * @param length
- * @param exp
+ * @param exp Code expiration time in `minutes`
  * @returns random code [positive integers] and expiration time
  */
 

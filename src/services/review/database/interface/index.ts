@@ -15,10 +15,12 @@ export interface IReview {
   belongsTo: ObjectId;
 }
 
-/** Interface describing the `Review` model */
+/** Interface describing the `Review` model
+ * @description Defines custom static methods on model
+ */
 export interface IReviewModel extends Model<IReview> {
-  /** finds all review by `rating` */
-  findManyByRating(rating: number): Promise<HydratedDocument<IReview>>[];
+  /** finds all review by a specific `rating` number*/
+  findAllByRating(rating: number): Promise<HydratedDocument<IReview>>[];
 }
 
 /** Interface describing the `Review` mongo document */
