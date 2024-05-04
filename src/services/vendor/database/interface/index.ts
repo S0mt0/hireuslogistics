@@ -1,0 +1,115 @@
+import { Document, HydratedDocument, Model } from "mongoose";
+
+import { Business, UserRole } from "../../../../types";
+import { AddressDoc } from "../../../address/interface";
+import { ProductDoc } from "../../../product/database/interface";
+
+/** Interface describing a `Vendor` account schema */
+export interface IVendor {
+  /** User's first name */
+  first_name: string;
+
+  /** User's last name */
+  last_name: string;
+
+  /** Url to avatar of user */
+  avatar: string;
+
+  /** User's state of residence */
+  stateOfResidence: string;
+
+  /** User's email */
+  email: string;
+
+  /** Email verification status. If email is not verified, their accounts cannot be accessed */
+  verified_email: boolean;
+
+  /** User's phone number */
+  phone: string[];
+
+  /** Gender */
+  gender: "male" | "female";
+
+  /** User's login password */
+  password: string;
+
+  /** Role */
+  role: "vendor";
+
+  /** About user */
+  bio: string;
+
+  /** Refferer of user */
+  referrer: string;
+
+  /** Array of addresses associated with a vendor account user */
+  addresses: AddressDoc[];
+
+  /** Name of business */
+  business_name: string;
+
+  /** Category of business */
+  business_category: Business;
+
+  /** Other business categories*/
+  other_category: string;
+
+  /** Array of products sold by vendor */
+  products: ProductDoc[];
+
+  /** Status checking terms and conditions of service */
+  terms_of_service: boolean;
+}
+
+export interface Virtuals {
+  /** Full name retrieved by concatinating `first_name` and `last_name` */
+  fullName: string;
+}
+
+/** Interface describing custom methods associated with the `Vendor` model */
+export interface IVendorMethods {
+  /** Verifies the provided password by comparing it with the password of the user. */
+  verifyPassword: (candidatePassword: string) => Promise<boolean>;
+
+  /** Creates and returns a `jwt` access token encoded with the `userId` and `role` property */
+  createAccessToken: (expiresAt?: number) => string;
+
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  createResetPasswordToken: (
+    length?: number,
+    expiresAt?: number
+  ) => {
+    code: number;
+    expiresAt: number;
+    token: string;
+    email: string;
+    role: UserRole;
+  };
+
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role`, and `username` properties which is required to be sent along when there's a request to verify a user's email */
+  createEmailVerificationToken: (maxLength?: number) => {
+    code: number;
+    token: string;
+    email: string;
+    username: string;
+    role: UserRole;
+  };
+}
+
+/** Interface describing the `Vendor` model
+ * @description Defines custom `static` methods on `Vendor` model
+ */
+export interface IVendorModel
+  extends Model<IVendor, {}, IVendorMethods, Virtuals> {
+  /** Finds a user by their email */
+  findByEmail(
+    email: string
+  ): Promise<HydratedDocument<IVendor, IVendorMethods>>;
+
+  /** Finds users by a specific referrer */
+  findByAllByReferrer(
+    referrer: string
+  ): Promise<HydratedDocument<IVendor, IVendorMethods>>[];
+}
+
+export interface VendorDoc extends Document<{}, {}, IVendor> {}

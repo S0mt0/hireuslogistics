@@ -1,36 +1,7 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
 import { RiderDoc } from "../../../rider/database/interface";
-
-interface CompanyAddress {
-  /** Country located */
-  country: string;
-
-  /** State located */
-  state: string;
-
-  /** City located */
-  city: string;
-
-  /** Postal code*/
-  postal_code: string;
-
-  /** Plain text name or label of address
-   * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
-   */
-  name: string;
-}
-
-interface Contact {
-  /** Contact email */
-  email: string;
-
-  /** Array of contact phone numbers */
-  phone: string[];
-
-  /** Array of company contact addresses */
-  addresses: CompanyAddress[];
-}
+import { Contact, UserRole } from "../../../../types";
 
 /** Interface describing the `Company` schema */
 export interface ICompany {
@@ -71,7 +42,7 @@ export interface ICompanyMethods {
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
   /** Creates and returns a `jwt` access token encoded with `userId` and `role` properties */
-  createAccessToken: (expiresAt?: number) => string;
+  createAccessToken: (expiresAt?: number | string) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
    * @param maxLength The maximum length of the code generated (i.e. number of digits)
@@ -85,7 +56,7 @@ export interface ICompanyMethods {
     expiresAt: number;
     token: string;
     email: string;
-    role: string;
+    role: UserRole;
   };
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `role` properties which is required to be sent along when there's a request to verify a company's email */
@@ -93,7 +64,7 @@ export interface ICompanyMethods {
     code: number;
     token: string;
     email: string;
-    role: string;
+    role: UserRole;
   };
 }
 

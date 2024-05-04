@@ -23,7 +23,7 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
       display_name: { type: String, trim: true, required: true },
       email: {
         type: String,
-        validate: [isEmail, "Please provide a valid email address"],
+        validate: [isEmail, "`{VALUE}` is not a valid email!"],
       },
     },
 

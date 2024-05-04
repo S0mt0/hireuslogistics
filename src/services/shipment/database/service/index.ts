@@ -1,5 +1,3 @@
-import { ObjectId } from "mongoose";
-
 import { IShipment, IShipmentModel } from "../interface";
 import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
@@ -46,7 +44,7 @@ export class ShipmentService extends EventService {
     query,
   }: {
     shipmentId: string;
-    userId?: ObjectId;
+    userId?: string;
     query?: Record<string, any>;
   }) {
     const queryObject: { [key: string]: any } = { _id: shipmentId };
@@ -71,7 +69,7 @@ export class ShipmentService extends EventService {
 
   /** Finds all shipment with support for sorting, filtering, and field selection */
   public async findAllShipment(
-    createdBy?: ObjectId,
+    createdBy?: string,
     query?: Record<string, any>
   ) {
     const { sort, fields, status, success, active, category } = query;
@@ -133,7 +131,7 @@ export class ShipmentService extends EventService {
   }: {
     shipmentId: string;
     data: Partial<IShipment>;
-    userId?: ObjectId;
+    userId?: string;
   }) {
     const updated_shipment = await this.shipmentModel.findOneAndUpdate(
       { _id: shipmentId, createdBy: userId },
@@ -158,7 +156,7 @@ export class ShipmentService extends EventService {
   }: {
     shipmentId: string;
     data: IEvent;
-    userId?: ObjectId;
+    userId?: string;
   }) {
     const shipment = await this.findShipment({ shipmentId, userId });
 
@@ -186,7 +184,7 @@ export class ShipmentService extends EventService {
     shipmentId: string;
     data: Partial<IEvent>;
     eventId: string;
-    userId?: ObjectId;
+    userId?: string;
   }) {
     const shipment = await this.findShipment({ shipmentId, userId });
 

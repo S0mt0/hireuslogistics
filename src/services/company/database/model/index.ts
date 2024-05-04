@@ -3,7 +3,8 @@ import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import { ICompany, ICompanyModel } from "../../../company/database/interface";
+import { ICompany, ICompanyModel } from "..";
+
 import { getRandomNumbers, transformSchema } from "../../../../library";
 import { envs } from "../../../../config";
 
@@ -22,29 +23,27 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
         type: String,
         required: [true, "Email address is required"],
         trim: true,
-        // unique: true,
-        validate: [isEmail, "Provide a valid email address"],
+        unique: true,
+        validate: [isEmail, "`{VALUE}` is not a valid email!"],
       },
 
       phone: [String],
 
-      addresses: [
-        {
-          country: {
-            type: String,
-            required: true,
-            trim: true,
-          },
-
-          state: { type: String, required: true, trim: true },
-
-          city: { type: String, required: true, trim: true },
-
-          postal_code: { type: String, required: true, trim: true },
-
-          name: { type: String, required: true, trim: true },
+      address: {
+        country: {
+          type: String,
+          required: true,
+          trim: true,
         },
-      ],
+
+        state: { type: String, required: true, trim: true },
+
+        city: { type: String, required: true, trim: true },
+
+        postal_code: { type: String, required: true, trim: true },
+
+        name: { type: String, required: true, trim: true },
+      },
     },
 
     verified_email: {
@@ -125,7 +124,9 @@ companySchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-companySchema.methods.createAccessToken = function (expiresAt?: number) {
+companySchema.methods.createAccessToken = function (
+  expiresAt?: number | string
+) {
   return jwt.sign({ userId: this._id, role: this.role }, envs.jwtSecret, {
     expiresIn: expiresAt || envs.jwtExpiration,
   });
@@ -153,18 +154,18 @@ companySchema.methods.createEmailVerificationToken = function (
 
   const data = {
     code,
-    email: this.email,
+    email: this.contact.email,
     role: this.role,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: "365d",
+    expiresIn: "365 days",
   });
 
   return { ...data, token };
 };
 
-export const Company = mongoose.model<ICompany, ICompanyModel>(
+export const CompanyAccount = mongoose.model<ICompany, ICompanyModel>(
   "Company",
   companySchema
 );

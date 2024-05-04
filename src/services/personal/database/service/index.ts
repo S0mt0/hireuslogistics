@@ -1,0 +1,63 @@
+import { IPersonalModel, PersonalAccount } from "..";
+
+import { sendError } from "../../../../library";
+
+/**
+ * Personal Account service class.
+ */
+export class PersonalAccService {
+  public db = "Personal";
+
+  private personalAccModel: IPersonalModel;
+
+  constructor() {
+    this.personalAccModel = PersonalAccount;
+  }
+
+  /**
+   * Creates and returns a new personal account document
+   */
+  public async createAccount(data: any) {
+    // step 1: check for duplicate account
+    const accountExists = this.personalAccModel.findOne({
+      email: data?.email,
+    });
+
+    if (accountExists)
+      sendError.BadRequestError(
+        "An account already exists for that email. Please log in, or try again."
+      );
+
+    // step 2: create a new personal account
+    const newPersonalAcc = await this.personalAccModel.create(data);
+
+    return newPersonalAcc;
+  }
+
+  /**
+   * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
+   * @param data *{ email, password }*
+   * @returns Personal Document and Access Token
+   */
+  //   public async authenticate({ email, password }: PersonalLogin) {
+  //     const foundPersonal = await this.personalAccModel.findByEmail(email);
+
+  //     if (!foundPersonal)
+  //       sendError.unauthenticatedError(`Invalid email or password!`);
+
+  //     const passwordIsValid = await foundPersonal.verifyPassword(password);
+
+  //     if (!passwordIsValid)
+  //       sendError.unauthenticatedError(`Invalid email or password!`);
+
+  //     const accessToken = foundPersonal.createAccessToken();
+
+  //     return { personal: foundPersonal, accessToken };
+  //   }
+}
+
+/**
+ * Instance of the PersonalAccService class used to handle personal-related database queries
+ * @instance {PersonalAccService}
+ */
+export const personalAccService = new PersonalAccService();

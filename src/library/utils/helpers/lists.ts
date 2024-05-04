@@ -73,4 +73,22 @@ export const cancellationReasons: CancellationReason[] = [
 
 export const identityTypes = ["driver_license", "nin", "voter_card"];
 
-export const roles = ["admin", "company", "rider", "vendor", "user"];
+export const roles = ["admin", "company", "rider", "vendor", "personal"];
+
+/** **Account Types** object */
+export const accounts = {
+  /** `admin` account type */
+  ADMIN: "admin",
+
+  /** `company` account type */
+  COMPANY: "company",
+
+  /** `personal` account type */
+  PERSONAL: "personal",
+
+  /** `vendor` account type */
+  VENDOR: "vendor",
+
+  /** `rider` account type */
+  RIDER: "rider",
+};

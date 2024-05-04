@@ -9,7 +9,7 @@ import moment from "moment";
  */
 export const emailVerificationTemplate = (
   username: string,
-  code: number,
+  code: number | string,
   subject?: string
 ) => {
   return {

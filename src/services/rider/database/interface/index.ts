@@ -1,6 +1,6 @@
 import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
 
-import { Contact } from "../../../../types";
+import { AllowedIds, Contact, UserRole } from "../../../../types";
 import { ReportDoc } from "../../../report/database/interface";
 import { ShipmentDoc } from "../../../shipment/database/interface";
 import { ReviewDoc } from "../../../review/database/interface";
@@ -13,7 +13,7 @@ interface Guarantor {
 
 interface Identity {
   /** Type of identification document */
-  type: "driver_license" | "nin" | "voter_card";
+  type: AllowedIds;
 
   /** Image url of Identification document */
   url: string;
@@ -110,7 +110,7 @@ export interface IRiderMethods {
   /** Creates and returns a `jwt` access token encoded with `userId` and `role` properties */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
   createResetPasswordToken: (
     length?: number,
     expiresAt?: number
@@ -119,14 +119,16 @@ export interface IRiderMethods {
     expiresAt: number;
     token: string;
     email: string;
+    role: UserRole;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `display_name` properties which is required to be sent along when there's a request to verify a rider's email */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role` and `display_name` properties which is required to be sent along when there's a request to verify a rider's email */
   createEmailVerificationToken: (maxLength?: number) => {
     code: number;
     token: string;
     email: string;
     display_name: string;
+    role: UserRole;
   };
 
   /** Retrieves the full name of a rider by concatinating the `first_name` and `last_name` properties */

@@ -1,5 +1,3 @@
-import { ObjectId } from "mongoose";
-
 import { ICancellationReason, ICancellationReasonModel } from "../interface";
 import { sendError } from "../../../../library";
 import { CancellationReason } from "../model";
@@ -23,7 +21,7 @@ export class CancellationReasonService extends ShipmentService {
     userId,
   }: {
     data: ICancellationReason;
-    userId?: ObjectId;
+    userId?: string;
   }) {
     const shipment = await this.findShipment({
       shipmentId: data.shipment as unknown as string,

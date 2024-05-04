@@ -1,6 +1,6 @@
-import { IReport, IReportModel } from "../interface";
+import { IReport, IReportModel } from "../../../report/database/interface";
 import { sendError } from "../../../../library";
-import { Report } from "../model";
+import { Report } from "../../../report/database/model";
 
 /**
  * Report Service Class.

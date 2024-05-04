@@ -10,8 +10,8 @@ import { IReport } from "../services/report/database/interface";
 // request
 export interface CustomRequest extends Request {
   user: {
-    userId: ObjectId;
-    role: "admin" | "rider" | "company" | "vendor" | "user";
+    userId: string;
+    role: "admin" | "rider" | "company" | "vendor" | "personal";
   };
   files: File;
 }
@@ -96,12 +96,33 @@ export interface AddressPayload extends IAddress {
 }
 
 export interface Contact {
+  /** Contact email */
   email: string;
+
+  /** Array of contact phone numbers */
   phone: string[];
+
+  /** Contact address */
   address: {
+    /** Country located */
+    country: string;
+
+    /** State located */
     state: string;
+
+    /** City located */
     city: string;
+
+    /** Postal code*/
     postal_code: string;
+
+    /** Plain text name or label of address
+     * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
+     */
     name: string;
   };
 }
+
+export type UserRole = "admin" | "rider" | "personal" | "vendor" | "company";
+
+export type AllowedIds = "driver_license" | "nin" | "voter_card";
