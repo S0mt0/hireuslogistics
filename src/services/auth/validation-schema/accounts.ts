@@ -18,9 +18,8 @@ export const SignUpDataSchema = Joi.object({
     .valid(...accountsList)
     .rule({
       message:
-        "'account_type' must be either of 'personal', 'vendor', or 'company'",
+        "'account_type' must be either of 'admin','personal', 'vendor', or 'company'",
     })
-    .default(accounts.ADMIN)
     .required()
     .rule({ message: "'account_type' is required" }),
 
@@ -34,6 +33,7 @@ export const SignUpDataSchema = Joi.object({
   last_name: Joi.string().when("account_type", {
     is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR, accounts.ADMIN),
     then: Joi.required().rule({ message: "'last_name' is required" }),
+
     otherwise: Joi.optional(),
   }),
 
@@ -98,6 +98,7 @@ export const SignUpDataSchema = Joi.object({
   other_category: Joi.string().when("business_category", {
     is: "others",
     then: Joi.required(),
+
     otherwise: Joi.optional(),
   }),
 
@@ -139,9 +140,14 @@ export const SignUpDataSchema = Joi.object({
     otherwise: Joi.optional(),
   }),
 
-  terms_of_service: Joi.boolean().valid(true).required().rule({
-    message: "Sorry, you have to agree to our terms of service.",
-  }),
+  terms_of_service: Joi.boolean()
+    .valid(true)
+    .when("account_type", {
+      is: { not: accounts.ADMIN },
+      then: Joi.required().rule({ message: "'contact' is required" }),
+
+      otherwise: Joi.optional(),
+    }),
 
   // optional properties
   gender: Joi.string().trim().valid("male", "female").optional(),
@@ -149,15 +155,15 @@ export const SignUpDataSchema = Joi.object({
 }).required();
 /*=======================================SIGNUP SCHEMA ENDS HERE=======================================*/
 
+/** Joi Validation Schema for email verification data */
+export const VerifyEmailDataSchema = Joi.object({
+  verification_code: Joi.string().trim().required(),
+});
+
 /** Joi Validation Schema for login data */
 export const LoginDataSchema = Joi.object({
   email: Joi.string().trim().required(),
   password: Joi.string().trim().required(),
-});
-
-/** Joi Validation Schema for email verification data */
-export const VerifyEmailDataSchema = Joi.object({
-  verification_code: Joi.string().trim().required(),
 });
 
 /** Joi Validation Schema for email data */

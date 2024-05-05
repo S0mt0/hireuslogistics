@@ -69,6 +69,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     username: {
       type: String,
       required: [true, "Username is required"],
+      unique: true,
     },
 
     plate_number: {

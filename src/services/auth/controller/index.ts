@@ -1,5 +1,6 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
+import { Document } from "mongoose";
 
 import { CompanyAccService, companyAccService } from "../../company";
 import { PersonalAccService, personalAccService } from "../../personal";
@@ -11,6 +12,7 @@ import {
   emailVerificationTemplate,
   obscureEmail,
   sendError,
+  verifyAuthorization,
 } from "../../../library";
 import { accounts } from "../../../config";
 
@@ -26,7 +28,9 @@ class AuthController {
 
   private mail: Email;
   private email: string | null;
+  private token: string | null;
   private mailOptions: Omit<MailOptions, "to"> | null;
+  private session: Document | null;
 
   constructor() {
     this.services = {
@@ -38,7 +42,9 @@ class AuthController {
 
     this.mail = new Email();
     this.email = null;
+    this.token = null;
     this.mailOptions = null;
+    this.session = null;
   }
 
   /**
@@ -50,7 +56,7 @@ class AuthController {
     const payload = req.body;
 
     // Check for account types and make registrations based on it.
-    switch (payload?.account_type) {
+    switch (payload.account_type) {
       // COMPANY ACCOUNT REGISTRATION
       case accounts.COMPANY:
         // step 1: create a new company account
@@ -72,11 +78,8 @@ class AuthController {
           to: c_data.email,
         });
 
-        // step 5: send jwt token via the response Authorization headers
-        res.setHeader("Authorization", c_data.token);
-
-        // step 6: set "this" email to the company email, so it can be sent along with response
         this.email = c_data.email;
+        this.token = c_data.token;
         break;
 
       // PERSONAL ACCOUNT REGISTRATION
@@ -100,11 +103,8 @@ class AuthController {
           to: p_data.email,
         });
 
-        // step 5: send jwt token via the response Authorization headers
-        res.setHeader("Authorization", p_data.token);
-
-        // step 6: set "this" email to the user email, so it can be sent along with response
-        this.email = newCompanyAcc.contact.email;
+        this.email = p_data.email;
+        this.token = p_data.token;
         break;
 
       // VENDOR ACCOUNT REGISTRATION
@@ -128,11 +128,8 @@ class AuthController {
           to: v_data.email,
         });
 
-        // step 5: send jwt token via the response Authorization headers
-        res.setHeader("Authorization", v_data.token);
-
-        // step 6: set "this" email to the account's email, so it can be sent along with response
         this.email = v_data.email;
+        this.token = v_data.token;
         break;
 
       // ADMIN ACCOUNT REGISTRATION
@@ -156,11 +153,8 @@ class AuthController {
           to: a_data.email,
         });
 
-        // step 5: send jwt token via the response Authorization headers
-        res.setHeader("Authorization", a_data.token);
-
-        // step 6: set "this" email to the account's email, so it can be sent along with response
         this.email = a_data.email;
+        this.token = a_data.token;
         break;
 
       default:
@@ -168,9 +162,81 @@ class AuthController {
         break;
     }
 
+    res.setHeader("Authorization", this.token);
     return res.status(status.CREATED).json({
       success: true,
       message: `Registration successful. Verify your email with the code that was sent to ${obscureEmail(this.email)}`,
+    });
+  };
+
+  /**
+   * Handles verification of email for `personal`, `company`, `admin`, and `vendor` account types after signup
+   * @route {POST} /api/v1/auth/verify-email
+   * @access public
+   */
+  public verifyEmail = async (req: CustomRequest, res: Response) => {
+    const { verification_code } = req.body;
+
+    const { data, error } = verifyAuthorization(req);
+
+    if (error) sendError.unauthorizationError(error);
+
+    if (typeof data !== "string") {
+      switch (data.account_type) {
+        case accounts.ADMIN:
+          const a_acc = await this.services.adminAccService.authenticateEmail({
+            ...data,
+            verification_code,
+          });
+
+          this.token = a_acc.createAccessToken();
+          this.session = a_acc;
+          break;
+
+        case accounts.COMPANY:
+          const c_acc = await this.services.companyAccService.authenticateEmail(
+            {
+              ...data,
+              verification_code,
+            }
+          );
+
+          this.token = c_acc.createAccessToken();
+          this.session = c_acc;
+          break;
+
+        case accounts.VENDOR:
+          const v_acc = await this.services.vendorAccService.authenticateEmail({
+            ...data,
+            verification_code,
+          });
+
+          this.token = v_acc.createAccessToken();
+          this.session = v_acc;
+          break;
+
+        case accounts.PERSONAL:
+          const p_acc =
+            await this.services.personalAccService.authenticateEmail({
+              ...data,
+              verification_code,
+            });
+
+          this.token = p_acc.createAccessToken();
+          this.session = p_acc;
+          break;
+
+        default:
+          sendError.serverError();
+          break;
+      }
+    }
+
+    res.setHeader("Authorization", this.token);
+    return res.status(status.OK).json({
+      success: true,
+      message: "Email verification successful",
+      data: { user: this.session },
     });
   };
 }

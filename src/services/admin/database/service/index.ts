@@ -14,9 +14,7 @@ export class AdminAccService {
     this.adminAccModel = AdminAccount;
   }
 
-  /**
-   * Creates and returns a new admin account document
-   */
+  /** Creates and returns a new admin account document */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
     const accountExists = this.adminAccModel.findOne({
@@ -32,6 +30,26 @@ export class AdminAccService {
     const newAdminAcc = await this.adminAccModel.create(data);
 
     return newAdminAcc;
+  }
+
+  /** Authenticates user email */
+  public async authenticateEmail(data: any) {
+    const foundAccount = await this.adminAccModel.findByEmail(data?.email);
+
+    if (!foundAccount)
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database."
+      );
+
+    if (+data?.verification_code !== +data?.code)
+      sendError.unauthorizationError(
+        "Oops! That code was not a match, try again."
+      );
+
+    foundAccount.verified_email = true;
+    await foundAccount.save();
+
+    return foundAccount;
   }
 
   /**

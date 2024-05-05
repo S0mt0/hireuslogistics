@@ -34,6 +34,26 @@ export class VendorAccService {
     return newVendorAcc;
   }
 
+  /** Authenticates user email */
+  public async authenticateEmail(data: any) {
+    const foundAccount = await this.vendorAccModel.findByEmail(data?.email);
+
+    if (!foundAccount)
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database."
+      );
+
+    if (+data?.verification_code !== +data?.code)
+      sendError.unauthorizationError(
+        "Oops! That code was not a match, try again."
+      );
+
+    foundAccount.verified_email = true;
+    await foundAccount.save();
+
+    return foundAccount;
+  }
+
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*

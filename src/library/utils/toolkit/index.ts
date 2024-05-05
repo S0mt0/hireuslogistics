@@ -57,6 +57,8 @@ export const verifyJwtToken = (
       message = "Token Expired.";
     }
 
+    console.log("JWT ERROR: ", err);
+
     return {
       error: message,
     };
@@ -100,7 +102,7 @@ export const obscureEmail = (email: string) => {
  * Checks for an `Authorization` header in the provided `request` and verifies the token
  * @param req
  * @param errorMessage optional error message
- * @returns decoded `data` OR `error message`
+ * @returns decoded `data` OR `error` message
  */
 export const verifyAuthorization = (
   req: CustomRequest,
@@ -111,7 +113,7 @@ export const verifyAuthorization = (
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
     sendError.unauthorizationError(
-      errorMessage || "Missing valid authorization headers!"
+      errorMessage || "Missing valid authorization headers"
     );
   }
 
