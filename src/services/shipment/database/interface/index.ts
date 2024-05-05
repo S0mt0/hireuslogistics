@@ -1,8 +1,8 @@
 import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
 
 import { EventDoc } from "../../shipment-event/interface";
-import { IAddress } from "../../../../services/user/address/interface";
 import { Package } from "../../../../types";
+import { IAddress } from "../../../address/interface";
 
 type Person = {
   name: string;
@@ -49,7 +49,7 @@ export interface IShipment {
   pickup_location: Omit<IAddress, "belongsTo">;
   dropoff_location: Omit<IAddress, "belongsTo">;
   metadata: ShipmentMetadata;
-  termsOfService: boolean;
+  terms_of_service: boolean;
 }
 
 export interface IShipmentModel extends Model<IShipment> {
@@ -59,4 +59,4 @@ export interface IShipmentModel extends Model<IShipment> {
   findByCreator(createdBy: ObjectId): Promise<HydratedDocument<IShipment>>;
 }
 
-export interface IShipmentDoc extends Document<{}, {}, IShipment> {}
+export interface ShipmentDoc extends Document<{}, {}, IShipment> {}

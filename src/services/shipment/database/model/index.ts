@@ -245,7 +245,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       },
     ],
 
-    termsOfService: {
+    terms_of_service: {
       type: Boolean,
       default: false,
     },

@@ -27,23 +27,23 @@ paths:
               allOf:
                 - $ref: "#/components/schemas/RegistrationRequest"
                 - example:
-                    firstName: Odumodu
-                    lastName: uzoma
+                    first_name: Odumodu
+                    last_name: uzoma
                     email: korzomulma@gufum.com
                     password: Somto123!
                     stateOfResidence: Delta
                     phone: "08148696119"
                     account_type: personal
-                    termsOfService: true
+                    terms_of_service: true
             example:
-              firstName: Odumodu
-              lastName: uzoma
+              first_name: Odumodu
+              last_name: uzoma
               email: korzomulma@gufum.com
               password: Somto123!
               stateOfResidence: Delta
               phone: "08148696119"
               account_type: personal
-              termsOfService: true
+              terms_of_service: true
         required: true
       responses:
         "200":
@@ -212,19 +212,19 @@ components:
     RegistrationRequest:
       title: RegistrationRequest
       required:
-        - firstName
-        - lastName
+        - first_name
+        - last_name
         - email
         - password
         - stateOfResidence
         - phone
         - account_type
-        - termsOfService
+        - terms_of_service
       type: object
       properties:
-        firstName:
+        first_name:
           type: string
-        lastName:
+        last_name:
           type: string
         email:
           type: string
@@ -236,17 +236,17 @@ components:
           type: string
         account_type:
           type: string
-        termsOfService:
+        terms_of_service:
           type: boolean
       example:
-        firstName: Odumodu
-        lastName: uzoma
+        first_name: Odumodu
+        last_name: uzoma
         email: korzomulma@gufum.com
         password: Somto123!
         stateOfResidence: Delta
         phone: "08148696119"
         account_type: personal
-        termsOfService: true
+        terms_of_service: true
     LoginRequest:
       title: LoginRequest
       required:

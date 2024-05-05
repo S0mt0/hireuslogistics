@@ -17,14 +17,14 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  // Log error only on development mode
+  // Log error only in development environment
   envs.env === "development" &&
     console.log(
       "[API ERROR]: ",
       err.message,
-      "\nERROR STACK: ",
+      "\n\nERROR STACK: ",
       err.stack,
-      "\nTIMESTAMP: ",
+      "\n\nTIMESTAMP: ",
       new Date().toLocaleTimeString()
     );
 

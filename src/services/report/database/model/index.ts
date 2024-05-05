@@ -31,11 +31,11 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
 
 // Schema statics
 reportSchema.statics.findByReporter = async function (reportedBy) {
-  return await this.findOne({ reportedBy });
+  return await this.find({ reportedBy });
 };
 
-reportSchema.statics.findByReportee = async function (reportee) {
-  return await this.findOne({ reportee });
+reportSchema.statics.findAllByReportee = async function (reportee) {
+  return await this.find({ reportee });
 };
 
 export const Report = mongoose.model<IReport, IReportModel>(

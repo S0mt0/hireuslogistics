@@ -5,3 +5,44 @@ export const shipmentCosts = {
   COST_PER_MINUTE: 200,
   COST_PER_HOUR: 1200,
 };
+
+/** User roles object */
+export const UserRoles = {
+  SUPER_ADMIN: "super admin",
+  ADMIN: "admin",
+  EDITOR: "editor",
+  MANAGER: "manager",
+  MARKETER: "marketer",
+  /** (CRO) Customer Relations Officer */
+  CRO: "cro",
+  USER: "user",
+};
+
+/** User roles list */
+export const userRolesList = [
+  "super admin",
+  "admin",
+  "editor",
+  "manager",
+  "marketer",
+  "cro",
+  "user",
+];
+
+/** **Account Types** object */
+export const accounts = {
+  /** `admin` account type */
+  ADMIN: "admin",
+
+  /** `company` account type */
+  COMPANY: "company",
+
+  /** `personal` account type */
+  PERSONAL: "personal",
+
+  /** `vendor` account type */
+  VENDOR: "vendor",
+};
+
+/** List of account types */
+export const accountsList = ["admin", "personal", "vendor", "company"];
