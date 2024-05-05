@@ -69,7 +69,12 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       default: "active",
     },
 
-    role: {
+    roles: {
+      type: [String],
+      default: ["manager", "user"],
+    },
+
+    account_type: {
       type: String,
       default: "company",
     },
@@ -87,8 +92,14 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "verified_email",
       "terms_of_service",
       "password",
+      "account_type",
     ]),
-    toJSON: transformSchema(["verified_email", "terms_of_service", "password"]),
+    toJSON: transformSchema([
+      "verified_email",
+      "terms_of_service",
+      "password",
+      "account_type",
+    ]),
   }
 );
 
@@ -127,9 +138,13 @@ companySchema.methods.verifyPassword = async function (password: string) {
 companySchema.methods.createAccessToken = function (
   expiresAt?: number | string
 ) {
-  return jwt.sign({ userId: this._id, role: this.role }, envs.jwtSecret, {
-    expiresIn: expiresAt || envs.jwtExpiration,
-  });
+  return jwt.sign(
+    { userId: this._id, account_type: this.account_type },
+    envs.jwtSecret,
+    {
+      expiresIn: expiresAt || envs.jwtExpiration,
+    }
+  );
 };
 
 companySchema.methods.createResetPasswordToken = function (
@@ -138,7 +153,12 @@ companySchema.methods.createResetPasswordToken = function (
 ) {
   const { code, expiresAt } = getRandomNumbers(length, exp);
 
-  const data = { code, expiresAt, email: this.contact.email, role: this.role };
+  const data = {
+    code,
+    expiresAt,
+    email: this.contact.email,
+    account_type: this.account_type,
+  };
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: expiresAt.toString() || envs.jwtExpiration,
@@ -155,7 +175,7 @@ companySchema.methods.createEmailVerificationToken = function (
   const data = {
     code,
     email: this.contact.email,
-    role: this.role,
+    account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {

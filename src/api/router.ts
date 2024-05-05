@@ -6,10 +6,15 @@ import shipmentRoutes from "../services/shipment/routes/index.routes";
 import cancelShipmentRoutes from "../services/cancellation-reason/routes/index.routes";
 import reportRiderRoutes from "../services/report/routes/index.routes";
 
+import authService from "../services/auth/routes/index.routes";
+
 const router = Router();
 
 /** App router. Returns all the routes for the entire app */
 export default () => {
+  /** Auth services */
+  authService(router);
+
   /** user routes */
   userRoutes(router);
 

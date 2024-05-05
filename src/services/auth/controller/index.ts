@@ -1,74 +1,48 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import {
-  CompanyAccount,
-  ICompanyModel,
-  CompanyService,
-  companyService,
-} from "../../company";
-
-import { IRiderModel } from "../../rider/database/interface";
-import { Rider } from "../../rider/database/model";
-
-import {
-  IPersonalModel,
-  PersonalAccService,
-  PersonalAccount,
-  personalAccService,
-} from "../../personal";
+import { CompanyAccService, companyAccService } from "../../company";
+import { PersonalAccService, personalAccService } from "../../personal";
+import { VendorAccService, vendorAccService } from "../../vendor";
+import { AdminAccService, adminAccService } from "../../admin";
 
 import {
   Email,
-  accounts,
   emailVerificationTemplate,
   obscureEmail,
   sendError,
 } from "../../../library";
+import { accounts } from "../../../config";
 
-import { CustomRequest } from "../../../types";
+import { CustomRequest, MailOptions } from "../../../types";
 
 class AuthController {
-  private models: {
-    personalAccModel: IPersonalModel;
-    companyAccModel: ICompanyModel;
-    riderAccModel: IRiderModel;
-  };
-
   private services: {
     personalAccService: PersonalAccService;
-    companyAccService: CompanyService;
-    // riderAccService: IRiderModel;
+    companyAccService: CompanyAccService;
+    vendorAccService: VendorAccService;
+    adminAccService: AdminAccService;
   };
 
   private mail: Email;
-
   private email: string | null;
-
-  private mailOptions: {
-    subject: string;
-    text: string;
-    html: string;
-  } | null;
+  private mailOptions: Omit<MailOptions, "to"> | null;
 
   constructor() {
-    this.models = {
-      personalAccModel: PersonalAccount,
-      companyAccModel: CompanyAccount,
-      riderAccModel: Rider,
-    };
-
     this.services = {
-      companyAccService: companyService,
+      companyAccService: companyAccService,
       personalAccService: personalAccService,
+      vendorAccService: vendorAccService,
+      adminAccService: adminAccService,
     };
 
     this.mail = new Email();
     this.email = null;
+    this.mailOptions = null;
   }
 
   /**
-   * Handles registration of the various accounts including `personal`, `company`, `admin`, `rider`, and `vendor` accounts
+   * Handles registration of the various accounts including `personal`, `company`, `admin`, and `vendor` accounts
    * @route {POST} /api/v1/auth/sign-up
    * @access public
    */
@@ -132,6 +106,66 @@ class AuthController {
         // step 6: set "this" email to the user email, so it can be sent along with response
         this.email = newCompanyAcc.contact.email;
         break;
+
+      // VENDOR ACCOUNT REGISTRATION
+      case accounts.VENDOR:
+        // step 1: create a new vendor account
+        const newVendorAcc =
+          await this.services.vendorAccService.createAccount(payload);
+
+        // step 2: create email verification token, and extract verification code, and email
+        const v_data = newVendorAcc.createEmailVerificationToken();
+
+        //   step 3: extract email template for a newly created vendor account
+        this.mailOptions = emailVerificationTemplate(
+          newVendorAcc.fullName,
+          v_data.code
+        );
+
+        // step 4: send onboarding email containing verification code
+        await this.mail.viaNodemailer({
+          ...this.mailOptions,
+          to: v_data.email,
+        });
+
+        // step 5: send jwt token via the response Authorization headers
+        res.setHeader("Authorization", v_data.token);
+
+        // step 6: set "this" email to the account's email, so it can be sent along with response
+        this.email = v_data.email;
+        break;
+
+      // ADMIN ACCOUNT REGISTRATION
+      case accounts.ADMIN:
+        // step 1: create a new admin account
+        const newAdminAcc =
+          await this.services.adminAccService.createAccount(payload);
+
+        // step 2: create email verification token, and extract verification code, and email
+        const a_data = newAdminAcc.createEmailVerificationToken();
+
+        //   step 3: extract email template for a newly created admin account
+        this.mailOptions = emailVerificationTemplate(
+          newAdminAcc.fullName,
+          a_data.code
+        );
+
+        // step 4: send onboarding email containing verification code
+        await this.mail.viaNodemailer({
+          ...this.mailOptions,
+          to: a_data.email,
+        });
+
+        // step 5: send jwt token via the response Authorization headers
+        res.setHeader("Authorization", a_data.token);
+
+        // step 6: set "this" email to the account's email, so it can be sent along with response
+        this.email = a_data.email;
+        break;
+
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
     }
 
     return res.status(status.CREATED).json({
@@ -140,3 +174,6 @@ class AuthController {
     });
   };
 }
+
+/** Auth route handlers */
+export const controller = new AuthController();

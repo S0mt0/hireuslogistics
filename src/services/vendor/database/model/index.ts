@@ -82,9 +82,14 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
 
     referrer: String,
 
-    role: {
+    account_type: {
       type: String,
       default: "vendor",
+    },
+
+    roles: {
+      type: [String],
+      default: ["user"],
     },
 
     gender: String,
@@ -171,7 +176,12 @@ vendorSchema.methods.createResetPasswordToken = function (
 ) {
   const { code, expiresAt } = getRandomNumbers(length, exp);
 
-  const data = { code, expiresAt, email: this.contact.email, role: this.role };
+  const data = {
+    code,
+    expiresAt,
+    email: this.contact.email,
+    account_type: this.account_type,
+  };
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: expiresAt.toString() || envs.jwtExpiration,
@@ -186,7 +196,7 @@ vendorSchema.methods.createEmailVerificationToken = function (length?: number) {
   const data = {
     code,
     email: this.contact.email,
-    role: this.role,
+    account_type: this.account_type,
   };
 
   const username = `${this.first_name} ${this.last_name}`;

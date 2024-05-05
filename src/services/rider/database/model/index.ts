@@ -29,7 +29,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
         required: [true, "Email address is required"],
         trim: true,
         unique: true,
-        validate: [isEmail, "`{VALUE}` is not a valid email!"],
+        validate: [isEmail, "`{VALUE}` is not a valid email"],
       },
 
       phone: [String],
@@ -63,17 +63,17 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     password: {
       type: String,
-      required: [true, "Password is required!"],
+      required: [true, "Password is required"],
     },
 
     username: {
       type: String,
-      required: [true, "Username is required!"],
+      required: [true, "Username is required"],
     },
 
     plate_number: {
       type: String,
-      required: [true, "Plate number is required!"],
+      required: [true, "Plate number is required"],
     },
 
     identity: [
@@ -91,11 +91,11 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       {
         name: {
           type: String,
-          required: [true, "Name of guarantor is required!"],
+          required: [true, "Name of guarantor is required"],
         },
         phone: {
           type: String,
-          required: [true, "Phone number of guarantor is required!"],
+          required: [true, "Phone number of guarantor is required"],
         },
         address: String,
       },
@@ -103,12 +103,12 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     bike_brand: {
       type: String,
-      required: [true, "Bike brand is required!"],
+      required: [true, "Bike brand is required"],
     },
 
     company_id_number: {
       type: String,
-      required: [true, "Password is required!"],
+      required: [true, "Company ID number is required!"],
     },
 
     presence: {
@@ -139,9 +139,14 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       },
     ],
 
-    role: {
+    account_type: {
       type: String,
       default: "rider",
+    },
+
+    roles: {
+      type: [String],
+      default: ["user"],
     },
 
     company_id: String,
@@ -171,8 +176,8 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(["verified_email", "password"]),
-    toJSON: transformSchema(["verified_email", "password"]),
+    toObject: transformSchema(["verified_email", "password", "account_type"]),
+    toJSON: transformSchema(["verified_email", "password", "account_type"]),
   }
 );
 
@@ -182,16 +187,16 @@ riderSchema.plugin(require("mongoose-autopopulate"));
 // Indexing the doc for quick fetch
 riderSchema.index({ rider_name: 1 }, { unique: true });
 
+// virtuals
+riderSchema.virtual("fullName").get(function () {
+  return `${this.first_name} ${this.last_name}`;
+});
+
 // Schema pre-save middlewares
 riderSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
-});
-
-// cascade-delete all documents associated with rider when a rider user deletes their account
-riderSchema.post("findOneAndDelete", async function (doc) {
-  await mongoose.model("Rider").deleteMany({ rider: doc._id });
 });
 
 // Schema statics
@@ -209,9 +214,13 @@ riderSchema.methods.verifyPassword = async function (password: string) {
 };
 
 riderSchema.methods.createAccessToken = function (expiresAt?: number | string) {
-  return jwt.sign({ userId: this._id, role: this.role }, envs.jwtSecret, {
-    expiresIn: expiresAt || envs.jwtExpiration,
-  });
+  return jwt.sign(
+    { userId: this._id, account_type: this.account_type },
+    envs.jwtSecret,
+    {
+      expiresIn: expiresAt || envs.jwtExpiration,
+    }
+  );
 };
 
 riderSchema.methods.createResetPasswordToken = function (
@@ -220,7 +229,12 @@ riderSchema.methods.createResetPasswordToken = function (
 ) {
   const { code, expiresAt } = getRandomNumbers(length, exp);
 
-  const data = { code, expiresAt, email: this.contact.email, role: this.role };
+  const data = {
+    code,
+    expiresAt,
+    email: this.contact.email,
+    account_type: this.account_type,
+  };
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: expiresAt.toString() || envs.jwtExpiration,
@@ -235,14 +249,16 @@ riderSchema.methods.createEmailVerificationToken = function (length?: number) {
   const data = {
     code,
     email: this.contact.email,
-    role: this.role,
+    account_type: this.account_type,
   };
+
+  const username = `${this.first_name} ${this.last_name}`;
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: "365 days",
   });
 
-  return { ...data, token };
+  return { ...data, token, username };
 };
 
 export const Rider = mongoose.model<IRider, IRiderModel>("Rider", riderSchema);

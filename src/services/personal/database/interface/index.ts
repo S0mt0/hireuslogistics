@@ -1,6 +1,6 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
-import { UserRole } from "../../../../types";
+import { AccountTypes, TUserRoles } from "../../../../types";
 import { AddressDoc } from "../../../address/interface";
 
 /** Interface describing a `Personal` account schema */
@@ -32,8 +32,11 @@ export interface IPersonal {
   /** User's login password */
   password: string;
 
-  /** Role */
-  role: "personal";
+  /** Account type */
+  account_type: "personal";
+
+  /** Roles */
+  roles: TUserRoles[];
 
   /** About user */
   bio: string;
@@ -49,7 +52,7 @@ export interface IPersonal {
 }
 
 export interface Virtuals {
-  /** Full name retrieved by concatinating `first_name` and `last_name` */
+  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
   fullName: string;
 }
 
@@ -58,10 +61,10 @@ export interface IPersonalMethods {
   /** Verifies the provided password by comparing it with the password of the user. */
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
-  /** Creates and returns a `jwt` access token encoded with the `userId` and `role` property */
+  /** Creates and returns a `jwt` access token encoded with the `userId` and `account_type` property */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
   createResetPasswordToken: (
     length?: number,
     expiresAt?: number
@@ -70,16 +73,16 @@ export interface IPersonalMethods {
     expiresAt: number;
     token: string;
     email: string;
-    role: UserRole;
+    account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role`, and `username` properties which is required to be sent along when there's a request to verify a user's email */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `username` properties which is required to be sent along when there's a request to verify a user's email */
   createEmailVerificationToken: (maxLength?: number) => {
     code: number;
     token: string;
     email: string;
     username: string;
-    role: UserRole;
+    account_type: AccountTypes;
   };
 }
 

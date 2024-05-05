@@ -30,7 +30,11 @@ export const authenticator = (
   if (error) sendError.unauthorizationError(error);
 
   if (typeof data !== "string")
-    req.user = { userId: data?.userId, role: data?.role };
+    req.user = {
+      userId: data?.userId,
+      accountType: data?.account_type,
+      roles: data?.roles,
+    };
 
   next();
 };

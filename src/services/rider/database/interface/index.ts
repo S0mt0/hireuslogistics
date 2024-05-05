@@ -1,6 +1,11 @@
 import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
 
-import { AllowedIds, Contact, UserRole } from "../../../../types";
+import {
+  AllowedIds,
+  Contact,
+  AccountTypes,
+  TUserRoles,
+} from "../../../../types";
 import { ReportDoc } from "../../../report/database/interface";
 import { ShipmentDoc } from "../../../shipment/database/interface";
 import { ReviewDoc } from "../../../review/database/interface";
@@ -89,8 +94,11 @@ export interface IRider {
   /** All shipment history for a single rider */
   shipment_history: ShipmentDoc[];
 
-  /** Role */
-  role: "rider";
+  /** Account type */
+  account_type: "rider";
+
+  /** Roles */
+  roles: TUserRoles[];
 
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
@@ -102,15 +110,20 @@ export interface IRider {
   reviews: ReviewDoc[];
 }
 
+export interface Virtuals {
+  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
+  fullName: string;
+}
+
 /** Interface describing custom methods associated with the `Rider` model */
 export interface IRiderMethods {
   /** Verifies the provided password by comparing it with the password of the user. */
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
-  /** Creates and returns a `jwt` access token encoded with `userId` and `role` properties */
+  /** Creates and returns a `jwt` access token encoded with `userId` and `account_type` properties */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
   createResetPasswordToken: (
     length?: number,
     expiresAt?: number
@@ -119,26 +132,24 @@ export interface IRiderMethods {
     expiresAt: number;
     token: string;
     email: string;
-    role: UserRole;
+    account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `role` and `display_name` properties which is required to be sent along when there's a request to verify a rider's email */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type` and `username` properties which is required to be sent along when there's a request to verify a rider's email */
   createEmailVerificationToken: (maxLength?: number) => {
     code: number;
     token: string;
     email: string;
-    display_name: string;
-    role: UserRole;
+    username: string;
+    account_type: AccountTypes;
   };
-
-  /** Retrieves the full name of a rider by concatinating the `first_name` and `last_name` properties */
-  getFullName: () => string;
 }
 
 /** Interface describing the `Rider` model
  * @description Defines custom `static` methods on `Rider` model
  */
-export interface IRiderModel extends Model<IRider, {}, IRiderMethods> {
+export interface IRiderModel
+  extends Model<IRider, {}, IRiderMethods, Virtuals> {
   /** Finds a rider by their `plate_number` property */
   findByPlateNumber(
     plate_number: string

@@ -2,9 +2,9 @@ import { ICompanyModel, CompanyAccount } from "..";
 import { sendError } from "../../../../library";
 
 /**
- * Company service Class.
+ * Company account service.
  */
-export class CompanyService {
+export class CompanyAccService {
   public db = "Company";
 
   private companyAccModel: ICompanyModel;
@@ -66,7 +66,7 @@ export class CompanyService {
 }
 
 /**
- * Instance of the CompanyService class used to handle company-related database queries
- * @instance {CompanyService}
+ * Service handles direct company-account-related database queries
+ * @instance {CompanyAccService}
  */
-export const companyService = new CompanyService();
+export const companyAccService = new CompanyAccService();

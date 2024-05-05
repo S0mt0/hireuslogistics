@@ -8,11 +8,7 @@ import {
   IPersonalModel,
   Virtuals,
 } from "../../../personal/database/interface";
-import {
-  getRandomNumbers,
-  identityTypes,
-  transformSchema,
-} from "../../../../library";
+import { getRandomNumbers, transformSchema } from "../../../../library";
 import { envs } from "../../../../config";
 
 const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
@@ -65,7 +61,7 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
 
     referrer: String,
 
-    role: {
+    account_type: {
       type: String,
       default: "personal",
     },
@@ -86,12 +82,27 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
     ],
 
     bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
+
+    roles: {
+      type: [String],
+      default: ["user"],
+    },
   },
 
   {
     timestamps: true,
-    toObject: transformSchema(["verified_email", "password"]),
-    toJSON: transformSchema(["verified_email", "password"]),
+    toObject: transformSchema([
+      "verified_email",
+      "password",
+      "account_type",
+      "terms_of_service",
+    ]),
+    toJSON: transformSchema([
+      "verified_email",
+      "password",
+      "account_type",
+      "terms_of_service",
+    ]),
   }
 );
 
@@ -135,9 +146,13 @@ personalSchema.methods.verifyPassword = async function (password: string) {
 personalSchema.methods.createAccessToken = function (
   expiresAt?: number | string
 ) {
-  return jwt.sign({ userId: this._id, role: this.role }, envs.jwtSecret, {
-    expiresIn: expiresAt || envs.jwtExpiration,
-  });
+  return jwt.sign(
+    { userId: this._id, account_type: this.account_type },
+    envs.jwtSecret,
+    {
+      expiresIn: expiresAt || envs.jwtExpiration,
+    }
+  );
 };
 
 personalSchema.methods.createResetPasswordToken = function (
@@ -146,7 +161,12 @@ personalSchema.methods.createResetPasswordToken = function (
 ) {
   const { code, expiresAt } = getRandomNumbers(length, exp);
 
-  const data = { code, expiresAt, email: this.contact.email, role: this.role };
+  const data = {
+    code,
+    expiresAt,
+    email: this.contact.email,
+    account_type: this.account_type,
+  };
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: expiresAt.toString() || envs.jwtExpiration,
@@ -163,7 +183,7 @@ personalSchema.methods.createEmailVerificationToken = function (
   const data = {
     code,
     email: this.contact.email,
-    role: this.role,
+    account_type: this.account_type,
   };
 
   const username = `${this.first_name} ${this.last_name}`;

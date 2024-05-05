@@ -11,7 +11,8 @@ import { IReport } from "../services/report/database/interface";
 export interface CustomRequest extends Request {
   user: {
     userId: string;
-    role: "admin" | "rider" | "company" | "vendor" | "personal";
+    accountType: AccountTypes;
+    roles?: TUserRoles[];
   };
   files: File;
 }
@@ -123,6 +124,20 @@ export interface Contact {
   };
 }
 
-export type UserRole = "admin" | "rider" | "personal" | "vendor" | "company";
-
 export type AllowedIds = "driver_license" | "nin" | "voter_card";
+
+export type AccountTypes =
+  | "admin"
+  | "personal"
+  | "vendor"
+  | "company"
+  | "rider";
+
+export type TUserRoles =
+  | "super admin"
+  | "admin"
+  | "editor"
+  | "manager"
+  | "marketer"
+  | "cro"
+  | "user";
