@@ -66,23 +66,27 @@ export class CompanyAccService {
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns Company Document and Access Token
+   * @returns Company account Document
    */
-  //   public async authenticate({ email, password }: CompanyLogin) {
-  //     const foundCompany = await this.companyAccModel.findByEmail(email);
+  public async authenticate({
+    email,
+    password,
+  }: {
+    email: string;
+    password: string;
+  }) {
+    const foundAccount = await this.companyAccModel.findByEmail(email);
 
-  //     if (!foundCompany)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!foundAccount)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const passwordIsValid = await foundCompany.verifyPassword(password);
+    const passwordIsValid = await foundAccount.verifyPassword(password);
 
-  //     if (!passwordIsValid)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!passwordIsValid)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const accessToken = foundCompany.createAccessToken();
-
-  //     return { company: foundCompany, accessToken };
-  //   }
+    return foundAccount;
+  }
 }
 
 /**

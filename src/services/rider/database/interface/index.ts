@@ -120,7 +120,7 @@ export interface IRiderMethods {
   /** Verifies the provided password by comparing it with the password of the user. */
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
-  /** Creates and returns a `jwt` access token encoded with `userId` and `account_type` properties */
+  /** Creates and returns a `jwt` access token encoded with `userId`, `roles`, and `account_type` properties */
   createAccessToken: (expiresAt?: number) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */

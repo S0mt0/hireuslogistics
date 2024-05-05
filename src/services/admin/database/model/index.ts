@@ -118,9 +118,13 @@ adminSchema.methods.verifyPassword = async function (password: string) {
 };
 
 adminSchema.methods.createAccessToken = function (expiresAt?: number | string) {
-  return jwt.sign({ userId: this._id, roles: this.roles }, envs.jwtSecret, {
-    expiresIn: expiresAt || envs.jwtExpiration,
-  });
+  return jwt.sign(
+    { userId: this._id, roles: this.roles, account_type: this.account_type },
+    envs.jwtSecret,
+    {
+      expiresIn: expiresAt || envs.jwtExpiration,
+    }
+  );
 };
 
 adminSchema.methods.createResetPasswordToken = function (

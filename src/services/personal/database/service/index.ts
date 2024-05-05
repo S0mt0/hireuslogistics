@@ -57,27 +57,31 @@ export class PersonalAccService {
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns Personal Document and Access Token
+   * @returns Personal account Document
    */
-  //   public async authenticate({ email, password }: PersonalLogin) {
-  //     const foundPersonal = await this.personalAccModel.findByEmail(email);
+  public async authenticate({
+    email,
+    password,
+  }: {
+    email: string;
+    password: string;
+  }) {
+    const foundAccount = await this.personalAccModel.findByEmail(email);
 
-  //     if (!foundPersonal)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!foundAccount)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const passwordIsValid = await foundPersonal.verifyPassword(password);
+    const passwordIsValid = await foundAccount.verifyPassword(password);
 
-  //     if (!passwordIsValid)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!passwordIsValid)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const accessToken = foundPersonal.createAccessToken();
-
-  //     return { personal: foundPersonal, accessToken };
-  //   }
+    return foundAccount;
+  }
 }
 
 /**
- * Instance of the PersonalAccService class used to handle personal-related database queries
+ * Instance of the PersonalAccService class used to handle direct personal-account-related database queries
  * @instance {PersonalAccService}
  */
 export const personalAccService = new PersonalAccService();

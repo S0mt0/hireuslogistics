@@ -53,27 +53,30 @@ export class VendorAccService {
 
     return foundAccount;
   }
-
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns Vendor Document and Access Token
+   * @returns Vendor account Document
    */
-  //   public async authenticate({ email, password }: VendorLogin) {
-  //     const foundVendor = await this.vendorAccModel.findByEmail(email);
+  public async authenticate({
+    email,
+    password,
+  }: {
+    email: string;
+    password: string;
+  }) {
+    const foundAccount = await this.vendorAccModel.findByEmail(email);
 
-  //     if (!foundVendor)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!foundAccount)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const passwordIsValid = await foundVendor.verifyPassword(password);
+    const passwordIsValid = await foundAccount.verifyPassword(password);
 
-  //     if (!passwordIsValid)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!passwordIsValid)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const accessToken = foundVendor.createAccessToken();
-
-  //     return { vendor: foundVendor, accessToken };
-  //   }
+    return foundAccount;
+  }
 }
 
 /**

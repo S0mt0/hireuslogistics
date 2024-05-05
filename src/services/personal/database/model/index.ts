@@ -147,7 +147,7 @@ personalSchema.methods.createAccessToken = function (
   expiresAt?: number | string
 ) {
   return jwt.sign(
-    { userId: this._id, account_type: this.account_type },
+    { userId: this._id, account_type: this.account_type, roles: this.roles },
     envs.jwtSecret,
     {
       expiresIn: expiresAt || envs.jwtExpiration,

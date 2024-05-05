@@ -16,23 +16,18 @@ export const SignUpDataSchema = Joi.object({
   account_type: Joi.string()
     .trim()
     .valid(...accountsList)
-    .rule({
-      message:
-        "'account_type' must be either of 'admin','personal', 'vendor', or 'company'",
-    })
-    .required()
-    .rule({ message: "'account_type' is required" }),
+    .required(),
 
   first_name: Joi.string().when("account_type", {
     is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR, accounts.ADMIN),
-    then: Joi.required().rule({ message: "'first_name' is required" }),
+    then: Joi.required(),
 
     otherwise: Joi.optional(),
   }),
 
   last_name: Joi.string().when("account_type", {
     is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR, accounts.ADMIN),
-    then: Joi.required().rule({ message: "'last_name' is required" }),
+    then: Joi.required(),
 
     otherwise: Joi.optional(),
   }),
@@ -45,7 +40,7 @@ export const SignUpDataSchema = Joi.object({
         accounts.VENDOR,
         accounts.ADMIN
       ),
-      then: Joi.required().rule({ message: "'email' is required" }),
+      then: Joi.required(),
 
       otherwise: Joi.optional(),
     }),
@@ -58,9 +53,7 @@ export const SignUpDataSchema = Joi.object({
         accounts.VENDOR,
         accounts.ADMIN
       ),
-      then: Joi.required().rule({
-        message: "At least one phone number is required",
-      }),
+      then: Joi.required(),
 
       otherwise: Joi.optional(),
     }),
@@ -75,12 +68,11 @@ export const SignUpDataSchema = Joi.object({
     .noWhiteSpaces()
     .onlyLatinCharacters()
     .max(30)
-    .required()
-    .rule({ message: "'password' is required" }),
+    .required(),
 
   business_name: Joi.string().when("account_type", {
     is: accounts.VENDOR,
-    then: Joi.required().rule({ message: "'business_name' is required" }),
+    then: Joi.required(),
 
     otherwise: Joi.optional(),
   }),
@@ -90,7 +82,7 @@ export const SignUpDataSchema = Joi.object({
     .valid(...business_category)
     .when("account_type", {
       is: accounts.VENDOR,
-      then: Joi.required().rule({ message: "'business_category' is required" }),
+      then: Joi.required(),
 
       otherwise: Joi.optional(),
     }),
@@ -104,38 +96,25 @@ export const SignUpDataSchema = Joi.object({
 
   company_name: Joi.string().when("account_type", {
     is: accounts.COMPANY,
-    then: Joi.required().rule({ message: "'company_name' is required" }),
+    then: Joi.required(),
 
     otherwise: Joi.optional(),
   }),
 
   contact: Joi.object({
-    email: Joi.string()
-      .email({ minDomainSegments: 2 })
-      .required()
-      .rule({ message: "'email' is required" }),
-
-    phone: Joi.array()
-      .items(Joi.string().trim().min(10).max(15))
-      .required()
-      .rule({ message: "At least one phone number is required" }),
+    email: Joi.string().email({ minDomainSegments: 2 }).required(),
+    phone: Joi.array().items(Joi.string().trim().min(10).max(15)).required(),
 
     address: Joi.object({
-      country: Joi.string()
-        .required()
-        .rule({ message: "'country' is required" }),
+      country: Joi.string().required(),
+      city: Joi.string().required(),
 
-      city: Joi.string().required().rule({ message: "'city' is required" }),
-
-      postal_code: Joi.string()
-        .required()
-        .rule({ message: "'postal_code' is required" }),
-
+      postal_code: Joi.string().required(),
       name: Joi.string(),
     }),
   }).when("account_type", {
     is: accounts.COMPANY,
-    then: Joi.required().rule({ message: "'contact' is required" }),
+    then: Joi.required(),
 
     otherwise: Joi.optional(),
   }),
@@ -144,7 +123,7 @@ export const SignUpDataSchema = Joi.object({
     .valid(true)
     .when("account_type", {
       is: { not: accounts.ADMIN },
-      then: Joi.required().rule({ message: "'contact' is required" }),
+      then: Joi.required(),
 
       otherwise: Joi.optional(),
     }),
@@ -162,6 +141,10 @@ export const VerifyEmailDataSchema = Joi.object({
 
 /** Joi Validation Schema for login data */
 export const LoginDataSchema = Joi.object({
+  account_type: Joi.string()
+    .trim()
+    .valid(...accountsList)
+    .required(),
   email: Joi.string().trim().required(),
   password: Joi.string().trim().required(),
 });
@@ -187,7 +170,6 @@ export const NewPasswordResetDataSchema = Joi.object({
     .minOfNumeric(1)
     .noWhiteSpaces()
     .onlyLatinCharacters()
-    .doesNotInclude(["password", "Password"])
     .max(30)
     .required(),
 

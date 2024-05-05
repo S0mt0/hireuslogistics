@@ -165,9 +165,13 @@ vendorSchema.methods.verifyPassword = async function (password: string) {
 vendorSchema.methods.createAccessToken = function (
   expiresAt?: number | string
 ) {
-  return jwt.sign({ userId: this._id, role: this.role }, envs.jwtSecret, {
-    expiresIn: expiresAt || envs.jwtExpiration,
-  });
+  return jwt.sign(
+    { userId: this._id, roles: this.roles, account_type: this.account_type },
+    envs.jwtSecret,
+    {
+      expiresIn: expiresAt || envs.jwtExpiration,
+    }
+  );
 };
 
 vendorSchema.methods.createResetPasswordToken = function (

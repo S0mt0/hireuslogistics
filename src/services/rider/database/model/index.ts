@@ -216,7 +216,7 @@ riderSchema.methods.verifyPassword = async function (password: string) {
 
 riderSchema.methods.createAccessToken = function (expiresAt?: number | string) {
   return jwt.sign(
-    { userId: this._id, account_type: this.account_type },
+    { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
       expiresIn: expiresAt || envs.jwtExpiration,

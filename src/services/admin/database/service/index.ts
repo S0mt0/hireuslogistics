@@ -55,23 +55,27 @@ export class AdminAccService {
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns Admin Document and Access Token
+   * @returns Admin account Document
    */
-  //   public async authenticate({ email, password }: AdminLogin) {
-  //     const foundAdmin = await this.adminAccModel.findByEmail(email);
+  public async authenticate({
+    email,
+    password,
+  }: {
+    email: string;
+    password: string;
+  }) {
+    const foundAccount = await this.adminAccModel.findByEmail(email);
 
-  //     if (!foundAdmin)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!foundAccount)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const passwordIsValid = await foundAdmin.verifyPassword(password);
+    const passwordIsValid = await foundAccount.verifyPassword(password);
 
-  //     if (!passwordIsValid)
-  //       sendError.unauthenticatedError(`Invalid email or password!`);
+    if (!passwordIsValid)
+      sendError.unauthenticatedError(`Invalid email or password!`);
 
-  //     const accessToken = foundAdmin.createAccessToken();
-
-  //     return { admin: foundAdmin, accessToken };
-  //   }
+    return foundAccount;
+  }
 }
 
 /**

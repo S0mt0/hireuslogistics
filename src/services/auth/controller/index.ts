@@ -9,6 +9,7 @@ import { AdminAccService, adminAccService } from "../../admin";
 
 import {
   Email,
+  emailVerificationResendTemplate,
   emailVerificationTemplate,
   obscureEmail,
   sendError,
@@ -30,7 +31,7 @@ class AuthController {
   private email: string | null;
   private token: string | null;
   private mailOptions: Omit<MailOptions, "to"> | null;
-  private session: Document | null;
+  private session: any;
 
   constructor() {
     this.services = {
@@ -227,7 +228,7 @@ class AuthController {
           break;
 
         default:
-          sendError.serverError();
+          sendError.BadRequestError("Provided account type is not supported");
           break;
       }
     }
@@ -236,6 +237,74 @@ class AuthController {
     return res.status(status.OK).json({
       success: true,
       message: "Email verification successful",
+      data: { user: this.session },
+    });
+  };
+
+  /**
+   * Handles user login for `personal`, `company`, `admin`, and `vendor` account types
+   * @route {POST} /api/v1/auth/login
+   * @access public
+   */
+  public logIn = async (req: CustomRequest, res: Response) => {
+    const payload = req.body;
+
+    switch (payload.account_type) {
+      case accounts.ADMIN:
+        const a_acc = await this.services.adminAccService.authenticate(payload);
+
+        this.token = a_acc.createAccessToken();
+        this.session = a_acc;
+        break;
+
+      case accounts.PERSONAL:
+        const p_acc =
+          await this.services.personalAccService.authenticate(payload);
+
+        this.token = p_acc.createAccessToken();
+        this.session = p_acc;
+        break;
+
+      case accounts.COMPANY:
+        const c_acc =
+          await this.services.companyAccService.authenticate(payload);
+
+        this.token = c_acc.createAccessToken();
+        this.session = c_acc;
+        break;
+
+      case accounts.VENDOR:
+        const v_acc =
+          await this.services.vendorAccService.authenticate(payload);
+
+        this.token = v_acc.createAccessToken();
+        this.session = v_acc;
+        break;
+
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
+    }
+
+    if (!this.session.verified_email) {
+      const { code, email, token, username } =
+        this.session.createEmailVerificationToken();
+
+      const mailOptions = emailVerificationResendTemplate(username, code);
+
+      await this.mail.viaNodemailer({ ...mailOptions, to: email });
+
+      res.setHeader("Authorization", token);
+      return res.status(status.UNAUTHORIZED).json({
+        success: false,
+        message: `Your email has not been verified. Use the code that was sent to ${obscureEmail(email)}.`,
+      });
+    }
+
+    res.setHeader("Authorization", this.token);
+    return res.status(status.OK).json({
+      success: true,
+      message: "Login successful",
       data: { user: this.session },
     });
   };

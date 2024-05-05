@@ -6,19 +6,19 @@ import { controller } from "../controller";
 
 /**  Auth Services */
 export default (router: Router) => {
-  // ************* AUTHENTICATION ROUTES *************
+  /* ************* AUTHENTICATION ROUTES ************* */
   // sign-up
   router.post("/auth/sign-up", validate(_.SignUpDataSchema), controller.signUp);
 
   // verify email
-  //   router.post(
-  //     "/auth/verify-email",
-  //     validate(_.VerifyEmailDataSchema),
-  //     controller.verifyEmail
-  //   );
+  router.post(
+    "/auth/verify-email",
+    validate(_.VerifyEmailDataSchema),
+    controller.verifyEmail
+  );
 
-  //   // login
-  //   router.post("/auth/login", validate(_.LoginDataSchema), controller.logIn);
+  // login
+  router.post("/auth/login", validate(_.LoginDataSchema), controller.logIn);
 
   //   // forgot password
   //   router.post(
