@@ -1,21 +1,25 @@
 import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
 
+/** Interface describing te `Report` schema */
 export interface IReport {
+  /** Message of a report */
   message: string;
-  reportedBy: ObjectId | string;
-  reportee: ObjectId | string;
+
+  /** User that made the report */
+  reportedBy: ObjectId;
+
+  /** Rider who was reported */
+  reportee: ObjectId;
 }
 
+/** Interface describing the `Report` model and associated custom static methods */
 export interface IReportModel extends Model<IReport> {
-  /** finds a report by the reporter */
-  findByReporter(
-    reportedBy: string | ObjectId
-  ): Promise<HydratedDocument<IReport>>;
+  /** finds all report by the reporter */
+  findAllByReporter(reportedBy: string): Promise<HydratedDocument<IReport>>[];
 
-  /** finds a report by the reportee */
-  findByReportee(
-    reportee: string | ObjectId
-  ): Promise<HydratedDocument<IReport>>;
+  /** finds all report by the reportee */
+  findAllByReportee(reportee: string): Promise<HydratedDocument<IReport>>[];
 }
 
+/** Interface describing te `Report` mongo document */
 export interface ReportDoc extends Document<{}, {}, IReport> {}

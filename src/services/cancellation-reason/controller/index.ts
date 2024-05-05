@@ -26,14 +26,14 @@ export class CancelReasonController {
    * @access protected
    */
   public cancelShipment = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
     const reason = await this.service.addReason({
       data: req.body,
-      userID,
+      userId,
     });
 
     return res.status(status.OK).json({
@@ -49,12 +49,12 @@ export class CancelReasonController {
    * @access protected
    */
   public resumeShipment = async (req: CustomRequest, res: Response) => {
-    const { userID } = req.user;
+    const { userId } = req.user;
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
-    const shipment = await this.service.findShipment({ shipmentId, userID });
+    const shipment = await this.service.findShipment({ shipmentId, userId });
 
     if (shipment.status !== "cancelled" && shipment.status !== "delivered")
       sendError.BadRequestError("Shipment is already active.");

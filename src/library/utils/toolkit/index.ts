@@ -57,6 +57,8 @@ export const verifyJwtToken = (
       message = "Token Expired.";
     }
 
+    console.log("JWT ERROR: ", err);
+
     return {
       error: message,
     };
@@ -66,7 +68,7 @@ export const verifyJwtToken = (
 /**
  * Used to generate random positive integers of length, 4 by default, otherwise the passed in length, and expiration time for the code which by default is 15 minutes, otherwise the passed in expiration time.
  * @param length
- * @param exp
+ * @param exp Code expiration time in `minutes` [15 minutes by default]
  * @returns random code [positive integers] and expiration time
  */
 
@@ -86,6 +88,7 @@ export function getRandomNumbers(length: number = 4, exp: number = 15) {
 /**
  * Function obscures an email address
  * @param email string
+ * @example 's******@gmail.com'
  * @returns Obscured email
  */
 export const obscureEmail = (email: string) => {
@@ -99,7 +102,7 @@ export const obscureEmail = (email: string) => {
  * Checks for an `Authorization` header in the provided `request` and verifies the token
  * @param req
  * @param errorMessage optional error message
- * @returns decoded `data` OR `error message`
+ * @returns decoded `data` OR `error` message
  */
 export const verifyAuthorization = (
   req: CustomRequest,
@@ -110,7 +113,7 @@ export const verifyAuthorization = (
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
     sendError.unauthorizationError(
-      errorMessage || "Request header requires a valid 'Bearer' token."
+      errorMessage || "Missing valid authorization headers"
     );
   }
 

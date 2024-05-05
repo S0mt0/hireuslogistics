@@ -9,7 +9,7 @@ import { sendError, verifyJwtToken } from "../../library";
  * The middleware checks if there is an access token present in the headers of their request, that must also start with "Bearer " keyword.
  *
  * This is especially used when requested resources are unique to indiviual users i.e Users will be allowed to retrieve only data or resources that they create.
- * @yields If verification is successful, it attaches a "userID" value to the request body
+ * @yields If verification is successful, it assigns a `userId` and `role` value to the `req.user` object
  */
 
 export const authenticator = (
@@ -21,7 +21,7 @@ export const authenticator = (
     req.headers?.Authorization) as string;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    sendError.unauthorizationError("No access token provided");
+    sendError.unauthorizationError("Missing valid authorization headers");
   }
 
   const accessToken = authHeader.split(" ")[1];
@@ -29,7 +29,12 @@ export const authenticator = (
 
   if (error) sendError.unauthorizationError(error);
 
-  if (typeof data !== "string") req.user = { userID: data?.userID };
+  if (typeof data !== "string")
+    req.user = {
+      userId: data?.userId,
+      accountType: data?.account_type,
+      roles: data?.roles,
+    };
 
   next();
 };

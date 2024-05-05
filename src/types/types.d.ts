@@ -9,7 +9,11 @@ import { IReport } from "../services/report/database/interface";
 
 // request
 export interface CustomRequest extends Request {
-  user: { userID: ObjectId; [key: string]: any };
+  user: {
+    userId: string;
+    accountType: AccountTypes;
+    roles?: TUserRoles[];
+  };
   files: File;
 }
 
@@ -24,18 +28,6 @@ export interface MailOptions {
   text?: string;
   fromName?: string;
   attachments?: any;
-}
-
-// user
-export interface EmailVerify {
-  verification_code: string;
-}
-
-export type UserLogin = Pick<IUser, "email" | "password">;
-
-export interface PasswordReset {
-  new_password: string;
-  confirm_password: string;
 }
 
 export type Business =
@@ -76,18 +68,48 @@ export type Package =
   | "beauty & cosmetics"
   | "others";
 
-export interface SignUpPayload
-  extends Omit<
-    IUser,
-    "verified" | "avatar" | "products" | "slug" | "addresses"
-  > {
-  business_name?: string;
-  business_category?: string;
-  other_category?: string;
-  gender?: "male" | "female";
-  referrer?: string;
+export interface Contact {
+  /** Contact email */
+  email: string;
+
+  /** Array of contact phone numbers */
+  phone: string[];
+
+  /** Contact address */
+  address: {
+    /** Country located */
+    country: string;
+
+    /** State located */
+    state: string;
+
+    /** City located */
+    city: string;
+
+    /** Postal code*/
+    postal_code: string;
+
+    /** Plain text name or label of address
+     * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
+     */
+    name: string;
+  };
 }
 
-export interface AddressPayload extends IAddress {
-  label?: string;
-}
+export type AllowedIds = "driver_license" | "nin" | "voter_card";
+
+export type AccountTypes =
+  | "admin"
+  | "personal"
+  | "vendor"
+  | "company"
+  | "rider";
+
+export type TUserRoles =
+  | "super admin"
+  | "admin"
+  | "editor"
+  | "manager"
+  | "marketer"
+  | "cro"
+  | "user";

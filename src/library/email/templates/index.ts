@@ -9,7 +9,7 @@ import moment from "moment";
  */
 export const emailVerificationTemplate = (
   username: string,
-  code: number,
+  code: number | string,
   subject?: string
 ) => {
   return {
@@ -130,7 +130,7 @@ export const emailVerificationTemplate = (
  */
 export const emailVerificationResendTemplate = (
   username: string,
-  code: number,
+  code: number | string,
   subject?: string
 ) => {
   return {
@@ -248,7 +248,7 @@ export const emailVerificationResendTemplate = (
  */
 export const resetPasswordTemplate = (
   username: string,
-  code: number,
+  code: number | string,
   subject?: string
 ) => {
   return {
