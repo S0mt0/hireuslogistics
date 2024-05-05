@@ -1,8 +1,8 @@
 import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
 
 import { EventDoc } from "../../shipment-event/interface";
-import { IAddress } from "../../../../services/user/address/interface";
 import { Package } from "../../../../types";
+import { IAddress } from "../../../address/interface";
 
 type Person = {
   name: string;

@@ -1,7 +1,6 @@
 import { IAddressModel } from "../interface";
 import { sendError } from "../../../library";
 import { Address } from "../model";
-import { AddressPayload } from "../../../types";
 
 /** Address Service Class. */
 export class AddressService {
@@ -13,7 +12,7 @@ export class AddressService {
   }
 
   /** Creates a new address in the database */
-  public async createAddress(data: AddressPayload) {
+  public async createAddress(data: any) {
     const addressExists = await this.addressModel.findOne({
       latitude: data.latitude,
       longitude: data.longitude,
@@ -32,7 +31,7 @@ export class AddressService {
     data,
   }: {
     addressId: string;
-    data: Partial<AddressPayload>;
+    data: any;
   }) {
     const address = await this.addressModel.findByIdAndUpdate(addressId, data, {
       new: true,

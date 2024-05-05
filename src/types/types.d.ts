@@ -30,18 +30,6 @@ export interface MailOptions {
   attachments?: any;
 }
 
-// user
-export interface EmailVerify {
-  verification_code: string;
-}
-
-export type UserLogin = Pick<IUser, "email" | "password">;
-
-export interface PasswordReset {
-  new_password: string;
-  confirm_password: string;
-}
-
 export type Business =
   | "food & beverage"
   | "retail"
@@ -79,22 +67,6 @@ export type Package =
   | "personal items"
   | "beauty & cosmetics"
   | "others";
-
-export interface SignUpPayload
-  extends Omit<
-    IUser,
-    "verified" | "avatar" | "products" | "slug" | "addresses"
-  > {
-  business_name?: string;
-  business_category?: string;
-  other_category?: string;
-  gender?: "male" | "female";
-  referrer?: string;
-}
-
-export interface AddressPayload extends IAddress {
-  label?: string;
-}
 
 export interface Contact {
   /** Contact email */

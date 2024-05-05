@@ -10,6 +10,7 @@ import {
   Email,
   emailVerificationResendTemplate,
   emailVerificationTemplate,
+  newPasswordSuccessTemplate,
   obscureEmail,
   resetPasswordTemplate,
   sendError,
@@ -18,7 +19,7 @@ import {
 
 import { accounts } from "../../../config";
 
-import { CustomRequest, MailOptions } from "../../../types";
+import { CustomRequest } from "../../../types";
 
 class AuthController {
   private services: {
@@ -159,46 +160,46 @@ class AuthController {
     if (typeof data !== "string") {
       switch (data.account_type) {
         case accounts.ADMIN:
-          const a_acc = await this.services.adminAccService.authenticateEmail({
+          const a_doc = await this.services.adminAccService.authenticateEmail({
             ...data,
             verification_code,
           });
 
-          this.token = a_acc.createAccessToken();
-          this.session = a_acc;
+          this.token = a_doc.createAccessToken();
+          this.session = a_doc;
           break;
 
         case accounts.COMPANY:
-          const c_acc = await this.services.companyAccService.authenticateEmail(
+          const c_doc = await this.services.companyAccService.authenticateEmail(
             {
               ...data,
               verification_code,
             }
           );
 
-          this.token = c_acc.createAccessToken();
-          this.session = c_acc;
+          this.token = c_doc.createAccessToken();
+          this.session = c_doc;
           break;
 
         case accounts.VENDOR:
-          const v_acc = await this.services.vendorAccService.authenticateEmail({
+          const v_doc = await this.services.vendorAccService.authenticateEmail({
             ...data,
             verification_code,
           });
 
-          this.token = v_acc.createAccessToken();
-          this.session = v_acc;
+          this.token = v_doc.createAccessToken();
+          this.session = v_doc;
           break;
 
         case accounts.PERSONAL:
-          const p_acc =
+          const p_doc =
             await this.services.personalAccService.authenticateEmail({
               ...data,
               verification_code,
             });
 
-          this.token = p_acc.createAccessToken();
-          this.session = p_acc;
+          this.token = p_doc.createAccessToken();
+          this.session = p_doc;
           break;
 
         default:
@@ -225,34 +226,34 @@ class AuthController {
 
     switch (payload.account_type) {
       case accounts.ADMIN:
-        const a_acc = await this.services.adminAccService.authenticate(payload);
+        const a_doc = await this.services.adminAccService.authenticate(payload);
 
-        this.token = a_acc.createAccessToken();
-        this.session = a_acc;
+        this.token = a_doc.createAccessToken();
+        this.session = a_doc;
         break;
 
       case accounts.PERSONAL:
-        const p_acc =
+        const p_doc =
           await this.services.personalAccService.authenticate(payload);
 
-        this.token = p_acc.createAccessToken();
-        this.session = p_acc;
+        this.token = p_doc.createAccessToken();
+        this.session = p_doc;
         break;
 
       case accounts.COMPANY:
-        const c_acc =
+        const c_doc =
           await this.services.companyAccService.authenticate(payload);
 
-        this.token = c_acc.createAccessToken();
-        this.session = c_acc;
+        this.token = c_doc.createAccessToken();
+        this.session = c_doc;
         break;
 
       case accounts.VENDOR:
-        const v_acc =
+        const v_doc =
           await this.services.vendorAccService.authenticate(payload);
 
-        this.token = v_acc.createAccessToken();
-        this.session = v_acc;
+        this.token = v_doc.createAccessToken();
+        this.session = v_doc;
         break;
 
       default:
@@ -311,41 +312,41 @@ class AuthController {
 
     switch (account_type) {
       case accounts.ADMIN:
-        const a_acc = await this.services.adminAccService.findByEmail(email);
+        const a_doc = await this.services.adminAccService.findByEmail(email);
 
-        const a_reset_data = a_acc.createResetPasswordToken();
+        const a_reset_data = a_doc.createResetPasswordToken();
 
-        this.session = a_acc;
+        this.session = a_doc;
         this.code = a_reset_data.code;
         this.token = a_reset_data.token;
         break;
 
       case accounts.PERSONAL:
-        const p_acc = await this.services.personalAccService.findByEmail(email);
+        const p_doc = await this.services.personalAccService.findByEmail(email);
 
-        const p_reset_data = p_acc.createResetPasswordToken();
+        const p_reset_data = p_doc.createResetPasswordToken();
 
-        this.session = p_acc;
+        this.session = p_doc;
         this.code = p_reset_data.code;
         this.token = p_reset_data.token;
         break;
 
       case accounts.COMPANY:
-        const c_acc = await this.services.companyAccService.findByEmail(email);
+        const c_doc = await this.services.companyAccService.findByEmail(email);
 
-        const c_reset_data = c_acc.createResetPasswordToken();
+        const c_reset_data = c_doc.createResetPasswordToken();
 
-        this.session = c_acc;
+        this.session = c_doc;
         this.code = c_reset_data.code;
         this.token = c_reset_data.token;
         break;
 
       case accounts.VENDOR:
-        const v_acc = await this.services.vendorAccService.findByEmail(email);
+        const v_doc = await this.services.vendorAccService.findByEmail(email);
 
-        const v_reset_data = v_acc.createResetPasswordToken();
+        const v_reset_data = v_doc.createResetPasswordToken();
 
-        this.session = v_acc;
+        this.session = v_doc;
         this.code = v_reset_data.code;
         this.token = v_reset_data.token;
         break;
@@ -372,6 +373,348 @@ class AuthController {
       );
 
       await this.mail.viaNodemailer({ ...mailOptions, to: this.session.email });
+    }
+
+    res.setHeader("Authorization", this.token);
+    return res.status(status.OK).json({
+      success: true,
+      message: `A code has been sent to ${obscureEmail(this.session.email || this.session.contact.email)}`,
+    });
+  };
+
+  public verifyPasswordResetCode = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const payload = req.body;
+
+    const { data, error } = verifyAuthorization(req);
+
+    if (error) sendError.unauthorizationError(error);
+
+    if (typeof data !== "string") {
+      switch (data.account_type) {
+        case accounts.ADMIN:
+          const a_token =
+            await this.services.adminAccService.verifyPasswordResetCode({
+              ...data,
+              ...payload,
+            });
+
+          this.token = a_token;
+          break;
+
+        case accounts.COMPANY:
+          const c_token =
+            await this.services.companyAccService.verifyPasswordResetCode({
+              ...data,
+              ...payload,
+            });
+
+          this.token = c_token;
+          break;
+
+        case accounts.VENDOR:
+          const v_token =
+            await this.services.vendorAccService.verifyPasswordResetCode({
+              ...data,
+              ...payload,
+            });
+
+          this.token = v_token;
+          break;
+
+        case accounts.PERSONAL:
+          const p_token =
+            await this.services.personalAccService.verifyPasswordResetCode({
+              ...data,
+              ...payload,
+            });
+
+          this.token = p_token;
+          break;
+
+        default:
+          sendError.BadRequestError("Provided account type is not supported");
+          break;
+      }
+    }
+
+    res.setHeader("Authorization", this.token);
+    return res.status(status.OK).json({
+      success: true,
+      message: "You rock! Now, let's create you a new password.",
+    });
+  };
+
+  /**
+   * Handles resetting forgotten password
+   * @route {POST} /api/v1/auth/reset-password
+   * @access public
+   */
+  public resetPassword = async (req: CustomRequest, res: Response) => {
+    const payload = req.body;
+
+    const { data, error } = verifyAuthorization(req);
+
+    if (error) sendError.unauthorizationError(error);
+
+    if (typeof data !== "string") {
+      if (!data.userId) sendError.unauthorizationError();
+
+      switch (data.account_type) {
+        case accounts.ADMIN:
+          const a_doc = await this.services.adminAccService.resetPassword({
+            ...data,
+            ...payload,
+          });
+
+          this.session = a_doc;
+          break;
+
+        case accounts.COMPANY:
+          const c_doc = await this.services.companyAccService.resetPassword({
+            ...data,
+            ...payload,
+          });
+
+          this.session = c_doc;
+          break;
+
+        case accounts.VENDOR:
+          const v_doc = await this.services.vendorAccService.resetPassword({
+            ...data,
+            ...payload,
+          });
+
+          this.session = v_doc;
+          break;
+
+        case accounts.PERSONAL:
+          const p_doc = await this.services.personalAccService.resetPassword({
+            ...data,
+            ...payload,
+          });
+
+          this.session = p_doc;
+          break;
+
+        default:
+          sendError.BadRequestError("Provided account type is not supported");
+          break;
+      }
+    }
+
+    if (this.session.account_type === accounts.COMPANY) {
+      const mailOptions = newPasswordSuccessTemplate(this.session.company_name);
+
+      await this.mail.viaNodemailer({
+        ...mailOptions,
+        to: this.session.contact.email,
+      });
+    } else {
+      const mailOptions = newPasswordSuccessTemplate(this.session.fullName);
+
+      await this.mail.viaNodemailer({ ...mailOptions, to: this.session.email });
+    }
+
+    res.setHeader("Authorization", this.session.createAccessToken());
+    return res.status(status.OK).json({
+      success: true,
+      message: "Voila! Your password was changed successfully",
+      data: { user: this.session },
+    });
+  };
+
+  /**
+   * Handles request to resend code used to initiate resetting forgotten password
+   * @route {GET} /api/v1/auth/password/resend-code
+   * @access public
+   */
+  public resendPasswordResetCode = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const { data, error } = verifyAuthorization(req);
+    if (error) sendError.unauthorizationError(error);
+
+    if (typeof data !== "string") {
+      if (!data.email) sendError.unauthorizationError();
+
+      switch (data.account_type) {
+        case accounts.ADMIN:
+          const a_doc = await this.services.adminAccService.findByEmail(
+            data.email
+          );
+
+          const a_reset_data = a_doc.createResetPasswordToken();
+
+          this.session = a_doc;
+          this.code = a_reset_data.code;
+          this.token = a_reset_data.token;
+          break;
+
+        case accounts.COMPANY:
+          const c_doc = await this.services.companyAccService.findByEmail(
+            data.email
+          );
+
+          const c_reset_data = c_doc.createResetPasswordToken();
+
+          this.session = c_doc;
+          this.code = c_reset_data.code;
+          this.token = c_reset_data.token;
+          break;
+
+        case accounts.VENDOR:
+          const v_doc = await this.services.vendorAccService.findByEmail(
+            data.email
+          );
+
+          const v_reset_data = v_doc.createResetPasswordToken();
+
+          this.session = v_doc;
+          this.code = v_reset_data.code;
+          this.token = v_reset_data.token;
+          break;
+
+        case accounts.PERSONAL:
+          const p_doc = await this.services.personalAccService.findByEmail(
+            data.email
+          );
+
+          const p_reset_data = p_doc.createResetPasswordToken();
+
+          this.session = p_doc;
+          this.code = p_reset_data.code;
+          this.token = p_reset_data.token;
+          break;
+
+        default:
+          sendError.BadRequestError("Provided account type is not supported");
+          break;
+      }
+    }
+
+    if (this.session.account_type === accounts.COMPANY) {
+      const mailOptions = resetPasswordTemplate(
+        this.session.company_name,
+        this.code
+      );
+
+      await this.mail.viaNodemailer({
+        ...mailOptions,
+        to: this.session.contact.email,
+      });
+    } else {
+      const mailOptions = resetPasswordTemplate(
+        this.session.fullName,
+        this.code
+      );
+
+      await this.mail.viaNodemailer({
+        ...mailOptions,
+        to: this.session.email,
+      });
+    }
+
+    res.setHeader("Authorization", this.token);
+    return res.status(status.OK).json({
+      success: true,
+      message: `A code has been sent to ${obscureEmail(this.session.email || this.session.contact.email)}`,
+    });
+  };
+
+  /**
+   * Handles request to resend email verification code
+   * @route {GET} /api/v1/auth/email/resend-code
+   * @access public
+   */
+  public resendEmailVerificationCode = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const { data, error } = verifyAuthorization(req);
+    if (error) sendError.unauthorizationError(error);
+
+    if (typeof data !== "string") {
+      if (!data.email) sendError.unauthorizationError();
+
+      switch (data.account_type) {
+        case accounts.ADMIN:
+          const a_doc = await this.services.adminAccService.findByEmail(
+            data.email
+          );
+
+          const a_reset_data = a_doc.createEmailVerificationToken();
+
+          this.session = a_doc;
+          this.code = a_reset_data.code;
+          this.token = a_reset_data.token;
+          break;
+
+        case accounts.COMPANY:
+          const c_doc = await this.services.companyAccService.findByEmail(
+            data.email
+          );
+
+          const c_reset_data = c_doc.createEmailVerificationToken();
+
+          this.session = c_doc;
+          this.code = c_reset_data.code;
+          this.token = c_reset_data.token;
+          break;
+
+        case accounts.VENDOR:
+          const v_doc = await this.services.vendorAccService.findByEmail(
+            data.email
+          );
+
+          const v_reset_data = v_doc.createEmailVerificationToken();
+
+          this.session = v_doc;
+          this.code = v_reset_data.code;
+          this.token = v_reset_data.token;
+          break;
+
+        case accounts.PERSONAL:
+          const p_doc = await this.services.personalAccService.findByEmail(
+            data.email
+          );
+
+          const p_reset_data = p_doc.createEmailVerificationToken();
+
+          this.session = p_doc;
+          this.code = p_reset_data.code;
+          this.token = p_reset_data.token;
+          break;
+
+        default:
+          sendError.BadRequestError("Provided account type is not supported");
+          break;
+      }
+    }
+
+    if (this.session.account_type === accounts.COMPANY) {
+      const mailOptions = emailVerificationResendTemplate(
+        this.session.company_name,
+        this.code
+      );
+
+      await this.mail.viaNodemailer({
+        ...mailOptions,
+        to: this.session.contact.email,
+      });
+    } else {
+      const mailOptions = resetPasswordTemplate(
+        this.session.fullName,
+        this.code
+      );
+
+      await this.mail.viaNodemailer({
+        ...mailOptions,
+        to: this.session.email,
+      });
     }
 
     res.setHeader("Authorization", this.token);

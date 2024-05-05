@@ -88,6 +88,45 @@ export class AdminAccService {
 
     return foundAccount;
   }
+
+  /** Verifies code for request to reset forgotten password
+   * @returns access token
+   */
+  public async verifyPasswordResetCode(data: any) {
+    const foundAccount = await this.findByEmail(data.email);
+
+    if (!foundAccount)
+      sendError.unauthorizationError(
+        "Oops! It seems like that email is not registered with us. Try again."
+      );
+
+    if (+data.password_reset_code !== +data.code)
+      sendError.unauthorizationError(
+        "Oops! That code was not a match, try again."
+      );
+
+    if (Date.now() > data.expiresAt)
+      sendError.unauthorizationError("Sorry, that code expired. Try again.");
+
+    return foundAccount.createAccessToken();
+  }
+
+  /** Updates user password
+   * @returns Admin account Document
+   */
+  public resetPassword = async (data: any) => {
+    const foundAccount = await this.adminAccModel.findById(data.userId);
+
+    if (!foundAccount)
+      sendError.unauthorizationError(
+        "Sorry, we could not find this user in our database"
+      );
+
+    foundAccount.password = data.new_password;
+    await foundAccount.save();
+
+    return foundAccount;
+  };
 }
 
 /**

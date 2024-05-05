@@ -27,23 +27,23 @@ export default (router: Router) => {
     controller.forgotPassword
   );
 
-  //   // verify password-reset token
-  //   router.post(
-  //     "/auth/verify-token",
-  //     validate(_.PasswordResetDataSchema),
-  //     controller.verifyPasswordResetToken
-  //   );
+  // verify password-reset code
+  router.post(
+    "/auth/verify-password-reset-code",
+    validate(_.ResetPasswordSchema),
+    controller.verifyPasswordResetCode
+  );
 
-  //   // resend password-reset token
-  //   router.get("/auth/resend-token", controller.resendPasswordResetToken);
+  // resend password-reset code
+  router.get("/auth/password/resend-code", controller.resendPasswordResetCode);
 
-  //   // resend verify-email token
-  //   router.get("/auth/verify/resend-token", controller.resendVerifyEmailToken);
+  // resend emai verification code
+  router.get("/auth/email/resend-code", controller.resendEmailVerificationCode);
 
-  //   // password-reset
-  //   router.put(
-  //     "/auth/reset-password",
-  //     validate(_.NewPasswordResetDataSchema),
-  //     controller.resetPassword
-  //   );
+  // password-reset
+  router.post(
+    "/auth/reset-password",
+    validate(_.NewPasswordSchema),
+    controller.resetPassword
+  );
 };

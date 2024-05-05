@@ -1,10 +1,9 @@
 import { Router } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import userRoutes from "../services/user/routes/index.routes";
-import shipmentRoutes from "../services/shipment/routes/index.routes";
-import cancelShipmentRoutes from "../services/cancellation-reason/routes/index.routes";
-import reportRiderRoutes from "../services/report/routes/index.routes";
+import shipmentService from "../services/shipment/routes/index.routes";
+import cancelShipmentService from "../services/cancellation-reason/routes/index.routes";
+import reportRiderService from "../services/report/routes/index.routes";
 
 import authService from "../services/auth/routes/index.routes";
 
@@ -12,20 +11,17 @@ const router = Router();
 
 /** App router. Returns all the routes for the entire app */
 export default () => {
-  /** Auth services */
+  /** auth routes */
   authService(router);
 
-  /** user routes */
-  userRoutes(router);
-
   /** shipment routes */
-  shipmentRoutes(router);
+  shipmentService(router);
 
   /** cancel shipment routes */
-  cancelShipmentRoutes(router);
+  cancelShipmentService(router);
 
   /** report rider routes */
-  reportRiderRoutes(router);
+  reportRiderService(router);
 
   /** Catch all route handler */
   router.use((_, res) => {
