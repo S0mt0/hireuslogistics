@@ -253,13 +253,11 @@ riderSchema.methods.createEmailVerificationToken = function (length?: number) {
     account_type: this.account_type,
   };
 
-  const username = `${this.first_name} ${this.last_name}`;
-
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: "365 days",
   });
 
-  return { ...data, token, username };
+  return { ...data, token };
 };
 
 export const Rider = mongoose.model<IRider, IRiderModel>("Rider", riderSchema);

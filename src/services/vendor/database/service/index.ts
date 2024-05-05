@@ -77,10 +77,22 @@ export class VendorAccService {
 
     return foundAccount;
   }
+
+  /** Finds a user OR account by their email address */
+  public async findByEmail(email: string) {
+    const foundAccount = await this.vendorAccModel.findByEmail(email);
+
+    if (!foundAccount)
+      sendError.BadRequestError(
+        "Oops! It seems like that email is not registered with us. Try again."
+      );
+
+    return foundAccount;
+  }
 }
 
 /**
- * Service handles vendor-account-related database queries
+ * Service handles direct vendor-account-related database queries
  * @instance {VendorAccService}
  */
 export const vendorAccService = new VendorAccService();

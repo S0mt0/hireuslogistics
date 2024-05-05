@@ -87,6 +87,18 @@ export class CompanyAccService {
 
     return foundAccount;
   }
+
+  /** Finds a user OR account by their email address */
+  public async findByEmail(email: string) {
+    const foundAccount = await this.companyAccModel.findByEmail(email);
+
+    if (!foundAccount)
+      sendError.BadRequestError(
+        "Oops! It seems like that email is not registered with us. Try again."
+      );
+
+    return foundAccount;
+  }
 }
 
 /**

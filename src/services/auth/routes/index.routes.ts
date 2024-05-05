@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { authenticator, validate } from "../../../library";
+import { validate } from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
@@ -20,12 +20,12 @@ export default (router: Router) => {
   // login
   router.post("/auth/login", validate(_.LoginDataSchema), controller.logIn);
 
-  //   // forgot password
-  //   router.post(
-  //     "/auth/forgot-password",
-  //     validate(_.EmailDataSchema),
-  //     controller.resetPasswordRequest
-  //   );
+  // forgot password
+  router.post(
+    "/auth/forgot-password",
+    validate(_.EmailDataSchema),
+    controller.forgotPassword
+  );
 
   //   // verify password-reset token
   //   router.post(

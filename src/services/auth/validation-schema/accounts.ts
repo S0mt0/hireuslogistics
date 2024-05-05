@@ -151,6 +151,10 @@ export const LoginDataSchema = Joi.object({
 
 /** Joi Validation Schema for email data */
 export const EmailDataSchema = Joi.object({
+  account_type: Joi.string()
+    .trim()
+    .valid(...accountsList)
+    .required(),
   email: Joi.string().email({ minDomainSegments: 2 }).required(),
 });
 

@@ -164,7 +164,7 @@ personalSchema.methods.createResetPasswordToken = function (
   const data = {
     code,
     expiresAt,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
 
@@ -182,17 +182,15 @@ personalSchema.methods.createEmailVerificationToken = function (
 
   const data = {
     code,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
-
-  const username = `${this.first_name} ${this.last_name}`;
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: "365 days",
   });
 
-  return { ...data, token, username };
+  return { ...data, token };
 };
 
 export const PersonalAccount = mongoose.model<IPersonal, IPersonalModel>(

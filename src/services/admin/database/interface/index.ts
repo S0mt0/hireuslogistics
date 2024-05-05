@@ -55,7 +55,7 @@ export interface IAdminMethods {
   /** Creates and returns a `jwt` access token encoded with the `userId`, `account_type`, and `roles` property */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token` `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
   createResetPasswordToken: (
     length?: number,
     expiresAt?: number
@@ -67,12 +67,11 @@ export interface IAdminMethods {
     account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `username` properties which is required to be sent along when there's a request to verify a admin's email */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token`, and `account_type` properties which is required to be sent along when there's a request to verify a admin's email */
   createEmailVerificationToken: (maxLength?: number) => {
     code: number;
     token: string;
     email: string;
-    username: string;
     account_type: AccountTypes;
   };
 }

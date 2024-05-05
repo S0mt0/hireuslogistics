@@ -64,7 +64,7 @@ export interface IPersonalMethods {
   /** Creates and returns a `jwt` access token encoded with the `userId`, `roles` and `account_type` property */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `token` `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
   createResetPasswordToken: (
     length?: number,
     expiresAt?: number
@@ -76,12 +76,11 @@ export interface IPersonalMethods {
     account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `username` properties which is required to be sent along when there's a request to verify a user's email */
+  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, and `account_type`, properties which is required to be sent along when there's a request to verify a user's email */
   createEmailVerificationToken: (maxLength?: number) => {
     code: number;
     token: string;
     email: string;
-    username: string;
     account_type: AccountTypes;
   };
 }

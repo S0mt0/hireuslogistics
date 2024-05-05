@@ -136,7 +136,7 @@ adminSchema.methods.createResetPasswordToken = function (
   const data = {
     code,
     expiresAt,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
 
@@ -152,17 +152,15 @@ adminSchema.methods.createEmailVerificationToken = function (length?: number) {
 
   const data = {
     code,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
-
-  const username = `${this.first_name} ${this.last_name}`;
 
   const token = jwt.sign(data, envs.jwtSecret, {
     expiresIn: "365 days",
   });
 
-  return { ...data, token, username };
+  return { ...data, token };
 };
 
 export const AdminAccount = mongoose.model<IAdmin, IAdminModel>(
