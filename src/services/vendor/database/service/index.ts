@@ -19,7 +19,7 @@ export class VendorAccService {
    */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const accountExists = this.vendorAccModel.findOne({
+    const accountExists = await this.vendorAccModel.findOne({
       email: data?.email,
     });
 

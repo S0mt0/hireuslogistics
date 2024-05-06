@@ -19,7 +19,7 @@ export class PersonalAccService {
    */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const accountExists = this.personalAccModel.findOne({
+    const accountExists = await this.personalAccModel.findOne({
       email: data?.email,
     });
 

@@ -8,16 +8,16 @@ import { sendError } from "../../../../library";
 export class AdminAccService {
   public db = "Admin";
 
-  private adminAccModel: IAdminModel;
+  // private adminAccModel: IAdminModel;
 
-  constructor() {
-    this.adminAccModel = AdminAccount;
+  constructor(private adminAccModel = AdminAccount) {
+    this.adminAccModel = adminAccModel;
   }
 
   /** Creates and returns a new admin account document */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const accountExists = this.adminAccModel.findOne({
+    const accountExists = await this.adminAccModel.findOne({
       email: data?.email,
     });
 

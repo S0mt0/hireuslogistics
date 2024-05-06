@@ -19,7 +19,7 @@ export class CompanyAccService {
    */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const companyNameExists = this.companyAccModel.findOne({
+    const companyNameExists = await this.companyAccModel.findOne({
       company_name: data?.company_name,
     });
 
