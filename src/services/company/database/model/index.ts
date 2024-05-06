@@ -60,7 +60,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Rider",
-        autopopulate: true,
+        // autopopulate: true,
       },
     ],
 
@@ -123,7 +123,11 @@ companySchema.post("findOneAndDelete", async function (doc) {
 
 // Schema statics
 companySchema.statics.findByEmail = async function (email) {
-  return await this.findOne({ contact: { email } });
+  return await this.findOne({ "contact.email": email });
+};
+
+companySchema.statics.findByCompanyName = async function (name) {
+  return await this.findOne({ company_name: name });
 };
 
 companySchema.statics.findAllByStatus = async function (status) {

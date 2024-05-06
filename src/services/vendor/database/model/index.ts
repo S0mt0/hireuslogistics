@@ -103,7 +103,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Address",
-        autopopulate: true,
+        // autopopulate: true,
       },
     ],
 
@@ -111,7 +111,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Product",
-        autopopulate: true,
+        // autopopulate: true,
       },
     ],
 

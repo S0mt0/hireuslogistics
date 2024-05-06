@@ -1,5 +1,6 @@
-import { ICompanyModel, CompanyAccount } from "..";
 import { sendError } from "../../../../library";
+import { ICompanyModel } from "../interface";
+import { CompanyAccount } from "../model";
 
 /**
  * Company account service.
@@ -19,18 +20,18 @@ export class CompanyAccService {
    */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const companyNameExists = await this.companyAccModel.findOne({
-      company_name: data?.company_name,
-    });
+    const companyNameExists = await this.companyAccModel.findByCompanyName(
+      data?.company_name
+    );
 
     if (companyNameExists)
       sendError.BadRequestError(
         "An account with that company name already exists. Please log in, or try again."
       );
 
-    const companyEmailExists = this.companyAccModel.findOne({
-      contact: { email: data?.company_name },
-    });
+    const companyEmailExists = await this.companyAccModel.findByEmail(
+      data?.contact?.email
+    );
 
     if (companyEmailExists)
       sendError.BadRequestError(

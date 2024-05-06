@@ -1,6 +1,6 @@
-import { IPersonalModel, PersonalAccount } from "..";
-
 import { sendError } from "../../../../library";
+import { IPersonalModel } from "../interface";
+import { PersonalAccount } from "../model";
 
 /**
  * Personal Account service class.

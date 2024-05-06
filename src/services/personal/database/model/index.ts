@@ -77,7 +77,7 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Address",
-        autopopulate: true,
+        // autopopulate: true,
       },
     ],
 

@@ -1,6 +1,6 @@
-import { IVendorModel, VendorAccount } from "..";
-
 import { sendError } from "../../../../library";
+import { IVendorModel } from "../interface";
+import { VendorAccount } from "../model";
 
 /**
  * Vendor Account service

@@ -80,6 +80,11 @@ export interface ICompanyModel extends Model<ICompany, {}, ICompanyMethods> {
     email: string
   ): Promise<HydratedDocument<ICompany, ICompanyMethods>>;
 
+  /** Finds a company by the company name */
+  findByCompanyName(
+    name: string
+  ): Promise<HydratedDocument<ICompany, ICompanyMethods>>;
+
   /** Finds all company by their `status` */
   findAllByStatus(
     status: "suspended" | "active"
