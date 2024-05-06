@@ -65,7 +65,7 @@ const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Address",
-        autopopulate: true,
+        // autopopulate: true,
       },
     ],
 

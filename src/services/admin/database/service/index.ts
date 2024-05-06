@@ -1,17 +1,15 @@
-import { IAdminModel, AdminAccount } from "..";
-
 import { sendError } from "../../../../library";
+import { IAdminModel } from "../interface";
+import { AdminAccount } from "../model";
 
-/**
- * Admin Account service class.
- */
+/** Admin Account service class. */
 export class AdminAccService {
   public db = "Admin";
 
-  // private adminAccModel: IAdminModel;
+  private adminAccModel: IAdminModel;
 
-  constructor(private adminAccModel = AdminAccount) {
-    this.adminAccModel = adminAccModel;
+  constructor() {
+    this.adminAccModel = AdminAccount;
   }
 
   /** Creates and returns a new admin account document */
