@@ -54,7 +54,7 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
       required: [true, "Password is required!"],
     },
 
-    stateOfResidence: {
+    state_of_residence: {
       type: String,
       required: [true, "State of residence is required!"],
     },
@@ -94,15 +94,9 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
     toObject: transformSchema([
       "verified_email",
       "password",
-      "account_type",
       "terms_of_service",
     ]),
-    toJSON: transformSchema([
-      "verified_email",
-      "password",
-      "account_type",
-      "terms_of_service",
-    ]),
+    toJSON: transformSchema(["verified_email", "password", "terms_of_service"]),
   }
 );
 

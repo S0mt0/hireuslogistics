@@ -92,14 +92,8 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "verified_email",
       "terms_of_service",
       "password",
-      "account_type",
     ]),
-    toJSON: transformSchema([
-      "verified_email",
-      "terms_of_service",
-      "password",
-      "account_type",
-    ]),
+    toJSON: transformSchema(["verified_email", "terms_of_service", "password"]),
   }
 );
 

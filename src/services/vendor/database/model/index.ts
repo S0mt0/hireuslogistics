@@ -59,7 +59,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
       required: [true, "Password is required!"],
     },
 
-    stateOfResidence: {
+    state_of_residence: {
       type: String,
       required: [true, "State of residence is required!"],
     },

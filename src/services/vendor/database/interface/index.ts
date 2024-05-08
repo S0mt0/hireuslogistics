@@ -16,7 +16,7 @@ export interface IVendor {
   avatar: string;
 
   /** Vendor's state of residence */
-  stateOfResidence: string;
+  state_of_residence: string;
 
   /** Vendor's email */
   email: string;

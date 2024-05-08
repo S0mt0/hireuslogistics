@@ -15,7 +15,7 @@ export interface IPersonal {
   avatar: string;
 
   /** User's state of residence */
-  stateOfResidence: string;
+  state_of_residence: string;
 
   /** User's email */
   email: string;

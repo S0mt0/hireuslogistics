@@ -11,7 +11,7 @@ import { IReport } from "../services/report/database/interface";
 export interface CustomRequest extends Request {
   user: {
     userId: string;
-    accountType: AccountTypes;
+    account_type: AccountTypes;
     roles?: TUserRoles[];
   };
   files: File;

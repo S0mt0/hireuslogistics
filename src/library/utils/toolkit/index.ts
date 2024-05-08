@@ -94,7 +94,8 @@ export function getRandomNumbers(length: number = 4, exp: number = 15) {
 export const obscureEmail = (email: string) => {
   if (email) {
     const [name, domain] = email.split("@");
-    return `${name[0]}${new Array(name.length).join("*")}@${domain}`;
+    const l = name.length;
+    return `${name[0]}${new Array(l - 1).join("*")}${name[l - 1]}@${domain}`;
   }
 };
 

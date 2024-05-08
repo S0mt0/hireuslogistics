@@ -31,7 +31,7 @@ paths:
                     last_name: uzoma
                     email: korzomulma@gufum.com
                     password: Somto123!
-                    stateOfResidence: Delta
+                    state_of_residence: Delta
                     phone: "08148696119"
                     account_type: personal
                     terms_of_service: true
@@ -40,7 +40,7 @@ paths:
               last_name: uzoma
               email: korzomulma@gufum.com
               password: Somto123!
-              stateOfResidence: Delta
+              state_of_residence: Delta
               phone: "08148696119"
               account_type: personal
               terms_of_service: true
@@ -216,7 +216,7 @@ components:
         - last_name
         - email
         - password
-        - stateOfResidence
+        - state_of_residence
         - phone
         - account_type
         - terms_of_service
@@ -230,7 +230,7 @@ components:
           type: string
         password:
           type: string
-        stateOfResidence:
+        state_of_residence:
           type: string
         phone:
           type: string
@@ -243,7 +243,7 @@ components:
         last_name: uzoma
         email: korzomulma@gufum.com
         password: Somto123!
-        stateOfResidence: Delta
+        state_of_residence: Delta
         phone: "08148696119"
         account_type: personal
         terms_of_service: true

@@ -73,14 +73,14 @@ const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
 
     roles: {
       type: [String],
-      default: ["admin", "user"],
+      default: ["admin", "user", "super admin"],
     },
   },
 
   {
     timestamps: true,
-    toObject: transformSchema(["verified_email", "password", "account_type"]),
-    toJSON: transformSchema(["verified_email", "password", "account_type"]),
+    toObject: transformSchema(["verified_email", "password"]),
+    toJSON: transformSchema(["verified_email", "password"]),
   }
 );
 
