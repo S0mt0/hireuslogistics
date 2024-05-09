@@ -52,11 +52,14 @@ export interface IAdminMethods {
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
   /** Creates and returns a `jwt` access token encoded with the `userId`, `account_type`, and `roles` property */
-  createAccessToken: (expiresAt?: number) => string;
+  createAccessToken: (expiresAt?: number | string) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token` `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token` `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
+   * @param maxLength The maximum length of the code generated. Defaults to 4
+   * @param expiresAt The lifespan of the code generated. Defaults 15. Example: 1 = 1 minute, 15 = 15 minutes
+   */
   createResetPasswordToken: (
-    length?: number,
+    maxLength?: number,
     expiresAt?: number
   ) => {
     code: number;
@@ -66,8 +69,13 @@ export interface IAdminMethods {
     account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token`, and `account_type` properties which is required to be sent along when there's a request to verify a admin's email */
-  createEmailVerificationToken: (maxLength?: number) => {
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token`, and `account_type` properties which is required to be sent along when there's a request to verify a admin's email
+   * @param expiresAt The lifespan of the code generated. Defaults 15. Example: 1 = 1 minute, 15 = 15 minutes
+   */
+  createEmailVerificationToken: (
+    maxLength?: number,
+    expiresAt?: number
+  ) => {
     code: number;
     token: string;
     email: string;

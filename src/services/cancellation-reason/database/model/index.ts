@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import { ICancellationReason, ICancellationReasonModel } from "../interface";
+import { ICancellationReason, ICancellationReasonModel } from "..";
 import { cancellationReasons, transformSchema } from "../../../../library";
 
 const cancellationReasonSchema = new mongoose.Schema<
@@ -33,7 +33,7 @@ const cancellationReasonSchema = new mongoose.Schema<
 
 // Schema statics
 cancellationReasonSchema.statics.findByReason = async function (reason) {
-  return await this.findOne({ reason });
+  return await this.find({ reason });
 };
 
 export const CancellationReason = mongoose.model<

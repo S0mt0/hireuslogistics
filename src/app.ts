@@ -55,12 +55,25 @@ app.use(
 );
 app.use("/api/v1", router());
 
-// Custom error handler
-app.use(errorHandler);
+// Handle synchronous errors
+process.on("uncaughtException", (err) => {
+  // Log error only in development environment
+  envs.env === "development" &&
+    console.log(
+      "[API UNCAUGHTEXCEPTIONS]: ",
+      err.message,
+      "\n\nERROR STACK: ",
+      err.stack,
+      "\n\nTIMESTAMP: ",
+      new Date().toLocaleTimeString()
+    );
 
-/**
- * Start Server only after successful connection to database
- */
+  setTimeout(() => {
+    process.exit(1);
+  }, 100);
+});
+
+/** Start Server only after successful connection to database */
 const startServer = async () => {
   try {
     await connect(process.env.DB_URL!, { autoIndex: false });
@@ -69,6 +82,9 @@ const startServer = async () => {
     console.log("Something went wrong, please try again: ", error);
   }
 };
+
+// Asynchronous error handler
+app.use(errorHandler);
 
 startServer();
 

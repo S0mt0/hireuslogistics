@@ -24,7 +24,7 @@ export const unauthorizationError = (message?: string, data?: ErrorData) => {
  * Server encountered an unidentified error
  * @param message
  * @param data
- * @statusCode 500
+ * @statusCode 500 Internal server error
  */
 export const serverError = (message?: string, data?: ErrorData) => {
   throw new error.ServerError(message, data);
@@ -34,7 +34,7 @@ export const serverError = (message?: string, data?: ErrorData) => {
  * Server is under maintenance
  * @param message
  * @param data
- * @statusCode 503
+ * @statusCode 503 Service not available
  */
 export const maintenanceError = (message?: string, data?: ErrorData) => {
   throw new error.ServerDown(message, data);
@@ -44,7 +44,7 @@ export const maintenanceError = (message?: string, data?: ErrorData) => {
  * The server can not find requested resource. In the browser, this means the URL is not recognized. In an API, this can also mean that the endpoint is valid but the resource itself does not exist. Servers may also send this response instead of 403 to hide the existence of a resource from an unauthorized client. This response code is probably the most famous one due to its frequent occurence on the web.
  * @param message
  * @param data
- * @statusCode 404
+ * @statusCode 404 Not found
  */
 export const notfoundError = (message?: string, data?: ErrorData) => {
   throw new error.NotFoundError(message, data);
@@ -54,17 +54,27 @@ export const notfoundError = (message?: string, data?: ErrorData) => {
  * This error means that server could not understand the request due to invalid syntax
  * @param message
  * @param data
- * @statusCode 400
+ * @statusCode 400 Bad request
  */
 export const BadRequestError = (message?: string, data?: ErrorData) => {
   throw new error.BadRequestError(message, data);
 };
 
 /**
+ * This response is sent when a request conflicts with the current state of the server
+ * @param message
+ * @param data
+ * @statusCode 409 Conflict
+ */
+export const duplicateRequestError = (message?: string, data?: ErrorData) => {
+  throw new error.DuplicateRequestError(message, data);
+};
+
+/**
  * This error means that server could not understand the request due to invalid syntax
  * @param message
  * @param data
- * @statusCode 400
+ * @statusCode 502 Bad gateway
  */
 export const badGatewayError = (
   message?: string,

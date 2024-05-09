@@ -1,8 +1,6 @@
 import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
 
-import { EventDoc } from "../../shipment-event/interface";
-import { Package } from "../../../../types";
-import { IAddress } from "../../../address/interface";
+import { IAddress, Package } from "../../../../types";
 
 type Person = {
   name: string;
@@ -39,24 +37,22 @@ export interface IShipment {
   payment: Payment;
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
-  // the 'events' property is for the purpose of tracking the shipment
-  events: EventDoc[];
   success: boolean;
   price: number;
   currency: "Naira" | "NGN" | "NAIRA";
   active: boolean;
   rider: ObjectId;
-  pickup_location: Omit<IAddress, "belongsTo">;
-  dropoff_location: Omit<IAddress, "belongsTo">;
+  pickup_location: Omit<IAddress, "id">;
+  dropoff_location: Omit<IAddress, "id">;
   metadata: ShipmentMetadata;
   terms_of_service: boolean;
 }
 
 export interface IShipmentModel extends Model<IShipment> {
   /**
-   * Finds a shipment document by the 'createdBy' property, but does not return the shipment with the events field populated
+   * Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated
    */
-  findByCreator(createdBy: ObjectId): Promise<HydratedDocument<IShipment>>;
+  findByOwner(createdBy: string): Promise<HydratedDocument<IShipment>>[];
 }
 
 export interface ShipmentDoc extends Document<{}, {}, IShipment> {}

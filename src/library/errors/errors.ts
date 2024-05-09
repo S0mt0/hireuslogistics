@@ -56,6 +56,13 @@ export class BadRequestError extends CustomError {
   }
 }
 
+/** This response is sent when a request conflicts with the current state of the server */
+export class DuplicateRequestError extends CustomError {
+  constructor(message?: string, data?: ErrorData, code?: number | string) {
+    super(message, data, status.CONFLICT, code);
+  }
+}
+
 /**
  * The server encountered an unexpected condition that prevented it from fulfilling the request.
  */

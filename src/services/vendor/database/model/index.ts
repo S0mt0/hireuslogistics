@@ -8,13 +8,13 @@ import {
   IVendorModel,
   Virtuals,
 } from "../../../vendor/database/interface";
+
 import {
   business_category,
   getRandomNumbers,
-  identityTypes,
   transformSchema,
 } from "../../../../library";
-import { envs } from "../../../../config";
+import { envs, timeIn } from "../../../../config";
 
 const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
   {
@@ -56,17 +56,17 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
 
     password: {
       type: String,
-      required: [true, "Password is required!"],
+      required: [true, "Password is required"],
     },
 
     state_of_residence: {
       type: String,
-      required: [true, "State of residence is required!"],
+      required: [true, "State of residence is required"],
     },
 
     business_name: {
       type: String,
-      required: [true, "Name of business is required!"],
+      required: [true, "Name of business is required"],
     },
 
     business_category: {
@@ -75,7 +75,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
         values: business_category,
         message: "`{VALUE}` is not supported",
       },
-      required: [true, "Name of business is required!"],
+      required: [true, "Name of business is required"],
     },
 
     other_category: String,
@@ -92,7 +92,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
       default: ["user"],
     },
 
-    gender: String,
+    gender: { type: String, enum: ["male", "female"] },
 
     terms_of_service: {
       type: Boolean,
@@ -101,9 +101,42 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
 
     addresses: [
       {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Address",
-        // autopopulate: true,
+        id: {
+          type: String,
+          required: true,
+        },
+
+        location: {
+          type: { type: String, default: "Point" },
+          coordinates: { type: [Number], required: true },
+        },
+
+        longitude: {
+          type: Number,
+          required: [true, "Longitude is required"],
+        },
+
+        latitude: {
+          type: Number,
+          required: [true, "Latitude is required"],
+        },
+
+        name: {
+          type: String,
+          trim: true,
+        },
+
+        country: {
+          type: String,
+          trim: true,
+          required: [true, "Country is required"],
+        },
+
+        state: {
+          type: String,
+          required: [true, "State of residence is required"],
+          trim: true,
+        },
       },
     ],
 
@@ -111,7 +144,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Product",
-        // autopopulate: true,
+        autopopulate: mongoose.modelNames().includes("Product") ? true : false,
       },
     ],
 
@@ -120,8 +153,12 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
 
   {
     timestamps: true,
-    toObject: transformSchema(["verified_email", "password"]),
-    toJSON: transformSchema(["verified_email", "password"]),
+    toObject: transformSchema([
+      "verified_email",
+      "password",
+      "terms_of_service",
+    ]),
+    toJSON: transformSchema(["verified_email", "password", "terms_of_service"]),
   }
 );
 
@@ -129,7 +166,7 @@ const vendorSchema = new mongoose.Schema<IVendor, IVendorModel, Virtuals>(
 vendorSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
-vendorSchema.index({ vendor_name: 1 }, { unique: true });
+vendorSchema.index({ email: 1 }, { unique: true });
 
 // virtuals
 vendorSchema.virtual("fullName").get(function () {
@@ -141,11 +178,6 @@ vendorSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
-});
-
-// cascade-delete all documents associated with vendor when a vendor user deletes their account
-vendorSchema.post("findOneAndDelete", async function (doc) {
-  await mongoose.model("Address").deleteMany({ belongsTo: doc._id });
 });
 
 // Schema statics
@@ -169,7 +201,7 @@ vendorSchema.methods.createAccessToken = function (
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || envs.jwtExpiration,
+      expiresIn: expiresAt || timeIn.days[3],
     }
   );
 };
@@ -188,13 +220,16 @@ vendorSchema.methods.createResetPasswordToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt.toString() || envs.jwtExpiration,
+    expiresIn: expiresAt || timeIn.hours[1],
   });
 
   return { ...data, token };
 };
 
-vendorSchema.methods.createEmailVerificationToken = function (length?: number) {
+vendorSchema.methods.createEmailVerificationToken = function (
+  length?: number,
+  exp?: number
+) {
   const { code } = getRandomNumbers(length);
 
   const data = {
@@ -204,7 +239,7 @@ vendorSchema.methods.createEmailVerificationToken = function (length?: number) {
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: "365 days",
+    expiresIn: exp || timeIn.hours[1],
   });
 
   return { ...data, token };

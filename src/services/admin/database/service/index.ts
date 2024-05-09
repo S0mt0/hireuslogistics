@@ -20,7 +20,7 @@ export class AdminAccService {
     });
 
     if (accountExists)
-      sendError.BadRequestError(
+      sendError.duplicateRequestError(
         "An account already exists for that email. Please log in, or try again."
       );
 
@@ -32,14 +32,9 @@ export class AdminAccService {
 
   /** Authenticates user email */
   public async authenticateEmail(data: any) {
-    const foundAccount = await this.adminAccModel.findByEmail(data?.email);
+    const foundAccount = await this.findByEmail(data?.email);
 
-    if (!foundAccount)
-      sendError.notfoundError(
-        "Sorry, we could not find this user in our database."
-      );
-
-    if (+data?.verification_code !== +data?.code)
+    if (data?.verification_code !== data?.code)
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
@@ -65,12 +60,12 @@ export class AdminAccService {
     const foundAccount = await this.adminAccModel.findByEmail(email);
 
     if (!foundAccount)
-      sendError.unauthenticatedError(`Invalid email or password!`);
+      sendError.unauthorizationError(`Invalid email or password!`);
 
     const passwordIsValid = await foundAccount.verifyPassword(password);
 
     if (!passwordIsValid)
-      sendError.unauthenticatedError(`Invalid email or password!`);
+      sendError.unauthorizationError(`Invalid email or password!`);
 
     return foundAccount;
   }
@@ -80,8 +75,8 @@ export class AdminAccService {
     const foundAccount = await this.adminAccModel.findByEmail(email);
 
     if (!foundAccount)
-      sendError.BadRequestError(
-        "Oops! It seems like that email is not registered with us. Try again."
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database."
       );
 
     return foundAccount;
@@ -93,12 +88,7 @@ export class AdminAccService {
   public async verifyPasswordResetCode(data: any) {
     const foundAccount = await this.findByEmail(data.email);
 
-    if (!foundAccount)
-      sendError.unauthorizationError(
-        "Oops! It seems like that email is not registered with us. Try again."
-      );
-
-    if (+data.password_reset_code !== +data.code)
+    if (data.password_reset_code !== data.code)
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );

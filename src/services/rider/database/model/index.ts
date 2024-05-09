@@ -3,7 +3,8 @@ import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import { IRider, IRiderModel } from "../../../rider/database/interface";
+import { IRider, IRiderModel } from "..";
+
 import {
   getRandomNumbers,
   identityTypes,
@@ -109,7 +110,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     company_id_number: {
       type: String,
-      required: [true, "Company ID number is required!"],
+      required: [true, "Company ID number is required"],
     },
 
     presence: {

@@ -118,7 +118,7 @@ export const SignUpDataSchema = Joi.object({
     then: Joi.required(),
   }),
 
-  stateOfResidence: Joi.string().when("account_type", {
+  state_of_residence: Joi.string().when("account_type", {
     is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR),
     then: Joi.required(),
 
@@ -217,7 +217,7 @@ export const UserAddressDataSchema = Joi.object({
   state: Joi.string()
     .valid(...ng_states)
     .required(),
-  label: Joi.string().trim(),
+  name: Joi.string().trim(),
   latitude: Joi.number().required(),
   longitude: Joi.number().required(),
 }).required();

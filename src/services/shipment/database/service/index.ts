@@ -1,18 +1,15 @@
 import { IShipment, IShipmentModel } from "../interface";
 import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
-import { EventService } from "../../../../services/shipment/shipment-event/service";
-import { IEvent } from "services/shipment/shipment-event/interface";
 
 /**
  * Shipment Service Class.
  */
-export class ShipmentService extends EventService {
+export class ShipmentService {
   public db = "Shipment";
   protected shipmentModel: IShipmentModel;
 
   constructor() {
-    super();
     this.shipmentModel = Shipment;
   }
 
@@ -146,68 +143,6 @@ export class ShipmentService extends EventService {
       sendError.notfoundError("That shipment was not found");
 
     return updated_shipment;
-  }
-
-  /** Creates a new event for a shipment */
-  public async createEvent({
-    data,
-    shipmentId,
-    userId,
-  }: {
-    shipmentId: string;
-    data: IEvent;
-    userId?: string;
-  }) {
-    const shipment = await this.findShipment({ shipmentId, userId });
-
-    if (!shipment) sendError.notfoundError("That shipment was not found.");
-
-    const event = await this.addEvent(data);
-
-    // push the newly created event into the shipment events array
-    const events = shipment.events;
-    events.push(event);
-
-    shipment.events = events;
-    await shipment.save();
-
-    return event;
-  }
-
-  /** Updates a shipment's event */
-  public async updateEvent({
-    data,
-    shipmentId,
-    userId,
-    eventId,
-  }: {
-    shipmentId: string;
-    data: Partial<IEvent>;
-    eventId: string;
-    userId?: string;
-  }) {
-    const shipment = await this.findShipment({ shipmentId, userId });
-
-    const events = shipment.events;
-
-    const foundEvent = events.find((event) => event._id.toString() === eventId);
-
-    if (!foundEvent)
-      sendError.notfoundError("No such event found for this shipment.");
-
-    const updatedEvent = await this.editEvent({ eventId, data });
-
-    const updated_events = events.filter(
-      (event) => event._id.toString() !== updatedEvent._id.toString()
-    );
-
-    // push the updated event into the updated_events array
-    updated_events.push(updatedEvent);
-
-    shipment.events = updated_events;
-    await shipment.save();
-
-    return updatedEvent;
   }
 }
 

@@ -25,7 +25,7 @@ export class CompanyAccService {
     );
 
     if (companyNameExists)
-      sendError.BadRequestError(
+      sendError.duplicateRequestError(
         "An account with that company name already exists. Please log in, or try again."
       );
 
@@ -34,7 +34,7 @@ export class CompanyAccService {
     );
 
     if (companyEmailExists)
-      sendError.BadRequestError(
+      sendError.duplicateRequestError(
         "An account already exists for that email. Please log in, or try again."
       );
 

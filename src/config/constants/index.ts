@@ -51,7 +51,10 @@ export const accountsList = ["admin", "personal", "vendor", "company"];
 
 /** Time in `minute`, ` hour` and `day` expressed in `milliseconds` */
 export const timeIn = {
+  /** Time in `minutes` expressed in `milliseconds` */
   minutes: generateMinutes(),
+  /** Time in `hours` expressed in `milliseconds` */
   hours: generateHours(),
+  /** Time in `days` expressed in `milliseconds` */
   days: generateDays(),
 };

@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 
-import { IProduct, IProductModel } from "../../../product/database/interface";
-import { transformSchema } from "../../../../library";
+import { IProduct, IProductModel } from "..";
+
+import { isModelRegistered, transformSchema } from "../../../../library";
 
 const productSchema = new mongoose.Schema<IProduct, IProductModel>(
   {
@@ -42,7 +43,7 @@ const productSchema = new mongoose.Schema<IProduct, IProductModel>(
     vendor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Vendor",
-      autopopulate: true,
+      autopopulate: { select: "fullName email phone avatar" },
     },
   },
 
@@ -52,6 +53,11 @@ const productSchema = new mongoose.Schema<IProduct, IProductModel>(
     toJSON: transformSchema(["belongsTo"]),
   }
 );
+
+// Apply autopopulate plugin only if "Vendor" model is registered
+if (isModelRegistered("Vendor")) {
+  productSchema.plugin(require("mongoose-autopopulate"));
+}
 
 // Schema statics
 productSchema.statics.findAllByVendor = async function (vendor) {

@@ -10,6 +10,7 @@ import {
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
+import mongoose from "mongoose";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -74,7 +75,7 @@ export const verifyJwtToken = (
 /**
  * Used to generate random positive integers of length, 4 by default, otherwise the passed in length, and expiration time for the code which by default is 15 minutes, otherwise the passed in expiration time.
  * @param length
- * @param exp Code expiration time in `minutes` [15 minutes by default]
+ * @param exp Code expiration time in `minutes` [15 minutes by default] expressed in milliseconds
  * @returns random code [positive integers] and expiration time
  */
 
@@ -88,7 +89,12 @@ export function getRandomNumbers(length: number = 4, exp: number = 15) {
   //set code expiration
   const expiresAt = Date.now() + exp * 60 * 1000; // by default, code expires 15 minutes after it's generated.
 
-  return { code: +code, expiresAt };
+  return {
+    /** Random number */
+    code: +code,
+    /** Code expiration time expressed in `milliseconds` */
+    expiresAt,
+  };
 }
 
 /**
@@ -101,7 +107,11 @@ export const obscureEmail = (email: string) => {
   if (email) {
     const [name, domain] = email.split("@");
     const l = name.length;
-    return `${name[0]}${new Array(l - 1).join("*")}${name[l - 1]}@${domain}`;
+    if (l > 2) {
+      return `${name[0]}${new Array(l - 1).join("*")}${name[l - 1]}@${domain}`;
+    } else {
+      return `${name[0]}${new Array(l).join("*")}@${domain}`;
+    }
   }
 };
 
@@ -215,4 +225,45 @@ export const generateId = (length: number = 10) => {
   const { randomUUID } = new ShortUniqueId();
 
   return randomUUID(length);
+};
+
+/** Checks if a mongoose model is registered. This is especially useful before `populate` is used for a path on a model */
+export const isModelRegistered = (model: string) =>
+  mongoose.modelNames().includes(model);
+
+/**
+ * Converts time intervals (in milliseconds) into their equivalent in `days`, `hours`, and `minutes`. When `context` is `true`, it returns just a single string summary of the converted equivalent.
+ * @param interval in ***milliseconds***
+ * @param options
+ * @example
+ * const { days, hours, minutes} = getInterval(86400000)
+ * console.log("Days: " days ) // Days: 1
+ * console.log("Hours: " hours ) // Hours: 24
+ * console.log("Minutes: " minutes ) // Minutes: 1440
+ *
+ * Whereas:
+ * const info = getInterval(86400000, { context: true })
+ * console.log("Info: " info ) // Info: 1 day(s)
+ */
+export const getInterval = (
+  interval: string | number,
+  options?: { context?: boolean }
+) => {
+  const ms = typeof interval === "string" ? parseInt(interval) : interval;
+  if (isNaN(ms))
+    throw new Error(
+      `Received argument ${interval} cannot be converted to a number`
+    );
+
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+
+  if (options?.context) {
+    if (days >= 1) return `${days} day(s)`;
+    if (days < 1 && hours < 1) return `${minutes} minute(s)`;
+    if (days < 1 && hours > 1) return `${hours} hour(s)`;
+  }
+
+  return { days, hours, minutes };
 };

@@ -1,6 +1,6 @@
 import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
 
-export type CancellationReason =
+export type CancellationReasons =
   | "long waiting time"
   | "long pickup time"
   | "receiver is not available"
@@ -10,16 +10,16 @@ export type CancellationReason =
   | "others";
 
 export interface ICancellationReason {
-  reason: CancellationReason;
+  reason: CancellationReasons;
   other_reasons: string;
   shipment: ObjectId;
 }
 
 export interface ICancellationReasonModel extends Model<ICancellationReason> {
-  /** Finds a cancellation reason by the `reason` property */
+  /** Finds cancellation reasons by the `reason` property */
   findByReason(
-    reason: Omit<CancellationReason, "others">
-  ): Promise<HydratedDocument<ICancellationReason>>;
+    reason: Omit<CancellationReasons, "others">
+  ): Promise<HydratedDocument<ICancellationReason>>[];
 }
 
 export interface CancellationReasonDoc

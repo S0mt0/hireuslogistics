@@ -5,7 +5,11 @@ import jwt from "jsonwebtoken";
 
 import { ICompany, ICompanyModel } from "..";
 
-import { getRandomNumbers, transformSchema } from "../../../../library";
+import {
+  getRandomNumbers,
+  isModelRegistered,
+  transformSchema,
+} from "../../../../library";
 import { envs } from "../../../../config";
 
 const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
@@ -60,7 +64,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Rider",
-        // autopopulate: true,
+        autopopulate: isModelRegistered("Rider"),
       },
     ],
 

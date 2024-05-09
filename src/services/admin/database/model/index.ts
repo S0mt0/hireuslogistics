@@ -3,13 +3,10 @@ import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import {
-  IAdmin,
-  IAdminModel,
-  Virtuals,
-} from "../../../admin/database/interface";
+import { IAdmin, IAdminModel, Virtuals } from "..";
+
 import { getRandomNumbers, transformSchema } from "../../../../library";
-import { envs } from "../../../../config";
+import { envs, timeIn } from "../../../../config";
 
 const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
   {
@@ -26,7 +23,6 @@ const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
     email: {
       type: String,
       required: [true, "Email address is required"],
-      trim: true,
       unique: true,
       validate: {
         validator: function (email: string) {
@@ -51,7 +47,7 @@ const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
 
     password: {
       type: String,
-      required: [true, "Password is required!"],
+      required: [true, "Password is required"],
     },
 
     account_type: {
@@ -59,13 +55,46 @@ const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
       default: "admin",
     },
 
-    gender: String,
+    gender: { type: String, enum: ["male", "female"] },
 
     addresses: [
       {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Address",
-        // autopopulate: true,
+        id: {
+          type: String,
+          required: true,
+        },
+
+        location: {
+          type: { type: String, default: "Point" },
+          coordinates: { type: [Number], required: true },
+        },
+
+        longitude: {
+          type: Number,
+          required: [true, "Longitude is required"],
+        },
+
+        latitude: {
+          type: Number,
+          required: [true, "Latitude is required"],
+        },
+
+        name: {
+          type: String,
+          trim: true,
+        },
+
+        country: {
+          type: String,
+          trim: true,
+          required: [true, "Country is required"],
+        },
+
+        state: {
+          type: String,
+          required: [true, "State of residence is required"],
+          trim: true,
+        },
       },
     ],
 
@@ -84,11 +113,8 @@ const adminSchema = new mongoose.Schema<IAdmin, IAdminModel, Virtuals>(
   }
 );
 
-// plugin
-adminSchema.plugin(require("mongoose-autopopulate"));
-
 // Indexing the doc for quick fetch
-adminSchema.index({ admin_name: 1 }, { unique: true });
+adminSchema.index({ email: 1 }, { unique: true });
 
 // virtuals
 adminSchema.virtual("fullName").get(function () {
@@ -100,11 +126,6 @@ adminSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
-});
-
-// cascade-delete all documents associated with admin when a admin user deletes their account
-adminSchema.post("findOneAndDelete", async function (doc) {
-  await mongoose.model("Address").deleteMany({ belongsTo: doc._id });
 });
 
 // Schema statics
@@ -122,7 +143,7 @@ adminSchema.methods.createAccessToken = function (expiresAt?: number | string) {
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || envs.jwtExpiration,
+      expiresIn: expiresAt || timeIn.days[3],
     }
   );
 };
@@ -141,13 +162,16 @@ adminSchema.methods.createResetPasswordToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt.toString() || envs.jwtExpiration,
+    expiresIn: expiresAt || timeIn.hours[1],
   });
 
   return { ...data, token };
 };
 
-adminSchema.methods.createEmailVerificationToken = function (length?: number) {
+adminSchema.methods.createEmailVerificationToken = function (
+  length?: number,
+  exp?: number
+) {
   const { code } = getRandomNumbers(length);
 
   const data = {
@@ -157,7 +181,7 @@ adminSchema.methods.createEmailVerificationToken = function (length?: number) {
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: "365 days",
+    expiresIn: exp || timeIn.hours[1],
   });
 
   return { ...data, token };
