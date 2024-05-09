@@ -1,6 +1,6 @@
-import { IPersonalModel, PersonalAccount } from "..";
-
 import { sendError } from "../../../../library";
+import { IPersonalModel } from "../interface";
+import { PersonalAccount } from "../model";
 
 /**
  * Personal Account service class.
@@ -14,17 +14,15 @@ export class PersonalAccService {
     this.personalAccModel = PersonalAccount;
   }
 
-  /**
-   * Creates and returns a new personal account document
-   */
+  /** Creates and returns a new personal account document */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const accountExists = this.personalAccModel.findOne({
+    const accountExists = await this.personalAccModel.findOne({
       email: data?.email,
     });
 
     if (accountExists)
-      sendError.BadRequestError(
+      sendError.duplicateRequestError(
         "An account already exists for that email. Please log in, or try again."
       );
 
@@ -36,14 +34,9 @@ export class PersonalAccService {
 
   /** Authenticates user email */
   public async authenticateEmail(data: any) {
-    const foundAccount = await this.personalAccModel.findByEmail(data?.email);
+    const foundAccount = await this.findByEmail(data?.email);
 
-    if (!foundAccount)
-      sendError.notfoundError(
-        "Sorry, we could not find this user in our database."
-      );
-
-    if (+data?.verification_code !== +data?.code)
+    if (data?.verification_code !== data?.code)
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
@@ -84,8 +77,8 @@ export class PersonalAccService {
     const foundAccount = await this.personalAccModel.findByEmail(email);
 
     if (!foundAccount)
-      sendError.BadRequestError(
-        "Oops! It seems like that email is not registered with us. Try again."
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database."
       );
 
     return foundAccount;
@@ -97,12 +90,7 @@ export class PersonalAccService {
   public async verifyPasswordResetCode(data: any) {
     const foundAccount = await this.findByEmail(data.email);
 
-    if (!foundAccount)
-      sendError.unauthorizationError(
-        "Oops! It seems like that email is not registered with us. Try again."
-      );
-
-    if (+data.password_reset_code !== +data.code)
+    if (data.password_reset_code !== data.code)
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );

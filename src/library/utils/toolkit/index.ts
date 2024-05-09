@@ -2,8 +2,15 @@ import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 
 import { envs } from "../../../config";
-import { CustomRequest } from "../../../types";
+import {
+  CustomRequest,
+  Days,
+  Hours,
+  Minutes,
+  TimeInMilliseconds,
+} from "../../../types";
 import { sendError } from "../../../library/errors";
+import mongoose from "mongoose";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -68,7 +75,7 @@ export const verifyJwtToken = (
 /**
  * Used to generate random positive integers of length, 4 by default, otherwise the passed in length, and expiration time for the code which by default is 15 minutes, otherwise the passed in expiration time.
  * @param length
- * @param exp Code expiration time in `minutes` [15 minutes by default]
+ * @param exp Code expiration time in `minutes` [15 minutes by default] expressed in milliseconds
  * @returns random code [positive integers] and expiration time
  */
 
@@ -82,7 +89,12 @@ export function getRandomNumbers(length: number = 4, exp: number = 15) {
   //set code expiration
   const expiresAt = Date.now() + exp * 60 * 1000; // by default, code expires 15 minutes after it's generated.
 
-  return { code: +code, expiresAt };
+  return {
+    /** Random number */
+    code: +code,
+    /** Code expiration time expressed in `milliseconds` */
+    expiresAt,
+  };
 }
 
 /**
@@ -94,7 +106,12 @@ export function getRandomNumbers(length: number = 4, exp: number = 15) {
 export const obscureEmail = (email: string) => {
   if (email) {
     const [name, domain] = email.split("@");
-    return `${name[0]}${name.padEnd(name.length - 1, "*")}@${domain}`;
+    const l = name.length;
+    if (l > 2) {
+      return `${name[0]}${new Array(l - 1).join("*")}${name[l - 1]}@${domain}`;
+    } else {
+      return `${name[0]}${new Array(l).join("*")}@${domain}`;
+    }
   }
 };
 
@@ -112,7 +129,7 @@ export const verifyAuthorization = (
     req.headers?.Authorization) as string;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
-    sendError.unauthorizationError(
+    sendError.unauthenticatedError(
       errorMessage || "Missing valid authorization headers"
     );
   }
@@ -167,4 +184,86 @@ export const sum = (...args: number[]) => {
     (accumulator, currentValue) => accumulator + currentValue,
     0
   );
+};
+
+/** Generates and returns an object whose keys in number represent ***time*** in `hour` and values expressed in `milliseconds`
+ * @description Ranges from 1 to 24 ***hours***
+ */
+export const generateHours = (): TimeInMilliseconds<Hours> => {
+  const hours: TimeInMilliseconds<Hours> = {} as TimeInMilliseconds<Hours>;
+  for (let i = 1; i <= 24; i++) {
+    hours[i as keyof typeof hours] = i * 60 * 60 * 1000; // Convert hours to milliseconds
+  }
+  return hours;
+};
+
+/** Generates and returns an object whose keys in number represent ***time*** in `day` and values expressed in `milliseconds`
+ * @description Ranges from 1 to 7 ***days***
+ */
+export const generateDays = (): TimeInMilliseconds<Days> => {
+  const days: TimeInMilliseconds<Days> = {} as TimeInMilliseconds<Days>;
+  for (let i = 1; i <= 24; i++) {
+    days[i as keyof typeof days] = i * 24 * 60 * 60 * 1000; // Convert days to milliseconds
+  }
+  return days;
+};
+
+/** Generates and returns an object whose keys in number represent ***time*** in `minute` and values expressed in `milliseconds`
+ * @description Ranges from 1 to 60 ***minutes***
+ */
+export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
+  const minutes: TimeInMilliseconds<Minutes> =
+    {} as TimeInMilliseconds<Minutes>;
+  for (let i = 1; i <= 24; i++) {
+    minutes[i as keyof typeof minutes] = i * 24 * 60 * 60 * 1000; // Convert minutes to milliseconds
+  }
+  return minutes;
+};
+
+/** Generates unique `uuid` with default length of 10 */
+export const generateId = (length: number = 10) => {
+  const { randomUUID } = new ShortUniqueId();
+
+  return randomUUID(length);
+};
+
+/** Checks if a mongoose model is registered. This is especially useful before `populate` is used for a path on a model */
+export const isModelRegistered = (model: string) =>
+  mongoose.modelNames().includes(model);
+
+/**
+ * Converts time intervals (in milliseconds) into their equivalent in `days`, `hours`, and `minutes`. When `context` is `true`, it returns just a single string summary of the converted equivalent.
+ * @param interval in ***milliseconds***
+ * @param options
+ * @example
+ * const { days, hours, minutes} = getInterval(86400000)
+ * console.log("Days: " days ) // Days: 1
+ * console.log("Hours: " hours ) // Hours: 24
+ * console.log("Minutes: " minutes ) // Minutes: 1440
+ *
+ * Whereas:
+ * const info = getInterval(86400000, { context: true })
+ * console.log("Info: " info ) // Info: 1 day(s)
+ */
+export const getInterval = (
+  interval: string | number,
+  options?: { context?: boolean }
+) => {
+  const ms = typeof interval === "string" ? parseInt(interval) : interval;
+  if (isNaN(ms))
+    throw new Error(
+      `Received argument ${interval} cannot be converted to a number`
+    );
+
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+
+  if (options?.context) {
+    if (days >= 1) return `${days} day(s)`;
+    if (days < 1 && hours < 1) return `${minutes} minute(s)`;
+    if (days < 1 && hours > 1) return `${hours} hour(s)`;
+  }
+
+  return { days, hours, minutes };
 };

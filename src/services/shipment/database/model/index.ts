@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { isEmail } from "validator";
 
-import { IShipment, IShipmentModel } from "../interface";
+import { IShipment, IShipmentModel } from "..";
 import {
   allowedPaymentMethods,
   allowedShipmentStati,
@@ -165,20 +165,12 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         type: String,
         trim: true,
         required: [true, "Country is required"],
-        enum: {
-          values: supported_countries,
-          message: "Unsupported",
-        },
       },
 
       state: {
         type: String,
         required: [true, "State of residence is required"],
         trim: true,
-        enum: {
-          values: ng_states,
-          message: "Select a state in Nigeria",
-        },
       },
     },
 
@@ -207,20 +199,12 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         type: String,
         trim: true,
         required: [true, "Country is required"],
-        enum: {
-          values: supported_countries,
-          message: "Unsupported",
-        },
       },
 
       state: {
         type: String,
         required: [true, "State of residence is required"],
         trim: true,
-        enum: {
-          values: ng_states,
-          message: "Select a state in Nigeria",
-        },
       },
     },
 
@@ -237,14 +221,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       trim: true,
     },
 
-    events: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Shipment-Event",
-        autopopulate: true,
-      },
-    ],
-
     terms_of_service: {
       type: Boolean,
       default: false,
@@ -258,22 +234,13 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
   }
 );
 
-// plugin
-shipmentSchema.plugin(require("mongoose-autopopulate"));
-
-// middlewares
-shipmentSchema.post("findOneAndDelete", async function (doc) {
-  // cascade-delete all documents associated with a shipment
-  await mongoose.model("Shipment-Event").deleteMany({ belongsTo: doc._id });
-});
-
 // Indexing the doc for quick fetch
 shipmentSchema.index({ tracking_number: 1 });
 shipmentSchema.index({ createdBy: 1 });
 
 // Schema statics
-shipmentSchema.statics.findByCreator = async function (createdBy) {
-  return await this.findOne({ createdBy });
+shipmentSchema.statics.findByCreator = async function (owner) {
+  return await this.find({ owner });
 };
 
 export const Shipment = mongoose.model<IShipment, IShipmentModel>(

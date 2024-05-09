@@ -1,4 +1,5 @@
 import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { AccountTypes } from "../../../../types";
 
 /** Interface describing te `Report` schema */
 export interface IReport {
@@ -6,7 +7,7 @@ export interface IReport {
   message: string;
 
   /** User that made the report */
-  reportedBy: ObjectId;
+  reportedBy: { id: string; account_type: AccountTypes };
 
   /** Rider who was reported */
   reportee: ObjectId;
@@ -14,9 +15,6 @@ export interface IReport {
 
 /** Interface describing the `Report` model and associated custom static methods */
 export interface IReportModel extends Model<IReport> {
-  /** finds all report by the reporter */
-  findAllByReporter(reportedBy: string): Promise<HydratedDocument<IReport>>[];
-
   /** finds all report by the reportee */
   findAllByReportee(reportee: string): Promise<HydratedDocument<IReport>>[];
 }

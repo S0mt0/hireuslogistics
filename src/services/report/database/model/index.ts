@@ -1,7 +1,9 @@
 import mongoose from "mongoose";
 
-import { IReport, IReportModel } from "../../../report/database/interface";
-import { transformSchema } from "../../../../library";
+import { IReport, IReportModel } from "..";
+
+import { isModelRegistered, transformSchema } from "../../../../library";
+import { accountsList } from "../../../../config";
 
 const reportSchema = new mongoose.Schema<IReport, IReportModel>(
   {
@@ -12,13 +14,18 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
     },
 
     reportedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      id: { type: String, required: true },
+      account_type: {
+        type: String,
+        required: true,
+        enum: accountsList,
+      },
     },
 
     reportee: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
+      autopopulate: { select: "fullName email phone avatar" },
     },
   },
 
@@ -29,10 +36,10 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
   }
 );
 
-// Schema statics
-reportSchema.statics.findByReporter = async function (reportedBy) {
-  return await this.find({ reportedBy });
-};
+// Apply autopopulate plugin only if "Vendor" model is registered
+if (isModelRegistered("Rider")) {
+  reportSchema.plugin(require("mongoose-autopopulate"));
+}
 
 reportSchema.statics.findAllByReportee = async function (reportee) {
   return await this.find({ reportee });

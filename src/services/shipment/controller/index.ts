@@ -115,56 +115,6 @@ export class ShipmentController {
       data: { nbHits: all_shipment.length, all_shipment },
     });
   };
-
-  /**
-   * Adds new events to a shipment
-   * @route {POST} /api/v1/shipment/:id/event
-   * @access protected
-   */
-  public addShipmentEvent = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-    const { shipmentId } = req.params;
-
-    if (!shipmentId) sendError.notfoundError("Missing shipment id");
-
-    const event = await this.service.createEvent({
-      shipmentId,
-      data: { ...req.body, belongsTo: shipmentId },
-      userId,
-    });
-
-    return res.status(status.CREATED).json({
-      success: true,
-      message: "Event created successfully",
-      data: { event },
-    });
-  };
-
-  /**
-   * Updates a shipment's event
-   * @route {PATCH} /api/v1/shipment/:shipmentId/event/:eventId
-   * @access protected
-   */
-  public updateShipmentEvent = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-    const { shipmentId, eventId } = req.params;
-
-    if (!shipmentId) sendError.notfoundError("Missing shipment id");
-    if (!eventId) sendError.notfoundError("Missing event id");
-
-    const event = await this.service.updateEvent({
-      shipmentId,
-      data: req.body,
-      userId,
-      eventId,
-    });
-
-    return res.status(status.CREATED).json({
-      success: true,
-      message: "Event updated successfully",
-      data: { event },
-    });
-  };
 }
 
 /** Class containing all shipment routes handlers */

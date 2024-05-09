@@ -5,7 +5,11 @@ import jwt from "jsonwebtoken";
 
 import { ICompany, ICompanyModel } from "..";
 
-import { getRandomNumbers, transformSchema } from "../../../../library";
+import {
+  getRandomNumbers,
+  isModelRegistered,
+  transformSchema,
+} from "../../../../library";
 import { envs } from "../../../../config";
 
 const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
@@ -60,7 +64,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Rider",
-        autopopulate: true,
+        autopopulate: isModelRegistered("Rider"),
       },
     ],
 
@@ -92,14 +96,8 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "verified_email",
       "terms_of_service",
       "password",
-      "account_type",
     ]),
-    toJSON: transformSchema([
-      "verified_email",
-      "terms_of_service",
-      "password",
-      "account_type",
-    ]),
+    toJSON: transformSchema(["verified_email", "terms_of_service", "password"]),
   }
 );
 
@@ -123,7 +121,11 @@ companySchema.post("findOneAndDelete", async function (doc) {
 
 // Schema statics
 companySchema.statics.findByEmail = async function (email) {
-  return await this.findOne({ contact: { email } });
+  return await this.findOne({ "contact.email": email });
+};
+
+companySchema.statics.findByCompanyName = async function (name) {
+  return await this.findOne({ company_name: name });
 };
 
 companySchema.statics.findAllByStatus = async function (status) {

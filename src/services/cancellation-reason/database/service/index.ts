@@ -1,7 +1,9 @@
 import { ICancellationReason, ICancellationReasonModel } from "../interface";
-import { sendError } from "../../../../library";
 import { CancellationReason } from "../model";
+
 import { ShipmentService } from "../../../shipment/database/service";
+
+import { sendError } from "../../../../library";
 
 /**
  * CancellationReason Service Class.
@@ -16,21 +18,15 @@ export class CancellationReasonService extends ShipmentService {
   }
 
   /** Adds a shipment cancellation reason document to the database */
-  public async addReason({
-    data,
-    userId,
-  }: {
-    data: ICancellationReason;
-    userId?: string;
-  }) {
+  public async addReason({ data, userId }: { data: any; userId?: string }) {
     const shipment = await this.findShipment({
-      shipmentId: data.shipment as unknown as string,
+      shipmentId: data.shipment,
       userId,
     });
 
     if (shipment.status === "cancelled")
-      sendError.BadRequestError(
-        "This shipment is already cancelled and your reason submitted"
+      sendError.duplicateRequestError(
+        "This shipment has been cancelled and your reason submitted"
       );
 
     const reason = await this.reasonModel.create(data);
@@ -47,7 +43,5 @@ export class CancellationReasonService extends ShipmentService {
   // Note: after a shipment has been cancelled and reason submitted, there won't be any need to update the reasons further. This information is simply for analytics purposes.
 }
 
-/**
- * Instance of the CancellationReasonService class used to handle cancellationReason-related database queries
- */
+/** Instance of the CancellationReasonService class used to handle cancellationReason-related database queries */
 export const cancellationReasonService = new CancellationReasonService();
