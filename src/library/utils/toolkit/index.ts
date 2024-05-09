@@ -2,7 +2,13 @@ import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 
 import { envs } from "../../../config";
-import { CustomRequest } from "../../../types";
+import {
+  CustomRequest,
+  Days,
+  Hours,
+  Minutes,
+  TimeInMilliseconds,
+} from "../../../types";
 import { sendError } from "../../../library/errors";
 
 /**
@@ -113,7 +119,7 @@ export const verifyAuthorization = (
     req.headers?.Authorization) as string;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
-    sendError.unauthorizationError(
+    sendError.unauthenticatedError(
       errorMessage || "Missing valid authorization headers"
     );
   }
@@ -168,4 +174,45 @@ export const sum = (...args: number[]) => {
     (accumulator, currentValue) => accumulator + currentValue,
     0
   );
+};
+
+/** Generates and returns an object whose keys in number represent ***time*** in `hour` and values expressed in `milliseconds`
+ * @description Ranges from 1 to 24 ***hours***
+ */
+export const generateHours = (): TimeInMilliseconds<Hours> => {
+  const hours: TimeInMilliseconds<Hours> = {} as TimeInMilliseconds<Hours>;
+  for (let i = 1; i <= 24; i++) {
+    hours[i as keyof typeof hours] = i * 60 * 60 * 1000; // Convert hours to milliseconds
+  }
+  return hours;
+};
+
+/** Generates and returns an object whose keys in number represent ***time*** in `day` and values expressed in `milliseconds`
+ * @description Ranges from 1 to 7 ***days***
+ */
+export const generateDays = (): TimeInMilliseconds<Days> => {
+  const days: TimeInMilliseconds<Days> = {} as TimeInMilliseconds<Days>;
+  for (let i = 1; i <= 24; i++) {
+    days[i as keyof typeof days] = i * 24 * 60 * 60 * 1000; // Convert days to milliseconds
+  }
+  return days;
+};
+
+/** Generates and returns an object whose keys in number represent ***time*** in `minute` and values expressed in `milliseconds`
+ * @description Ranges from 1 to 60 ***minutes***
+ */
+export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
+  const minutes: TimeInMilliseconds<Minutes> =
+    {} as TimeInMilliseconds<Minutes>;
+  for (let i = 1; i <= 24; i++) {
+    minutes[i as keyof typeof minutes] = i * 24 * 60 * 60 * 1000; // Convert minutes to milliseconds
+  }
+  return minutes;
+};
+
+/** Generates unique `uuid` with default length of 10 */
+export const generateId = (length: number = 10) => {
+  const { randomUUID } = new ShortUniqueId();
+
+  return randomUUID(length);
 };

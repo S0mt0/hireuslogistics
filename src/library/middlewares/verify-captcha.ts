@@ -2,26 +2,23 @@ import { StatusCodes as status } from "http-status-codes";
 import { NextFunction, Response } from "express";
 
 import { CustomRequest } from "../../types";
+import { sendError } from "../../library/errors";
 
 export const verifyRecaptcha = async (
   req: CustomRequest,
-  res: Response,
+  _: Response,
   next: NextFunction
 ) => {
   if (process.env.NODE_ENV === "production") {
     // captcha key
     const { RECAPTCHA_SERVER_KEY } = process.env;
 
-    // check if captcha token is available
-    if (!req.headers.grecaptcha) {
-      return res.status(status.UNAUTHORIZED).json({
-        status: false,
-        message: "Please, provide a valid captcha token",
-      });
-    }
-
     // human key
-    const humanKey = req.headers.grecaptcha;
+    const humanKey = req.headers?.grecaptcha;
+
+    // check if captcha token is available
+    if (!humanKey)
+      sendError.unauthenticatedError("Please, provide a valid captcha token");
 
     // Validate Human
     const isHuman = await fetch(
@@ -37,24 +34,13 @@ export const verifyRecaptcha = async (
     )
       .then((res) => res.json())
       .then((json: any) => json?.success)
-      .catch(() =>
-        res.status(status.UNAUTHORIZED).json({
-          status: false,
-          message: "Unauthorized captcha token",
-        })
-      );
-
-    if (humanKey === null || !isHuman) {
-      return res.status(status.UNAUTHORIZED).json({
-        status: false,
-        message: "Unauthorized captcha token",
+      .catch(() => {
+        sendError.unauthorizationError("Invalid captcha token");
       });
-    }
 
     // The code below will run only after the reCAPTCHA is succesfully validated.
     next();
-  } else {
-    // The code (next function) below will run only if in development environment
-    next();
   }
+
+  next();
 };

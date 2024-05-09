@@ -1,3 +1,5 @@
+import { generateDays, generateHours, generateMinutes } from "../../library";
+
 /** Shipment price rates */
 export const shipmentCosts = {
   COST_PER_MILE: 1000,
@@ -46,3 +48,10 @@ export const accounts = {
 
 /** List of account types */
 export const accountsList = ["admin", "personal", "vendor", "company"];
+
+/** Time in `minute`, ` hour` and `day` expressed in `milliseconds` */
+export const timeIn = {
+  minutes: generateMinutes(),
+  hours: generateHours(),
+  days: generateDays(),
+};

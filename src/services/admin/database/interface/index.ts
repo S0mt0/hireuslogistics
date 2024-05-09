@@ -1,7 +1,6 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
-import { AddressDoc } from "../../../address/interface";
-import { AccountTypes, TUserRoles } from "../../../../types";
+import { AccountTypes, IAddress, TUserRoles } from "../../../../types";
 
 /** Interface describing a `Admin` account schema */
 export interface IAdmin {
@@ -39,7 +38,7 @@ export interface IAdmin {
   bio: string;
 
   /** Array of addresses associated with an admin user */
-  addresses: AddressDoc[];
+  addresses: IAddress[];
 }
 
 export interface Virtuals {

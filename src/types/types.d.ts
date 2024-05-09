@@ -113,3 +113,122 @@ export type TUserRoles =
   | "marketer"
   | "cro"
   | "user";
+
+type Minutes =
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18
+  | 19
+  | 20
+  | 21
+  | 22
+  | 23
+  | 24
+  | 25
+  | 26
+  | 27
+  | 28
+  | 29
+  | 30
+  | 31
+  | 32
+  | 33
+  | 34
+  | 35
+  | 36
+  | 37
+  | 38
+  | 39
+  | 40
+  | 41
+  | 42
+  | 43
+  | 44
+  | 45
+  | 46
+  | 47
+  | 48
+  | 49
+  | 50
+  | 51
+  | 52
+  | 53
+  | 54
+  | 55
+  | 56
+  | 57
+  | 58
+  | 59
+  | 60;
+
+type Hours =
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18
+  | 19
+  | 20
+  | 21
+  | 22
+  | 23
+  | 24;
+
+type Days = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+type TimeInMilliseconds<T extends string | number | symbol> = {
+  [key in T]: number;
+};
+
+export interface IAddress {
+  /** Country located */
+  country: string;
+
+  /** State located */
+  state: string;
+
+  /** Plain text name or label of address
+   * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
+   */
+  name: string;
+
+  /** Location with coordinates */
+  location: { type: string; coordinates: [number, number] };
+
+  /** Latitude */
+  latitude: number;
+
+  /** Longitude */
+  longitude: number;
+
+  /** Unique Id of address */
+  id: string;
+}

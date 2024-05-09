@@ -94,7 +94,7 @@ export const SignUpDataSchema = Joi.object({
     otherwise: Joi.optional(),
   }),
 
-  company_name: Joi.string().when("account_type", {
+  company_name: Joi.string().min(5).when("account_type", {
     is: accounts.COMPANY,
     then: Joi.required(),
 
@@ -110,10 +110,16 @@ export const SignUpDataSchema = Joi.object({
       city: Joi.string().required(),
 
       postal_code: Joi.string().required(),
+      state: Joi.string().required(),
       name: Joi.string(),
-    }),
+    }).required(),
   }).when("account_type", {
     is: accounts.COMPANY,
+    then: Joi.required(),
+  }),
+
+  stateOfResidence: Joi.string().when("account_type", {
+    is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR),
     then: Joi.required(),
 
     otherwise: Joi.optional(),

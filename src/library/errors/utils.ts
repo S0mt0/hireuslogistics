@@ -2,21 +2,19 @@ import { ErrorData } from "../../types";
 import { error } from ".";
 
 /**
- * User is not authenticated, and therefore needs to register and log in
+ * This status code indicates that the request has not been applied because it lacks valid authentication  credentials for the target resource. This is typically used when the request requires user authentication, and the user has not provided proper authentication credentials (such as a token).
  * @param message
  * @param data
- * @statusCode 401
+ * @statusCode 401 Unauthorized
  */
 export const unauthenticatedError = (message?: string, data?: ErrorData) => {
   throw new error.AuthenticationError(message, data);
 };
 
-/**
- * Though the user has been authenticated (i.e they have been registered in the database), they don't have access right to the content
- * @example Admin-only access, or user is not logged in.
+/** Informs the client that authentication was successful but access to the resource is not allowed due to insufficient permissions or an invalid token.
  * @param message
  * @param data
- * @statusCode 403
+ * @statusCode 403 Forbidden
  */
 export const unauthorizationError = (message?: string, data?: ErrorData) => {
   throw new error.AuthorizationError(message, data);

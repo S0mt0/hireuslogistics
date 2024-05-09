@@ -16,6 +16,11 @@ export class CustomError extends Error {
     public code?: string | number
   ) {
     super(message);
+
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, CustomError);
+    }
+
     this.statusCode = statusCode;
     this.code = code;
 
