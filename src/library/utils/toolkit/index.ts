@@ -23,6 +23,10 @@ export const removeSchemaProps = (schemaProps: string[]) => {
       schemaProps.forEach((prop) => delete ret[prop]);
     }
 
+    // if (ret?.products && !ret.products.length) delete ret.products;
+    // if (ret?.addresses && !ret.addresses.length) delete ret.addresses;
+    // if (ret?.riders && !ret.riders.length) delete ret.riders;
+
     delete ret.id;
     delete ret.__v;
 
@@ -60,7 +64,7 @@ export const verifyJwtToken = (
   } catch (err) {
     let message = "Invalid Token.";
 
-    if (err.message.includes("expired")) {
+    if (err.message?.toLowerCase()?.includes("expired")) {
       message = "Token Expired.";
     }
 

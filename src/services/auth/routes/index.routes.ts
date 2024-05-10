@@ -41,7 +41,7 @@ export default (router: Router) => {
   router.get("/auth/email/resend-code", controller.resendEmailVerificationCode);
 
   // password-reset
-  router.post(
+  router.put(
     "/auth/reset-password",
     validate(_.NewPasswordSchema),
     controller.resetPassword

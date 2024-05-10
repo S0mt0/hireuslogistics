@@ -8,13 +8,10 @@ import { AdminAccService, adminAccService } from "../../admin";
 
 import {
   Email,
-  emailVerificationResendTemplate,
-  emailVerificationTemplate,
-  newPasswordSuccessTemplate,
   obscureEmail,
-  resetPasswordTemplate,
   sendError,
   verifyAuthorization,
+  template,
 } from "../../../library";
 
 import { accounts } from "../../../config";
@@ -120,7 +117,7 @@ class AuthController {
     }
 
     if (this.session.account_type === accounts.COMPANY) {
-      const mailOptions = emailVerificationTemplate(
+      const mailOptions = template.company.emailVerificationCompanyTemplate(
         this.session.company_name,
         this.code
       );
@@ -130,7 +127,7 @@ class AuthController {
         to: this.session.contact.email,
       });
     } else {
-      const mailOptions = emailVerificationTemplate(
+      const mailOptions = template.others.emailVerificationTemplate(
         this.session.fullName,
         this.code
       );
@@ -267,7 +264,7 @@ class AuthController {
         this.session.createEmailVerificationToken();
 
       if (this.session.account_type === accounts.COMPANY) {
-        const mailOptions = emailVerificationResendTemplate(
+        const mailOptions = template.company.emailVerificationCompanyTemplate(
           this.session.company_name,
           code
         );
@@ -277,7 +274,7 @@ class AuthController {
           to: email,
         });
       } else {
-        const mailOptions = emailVerificationResendTemplate(
+        const mailOptions = template.others.emailVerificationResendTemplate(
           this.session.fullName,
           code
         );
@@ -289,9 +286,9 @@ class AuthController {
       }
 
       res.setHeader("Authorization", token);
-      return res.status(status.UNAUTHORIZED).json({
+      return res.status(status.FORBIDDEN).json({
         success: false,
-        message: `Your email has not been verified. Use the code that was sent to ${obscureEmail(this.session.email || this.session.contact.email)}.`,
+        message: `Your email has not been verified. Use the code that was sent to ${obscureEmail(this.session.email || this.session.contact.email)}`,
       });
     }
 
@@ -357,8 +354,7 @@ class AuthController {
     }
 
     if (this.session.account_type === accounts.COMPANY) {
-      const mailOptions = resetPasswordTemplate(
-        this.session.company_name,
+      const mailOptions = template.company.resetPasswordCompanyTemplate(
         this.code
       );
 
@@ -367,7 +363,7 @@ class AuthController {
         to: this.session.contact.email,
       });
     } else {
-      const mailOptions = resetPasswordTemplate(
+      const mailOptions = template.others.resetPasswordTemplate(
         this.session.fullName,
         this.code
       );
@@ -449,7 +445,7 @@ class AuthController {
 
   /**
    * Handles resetting forgotten password
-   * @route {POST} /api/v1/auth/reset-password
+   * @route {PUT} /api/v1/auth/reset-password
    * @access public
    */
   public resetPassword = async (req: CustomRequest, res: Response) => {
@@ -506,14 +502,18 @@ class AuthController {
     }
 
     if (this.session.account_type === accounts.COMPANY) {
-      const mailOptions = newPasswordSuccessTemplate(this.session.company_name);
+      const mailOptions = template.company.newPasswordSuccessCompanyTemplate(
+        this.session.company_name
+      );
 
       await this.mail.viaNodemailer({
         ...mailOptions,
         to: this.session.contact.email,
       });
     } else {
-      const mailOptions = newPasswordSuccessTemplate(this.session.fullName);
+      const mailOptions = template.others.newPasswordSuccessTemplate(
+        this.session.fullName
+      );
 
       await this.mail.viaNodemailer({ ...mailOptions, to: this.session.email });
     }
@@ -597,8 +597,7 @@ class AuthController {
     }
 
     if (this.session.account_type === accounts.COMPANY) {
-      const mailOptions = resetPasswordTemplate(
-        this.session.company_name,
+      const mailOptions = template.company.resetPasswordCompanyTemplate(
         this.code
       );
 
@@ -607,7 +606,7 @@ class AuthController {
         to: this.session.contact.email,
       });
     } else {
-      const mailOptions = resetPasswordTemplate(
+      const mailOptions = template.others.resetPasswordTemplate(
         this.session.fullName,
         this.code
       );
@@ -696,7 +695,7 @@ class AuthController {
     }
 
     if (this.session.account_type === accounts.COMPANY) {
-      const mailOptions = emailVerificationResendTemplate(
+      const mailOptions = template.company.emailVerificationCompanyTemplate(
         this.session.company_name,
         this.code
       );
@@ -706,7 +705,7 @@ class AuthController {
         to: this.session.contact.email,
       });
     } else {
-      const mailOptions = resetPasswordTemplate(
+      const mailOptions = template.others.emailVerificationResendTemplate(
         this.session.fullName,
         this.code
       );

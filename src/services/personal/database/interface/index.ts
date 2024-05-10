@@ -64,7 +64,7 @@ export interface IPersonalMethods {
   createAccessToken: (expiresAt?: number) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `token` `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
-   * @param expiresAt The lifespan of the code generated. Defaults 15. Example: 1 = 1 minute, 15 = 15 minutes
+   * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
    */
   createResetPasswordToken: (
     maxLength?: number,
@@ -78,7 +78,7 @@ export interface IPersonalMethods {
   };
 
   /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, and `account_type`, properties which is required to be sent along when there's a request to verify a user's email
-   * @param expiresAt The lifespan of the code generated. Defaults 15. Example: 1 = 1 minute, 15 = 15 minutes
+   * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
    */
   createEmailVerificationToken: (
     maxLength?: number,

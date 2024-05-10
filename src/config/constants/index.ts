@@ -58,3 +58,6 @@ export const timeIn = {
   /** Time in `days` expressed in `milliseconds` */
   days: generateDays(),
 };
+
+/** string => `account_type` */
+export const account_type = "account_type";

@@ -34,7 +34,7 @@ export class VendorAccService {
   public async authenticateEmail(data: any) {
     const foundAccount = await this.findByEmail(data?.email);
 
-    if (data?.verification_code !== data?.code)
+    if (data?.verification_code.toString() !== data?.code.toString())
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
@@ -88,7 +88,7 @@ export class VendorAccService {
   public async verifyPasswordResetCode(data: any) {
     const foundAccount = await this.findByEmail(data.email);
 
-    if (data.password_reset_code !== data.code)
+    if (data.password_reset_code.toString() !== data.code.toString())
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
