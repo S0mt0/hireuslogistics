@@ -36,6 +36,14 @@ paths:
         - Authentication
       description: Verifies email after sign up.
       summary: Email Verification
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
       produces:
         - application/json
       parameters:
@@ -59,6 +67,36 @@ paths:
           description: NotFound  - User was not found
         "401":
           description: Unauthorized  - Unauthenticated [missing valid authorization header]
+        "500":
+          description: Internal Server Error
+  /api/v1/auth/email/resend-code:
+    get:
+      tags:
+        - Authentication
+      summary: Resends email verification code
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Ok - Email verification code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "403":
+          description: Forbidden  - Unauthorized
+        "401":
+          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+        "404":
+          description: NotFound  - User was not found
         "500":
           description: Internal Server Error
   /api/v1/auth/login:
@@ -113,6 +151,115 @@ paths:
           description: BadRequest - Failed schema validation
         "404":
           description: NotFound  - User was not found
+        "500":
+          description: Internal Server Error
+  /api/v1/auth/password/resend-code:
+    get:
+      tags:
+        - Authentication
+      description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
+      summary: Resends password reset code
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Ok - Password reset code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "403":
+          description: Forbidden  - Unauthorized
+        "401":
+          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+        "404":
+          description: NotFound  - User was not found
+        "500":
+          description: Internal Server Error
+  /api/v1/auth/verify-password-reset-code:
+    post:
+      tags:
+        - Authentication
+      description: Handles verification of password reset code
+      summary: Verifies password reset code
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/verifyPasswordResetCode"
+      responses:
+        "200":
+          description: Ok - Verification successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: BadRequest - Failed schema validation
+        "404":
+          description: NotFound  - User was not found
+        "403":
+          description: Forbidden  - Unauthorized
+        "401":
+          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+        "500":
+          description: Internal Server Error
+  /api/v1/auth/reset-password:
+    put:
+      tags:
+        - Authentication
+      description: Handles resetting password after is was forgotten
+      summary: Resets forgotten password
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/resetPassword"
+      responses:
+        "200":
+          description: Ok - Password reset successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: BadRequest - Failed schema validation
+        "404":
+          description: NotFound  - User was not found
+        "403":
+          description: Forbidden  - Unauthorized
+        "401":
+          description: Unauthorized  - Unauthenticated [missing valid authorization header]
         "500":
           description: Internal Server Error
 
@@ -188,6 +335,15 @@ definitions:
       password:
         type: string
         required: true
+  resetPassword:
+    type: object
+    properties:
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
   forgotPassword:
     type: object
     properties:
@@ -201,5 +357,11 @@ definitions:
     type: object
     properties:
       verification_code:
+        type: string
+        required: true
+  verifyPasswordResetCode:
+    type: object
+    properties:
+      password_reset_code:
         type: string
         required: true

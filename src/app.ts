@@ -11,7 +11,6 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
-import YAML from "yamljs";
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
@@ -29,7 +28,6 @@ initializeCloudinary();
 
 const app = express();
 const PORT = envs.port || 5000;
-// const swaggarDocs = YAML.load("./src/library/docs/swagger.yaml");
 
 if (envs.env === "production") {
   app.use(cors(corsOptions));

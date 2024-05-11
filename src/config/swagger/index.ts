@@ -8,6 +8,11 @@ const description = fs
   .readFileSync("src/library/docs/description.md")
   .toString();
 
+const baseUrl =
+  envs.env === "development"
+    ? `http://localhost:${envs.port}/api/v1`
+    : `https://localhost:${envs.port}/api/v1`;
+
 const swagger: Options = {
   swaggerDefinition: {
     info: {
@@ -21,7 +26,7 @@ const swagger: Options = {
         url: "http://www.apache.org/licenses/LICENSE-2.0.html",
       },
     },
-    tags: [{ name: "Authentication" }],
+    schemes: ["http", "https"],
   },
   apis: ["./src/library/docs/*/*.yml", "./src/library/docs/*.yml"],
 };
