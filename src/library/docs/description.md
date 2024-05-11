@@ -1,8 +1,1 @@
-This is the first version of the HireUs Logistics API server. It is a sister server to the HireUs Ng server.
-
-### Test Login Credentials:
-
-```
-Email: sewkito@gmail.com
-Password: Verystrongsecret123!
-```
+HireUs Logistics is a platform designed to reduce the stress and difficulties associated with accessing reliable intra-national and intra-state courier services by bringing together trusted courier companies, vendors, and customers, all within Nigeria.

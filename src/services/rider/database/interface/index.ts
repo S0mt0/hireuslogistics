@@ -106,7 +106,7 @@ export interface IRider {
   /** Brief summary of a rider's total income and total completed shipment deliveries */
   analytics: Analytics;
 
-  /** Array of reviews associated with a rider */
+  /** List of reviews associated with a rider */
   reviews: ReviewDoc[];
 }
 
@@ -123,9 +123,12 @@ export interface IRiderMethods {
   /** Creates and returns a `jwt` access token encoded with `userId`, `roles`, and `account_type` properties */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, `account_type` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, `account_type` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
+   * @param maxLength The maximum length of the code generated. Defaults to 4
+   * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
+   */
   createResetPasswordToken: (
-    length?: number,
+    maxLength?: number,
     expiresAt?: number
   ) => {
     code: number;
@@ -135,8 +138,14 @@ export interface IRiderMethods {
     account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type` and `token` properties which is required to be sent along when there's a request to verify a rider's email */
-  createEmailVerificationToken: (maxLength?: number) => {
+  /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type` and `token` properties which is required to be sent along when there's a request to verify a rider's email
+   * @param maxLength The maximum length of the code generated. Defaults to 4
+   * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
+   */
+  createEmailVerificationToken: (
+    maxLength?: number,
+    expiresAt?: number
+  ) => {
     code: number;
     token: string;
     email: string;

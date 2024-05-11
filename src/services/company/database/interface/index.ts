@@ -1,6 +1,6 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
-import { RiderDoc } from "../../../rider/database/interface";
+import { RiderDoc } from "../../../rider/database";
 import { Contact, AccountTypes, TUserRoles } from "../../../../types";
 
 /** Interface describing the `Company` schema */

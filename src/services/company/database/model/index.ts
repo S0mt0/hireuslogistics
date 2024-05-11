@@ -18,7 +18,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       type: String,
       required: [true, "Company name is required"],
       trim: true,
-      minlength: 5,
+      minlength: 4,
       unique: true,
     },
 
@@ -46,7 +46,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
         postal_code: { type: String, required: true, trim: true },
 
-        name: { type: String, required: true, trim: true },
+        name: String,
       },
     },
 

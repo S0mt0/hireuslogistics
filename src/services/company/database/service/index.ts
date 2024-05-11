@@ -46,14 +46,9 @@ export class CompanyAccService {
 
   /** Authenticates user email */
   public async authenticateEmail(data: any) {
-    const foundAccount = await this.companyAccModel.findByEmail(data?.email);
+    const foundAccount = await this.findByEmail(data?.email);
 
-    if (!foundAccount)
-      sendError.notfoundError(
-        "Sorry, we could not find this user in our database."
-      );
-
-    if (+data?.verification_code !== +data?.code)
+    if (data?.verification_code.toString() !== data?.code.toString())
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
@@ -94,8 +89,8 @@ export class CompanyAccService {
     const foundAccount = await this.companyAccModel.findByEmail(email);
 
     if (!foundAccount)
-      sendError.BadRequestError(
-        "Oops! It seems like that email is not registered with us. Try again."
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database."
       );
 
     return foundAccount;
@@ -107,12 +102,7 @@ export class CompanyAccService {
   public async verifyPasswordResetCode(data: any) {
     const foundAccount = await this.findByEmail(data.email);
 
-    if (!foundAccount)
-      sendError.unauthorizationError(
-        "Oops! It seems like that email is not registered with us. Try again."
-      );
-
-    if (+data.password_reset_code !== +data.code)
+    if (data.password_reset_code.toString() !== data.code.toString())
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
