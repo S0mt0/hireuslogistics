@@ -11,7 +11,6 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
-import YAML from "yamljs";
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
@@ -29,7 +28,6 @@ initializeCloudinary();
 
 const app = express();
 const PORT = envs.port || 5000;
-// const swaggarDocs = YAML.load("./src/library/docs/swagger.yaml");
 
 if (envs.env === "production") {
   app.use(cors(corsOptions));
@@ -81,19 +79,19 @@ process.on("uncaughtException", (err) => {
 });
 
 /** Start Server only after successful connection to database */
-// const startServer = async () => {
-//   try {
-//     await connect(process.env.DB_URL!, { autoIndex: false });
-//     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
-//   } catch (error) {
-//     console.log("Something went wrong, please try again: ", error);
-//   }
-// };
+const startServer = async () => {
+  try {
+    await connect(process.env.DB_URL!, { autoIndex: false });
+    app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+  } catch (error) {
+    console.log("Something went wrong, please try again: ", error);
+  }
+};
 
 // Asynchronous error handler
 app.use(errorHandler);
 
-// startServer();
+startServer();
 
 // Quick connection to server without database
-app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+// app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
