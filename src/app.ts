@@ -81,19 +81,19 @@ process.on("uncaughtException", (err) => {
 });
 
 /** Start Server only after successful connection to database */
-// const startServer = async () => {
-//   try {
-//     await connect(process.env.DB_URL!, { autoIndex: false });
-//     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
-//   } catch (error) {
-//     console.log("Something went wrong, please try again: ", error);
-//   }
-// };
+const startServer = async () => {
+  try {
+    await connect(process.env.DB_URL!, { autoIndex: false });
+    app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+  } catch (error) {
+    console.log("Something went wrong, please try again: ", error);
+  }
+};
 
 // Asynchronous error handler
 app.use(errorHandler);
 
-// startServer();
+startServer();
 
 // Quick connection to server without database
-app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+// app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
