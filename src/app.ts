@@ -44,15 +44,22 @@ app.use(helmet());
 app.use(compression());
 app.use(cookieParser());
 app.use(mongoSanitize());
+// Serve static files from the 'public' folder
+app.use(express.static(path.join(__dirname, "/public")));
 
 // Load app routes and handlers
+app.get("/api/v1/doc/auth-schema(.html)?", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "auth-schema.html"));
+});
+
 app.use(
-  "/api/v1/doc",
+  "/api/v1/doc(.html)?",
   swaggerUi.serve,
   swaggerUi.setup(swagger.config, {
     customCss: ".swagger-ui .topbar { display: none }",
   })
 );
+
 app.use("/api/v1", router());
 
 // Handle synchronous errors
@@ -60,7 +67,7 @@ process.on("uncaughtException", (err) => {
   // Log error only in development environment
   envs.env === "development" &&
     console.log(
-      "[API UNCAUGHTEXCEPTIONS]: ",
+      "[API UNCAUGHTEXCEPTION ERROR]: ",
       err.message,
       "\n\nERROR STACK: ",
       err.stack,

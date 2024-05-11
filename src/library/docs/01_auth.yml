@@ -5,7 +5,7 @@ paths:
         - Authentication
       description: This endpoint handles authentication requests including signup, login, email verification, and password reset etc, for "admin", "company", "personal", and "vendor" accounts, hence registration payload schema varies accross these account types. NOTE - below is just an object representation of all properties for ALL accounts.
       externalDocs:
-        description: Find out more information about specific required properties for the different account types
+        description: Learn more about specific required properties for the different account types
         url: http://localhost:8000/api/v1/doc/auth-schema
       summary: Register new account
       produces:
@@ -24,7 +24,7 @@ paths:
               schema:
                 type: string
         "400":
-          description: BadRequest Error - failed schema validation
+          description: Bad Request Error - failed schema validation
         "409":
           description: Conflict Error - account/user with provided detail already exists
         "500":
