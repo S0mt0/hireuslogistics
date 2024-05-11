@@ -3,8 +3,9 @@ paths:
     post:
       tags:
         - Authentication
-      description: This endpoint handles authentication requests including signup, login, email verification, and password reset etc, for "admin", "company", "personal", and "vendor" accounts, hence registration payload schema varies accross these account types. NOTE - below is just an object representation of all properties for ALL accounts.
+      description: Handles signup requests for "admin", "company", "personal", and "vendor" accounts, hence payload schema varies accross these account types. NOTE - below is just an object representation of all properties for ALL accounts.
       externalDocs:
+        name: View Schemas
         description: Learn more about specific required properties for the different account types
         url: http://localhost:8000/api/v1/doc/auth-schema
       summary: Register new account
@@ -18,17 +19,74 @@ paths:
             $ref: "#/definitions/signUp"
       responses:
         "201":
-          description: Success - Registration successful
+          description: Created - Registration successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: Bad Request Error - failed schema validation
+          description: BadRequest - Failed schema validation
         "409":
-          description: Conflict Error - account/user with provided detail already exists
+          description: Conflict - Account with provided detail already exists
+        "500": description:Internal Server Error
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Authentication
+      description: Handles login request for the different account types, therefore "account_type" is required.
+      summary: User Login
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/logIn"
+      responses:
+        "200":
+          description: Ok - Login successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: BadRequest - Failed schema validation
+        "403":
+          description: Forbidden  - Unauthorized access [invalid email or password]
         "500":
-          description: Server Error
+          description: Internal Server Error
+  /api/v1/auth/verify-email:
+    post:
+      tags:
+        - Authentication
+      description: Verifies email after sign up.
+      summary: Email Verification
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/verifyEmail"
+      responses:
+        "200":
+          description: Ok - Email verified  successfully
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: BadRequest - Failed schema validation
+        "403":
+          description: Forbidden  - Unauthorized
+        "404":
+          description: NotFound  - User was not found
+        "401":
+          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+        "500":
+          description: Internal Server Error
 
 definitions:
   signUp:
@@ -90,3 +148,21 @@ definitions:
                 type: string
               name:
                 type: string
+  logIn:
+    type: object
+    properties:
+      account_type:
+        type: string
+        required: true
+      email:
+        type: string
+        required: true
+      password:
+        type: string
+        required: true
+  verifyEmail:
+    type: object
+    properties:
+      verification_code:
+        type: string
+        required: true
