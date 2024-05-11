@@ -28,32 +28,6 @@ paths:
           description: BadRequest - Failed schema validation
         "409":
           description: Conflict - Account with provided detail already exists
-        "500": description:Internal Server Error
-  /api/v1/auth/login:
-    post:
-      tags:
-        - Authentication
-      description: Handles login request for the different account types, therefore "account_type" is required.
-      summary: User Login
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/logIn"
-      responses:
-        "200":
-          description: Ok - Login successful
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "400":
-          description: BadRequest - Failed schema validation
-        "403":
-          description: Forbidden  - Unauthorized access [invalid email or password]
         "500":
           description: Internal Server Error
   /api/v1/auth/verify-email:
@@ -85,6 +59,60 @@ paths:
           description: NotFound  - User was not found
         "401":
           description: Unauthorized  - Unauthenticated [missing valid authorization header]
+        "500":
+          description: Internal Server Error
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Authentication
+      description: Handles login request for the different account types, therefore "account_type" is required.
+      summary: User Login
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/logIn"
+      responses:
+        "200":
+          description: Ok - Login successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: BadRequest - Failed schema validation
+        "403":
+          description: Forbidden  - Unauthorized access [invalid email or password]
+        "500":
+          description: Internal Server Error
+  /api/v1/auth/forgot-password:
+    post:
+      tags:
+        - Authentication
+      description: Handles forgot password request
+      summary: Forgot Password
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/forgotPassword"
+      responses:
+        "200":
+          description: Ok - Password reset code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: BadRequest - Failed schema validation
+        "404":
+          description: NotFound  - User was not found
         "500":
           description: Internal Server Error
 
@@ -158,6 +186,15 @@ definitions:
         type: string
         required: true
       password:
+        type: string
+        required: true
+  forgotPassword:
+    type: object
+    properties:
+      account_type:
+        type: string
+        required: true
+      email:
         type: string
         required: true
   verifyEmail:
