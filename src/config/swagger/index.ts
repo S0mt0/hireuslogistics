@@ -21,6 +21,7 @@ const swagger: Options = {
         url: "http://www.apache.org/licenses/LICENSE-2.0.html",
       },
     },
+    tags: [{ name: "Authentication" }],
   },
   apis: ["./src/library/docs/*/*.yml", "./src/library/docs/*.yml"],
 };
