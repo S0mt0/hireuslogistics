@@ -1,5 +1,5 @@
 {
   "watch": ["src"],
-  "ext": "json, js, ts, yml, yaml, md",
+  "ext": "json, js, ts, yml, yaml, md, html, css",
   "exec": "ts-node ./src/app.ts"
 }

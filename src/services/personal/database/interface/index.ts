@@ -1,7 +1,6 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
-import { AccountTypes, TUserRoles } from "../../../../types";
-import { AddressDoc } from "../../../address/interface";
+import { AccountTypes, IAddress, TUserRoles } from "../../../../types";
 
 /** Interface describing a `Personal` account schema */
 export interface IPersonal {
@@ -15,7 +14,7 @@ export interface IPersonal {
   avatar: string;
 
   /** User's state of residence */
-  stateOfResidence: string;
+  state_of_residence: string;
 
   /** User's email */
   email: string;
@@ -45,7 +44,7 @@ export interface IPersonal {
   referrer: string;
 
   /** Array of addresses associated with a personal account user */
-  addresses: AddressDoc[];
+  addresses: IAddress[];
 
   /** Status checking terms and conditions of service */
   terms_of_service: boolean;
@@ -64,9 +63,11 @@ export interface IPersonalMethods {
   /** Creates and returns a `jwt` access token encoded with the `userId`, `roles` and `account_type` property */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `token` `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password. */
+  /** Creates and returns a `jwt` token encoded with the `email`, `token` `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
+   * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
+   */
   createResetPasswordToken: (
-    length?: number,
+    maxLength?: number,
     expiresAt?: number
   ) => {
     code: number;
@@ -76,8 +77,13 @@ export interface IPersonalMethods {
     account_type: AccountTypes;
   };
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, and `account_type`, properties which is required to be sent along when there's a request to verify a user's email */
-  createEmailVerificationToken: (maxLength?: number) => {
+  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, and `account_type`, properties which is required to be sent along when there's a request to verify a user's email
+   * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
+   */
+  createEmailVerificationToken: (
+    maxLength?: number,
+    expiresAt?: number
+  ) => {
     code: number;
     token: string;
     email: string;

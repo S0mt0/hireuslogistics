@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { isEmail } from "validator";
 
-import { IReview, IReviewModel } from "../../../review/database/interface";
+import { IReview, IReviewModel } from "..";
 import { transformSchema } from "../../../../library";
 
 const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(

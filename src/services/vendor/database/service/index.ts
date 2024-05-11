@@ -1,10 +1,8 @@
-import { IVendorModel, VendorAccount } from "..";
-
 import { sendError } from "../../../../library";
+import { IVendorModel } from "../interface";
+import { VendorAccount } from "../model";
 
-/**
- * Vendor Account service
- */
+/** Vendor Account service class. */
 export class VendorAccService {
   public db = "Vendor";
 
@@ -14,17 +12,15 @@ export class VendorAccService {
     this.vendorAccModel = VendorAccount;
   }
 
-  /**
-   * Creates and returns a new vendor account document
-   */
+  /** Creates and returns a new vendor account document */
   public async createAccount(data: any) {
     // step 1: check for duplicate account
-    const accountExists = this.vendorAccModel.findOne({
+    const accountExists = await this.vendorAccModel.findOne({
       email: data?.email,
     });
 
     if (accountExists)
-      sendError.BadRequestError(
+      sendError.duplicateRequestError(
         "An account already exists for that email. Please log in, or try again."
       );
 
@@ -36,14 +32,9 @@ export class VendorAccService {
 
   /** Authenticates user email */
   public async authenticateEmail(data: any) {
-    const foundAccount = await this.vendorAccModel.findByEmail(data?.email);
+    const foundAccount = await this.findByEmail(data?.email);
 
-    if (!foundAccount)
-      sendError.notfoundError(
-        "Sorry, we could not find this user in our database."
-      );
-
-    if (+data?.verification_code !== +data?.code)
+    if (data?.verification_code.toString() !== data?.code.toString())
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
@@ -53,6 +44,7 @@ export class VendorAccService {
 
     return foundAccount;
   }
+
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
@@ -68,12 +60,12 @@ export class VendorAccService {
     const foundAccount = await this.vendorAccModel.findByEmail(email);
 
     if (!foundAccount)
-      sendError.unauthenticatedError(`Invalid email or password!`);
+      sendError.unauthorizationError(`Invalid email or password!`);
 
     const passwordIsValid = await foundAccount.verifyPassword(password);
 
     if (!passwordIsValid)
-      sendError.unauthenticatedError(`Invalid email or password!`);
+      sendError.unauthorizationError(`Invalid email or password!`);
 
     return foundAccount;
   }
@@ -83,8 +75,8 @@ export class VendorAccService {
     const foundAccount = await this.vendorAccModel.findByEmail(email);
 
     if (!foundAccount)
-      sendError.BadRequestError(
-        "Oops! It seems like that email is not registered with us. Try again."
+      sendError.notfoundError(
+        "Sorry, we could not find this user in our database."
       );
 
     return foundAccount;
@@ -96,12 +88,7 @@ export class VendorAccService {
   public async verifyPasswordResetCode(data: any) {
     const foundAccount = await this.findByEmail(data.email);
 
-    if (!foundAccount)
-      sendError.unauthorizationError(
-        "Oops! It seems like that email is not registered with us. Try again."
-      );
-
-    if (+data.password_reset_code !== +data.code)
+    if (data.password_reset_code.toString() !== data.code.toString())
       sendError.unauthorizationError(
         "Oops! That code was not a match, try again."
       );
@@ -131,7 +118,7 @@ export class VendorAccService {
 }
 
 /**
- * Service handles direct vendor-account-related database queries
+ * Instance of the VendorAccService class used to handle vendor-related database queries
  * @instance {VendorAccService}
  */
 export const vendorAccService = new VendorAccService();

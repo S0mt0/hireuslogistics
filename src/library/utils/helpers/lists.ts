@@ -1,4 +1,4 @@
-import { CancellationReason } from "../../../services/cancellation-reason/database/interface";
+import { CancellationReasons } from "../../../services/cancellation-reason/database/interface";
 import { Business, Package } from "../../../types";
 
 /** Available business categories */
@@ -61,7 +61,7 @@ export const supportedDistanceUnits = ["km", "kilometer", "mi", "mile"];
 export const supportedCurrencies = ["Naira", "NGN", "NAIRA"];
 
 /** Available reasons for cancelling a shipment */
-export const cancellationReasons: CancellationReason[] = [
+export const cancellationReasons: CancellationReasons[] = [
   "long waiting time",
   "long pickup time",
   "receiver is not available",

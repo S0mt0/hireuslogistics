@@ -21,20 +21,4 @@ export default (router: Router) => {
     .route("/shipment/:shipmentId")
     .patch(authenticator, controller.updateShipment)
     .get(authenticator, controller.getSingleShipment);
-
-  // create shipment event
-  router.post(
-    "/shipment/:shipmentId/event",
-    authenticator,
-    validate(_.EventDataSchema),
-    controller.addShipmentEvent
-  );
-
-  // update shipment event
-  router.patch(
-    "/shipment/:shipmentId/event/:eventId",
-    authenticator,
-    validate(_.EventDataSchema),
-    controller.updateShipmentEvent
-  );
 };

@@ -9,7 +9,8 @@ import authService from "../services/auth/routes/index.routes";
 
 const router = Router();
 
-/** App router. Returns all the routes for the entire app */
+/** App router.
+ * @returns all the routes for the entire app */
 export default () => {
   /** auth routes */
   authService(router);

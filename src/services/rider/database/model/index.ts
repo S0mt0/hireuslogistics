@@ -3,13 +3,14 @@ import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import { IRider, IRiderModel } from "../../../rider/database/interface";
+import { IRider, IRiderModel } from "..";
+
 import {
   getRandomNumbers,
   identityTypes,
   transformSchema,
 } from "../../../../library";
-import { envs } from "../../../../config";
+import { envs, timeIn } from "../../../../config";
 
 const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
   {
@@ -47,7 +48,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
         postal_code: { type: String, required: true, trim: true },
 
-        name: { type: String, required: true, trim: true },
+        name: String,
       },
     },
 
@@ -109,7 +110,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     company_id_number: {
       type: String,
-      required: [true, "Company ID number is required!"],
+      required: [true, "Company ID number is required"],
     },
 
     presence: {
@@ -219,7 +220,7 @@ riderSchema.methods.createAccessToken = function (expiresAt?: number | string) {
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || envs.jwtExpiration,
+      expiresIn: expiresAt || timeIn.days[3],
     }
   );
 };
@@ -238,13 +239,16 @@ riderSchema.methods.createResetPasswordToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt.toString() || envs.jwtExpiration,
+    expiresIn: expiresAt || timeIn.hours[1],
   });
 
   return { ...data, token };
 };
 
-riderSchema.methods.createEmailVerificationToken = function (length?: number) {
+riderSchema.methods.createEmailVerificationToken = function (
+  length?: number,
+  exp?: number
+) {
   const { code } = getRandomNumbers(length);
 
   const data = {
@@ -254,7 +258,7 @@ riderSchema.methods.createEmailVerificationToken = function (length?: number) {
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: "365 days",
+    expiresIn: exp || timeIn.hours[1],
   });
 
   return { ...data, token };

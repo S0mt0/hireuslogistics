@@ -16,6 +16,11 @@ export class CustomError extends Error {
     public code?: string | number
   ) {
     super(message);
+
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, CustomError);
+    }
+
     this.statusCode = statusCode;
     this.code = code;
 
@@ -48,6 +53,13 @@ export class AuthenticationError extends CustomError {
 export class BadRequestError extends CustomError {
   constructor(message?: string, data?: ErrorData, code?: number | string) {
     super(message, data, status.BAD_REQUEST, code);
+  }
+}
+
+/** This response is sent when a request conflicts with the current state of the server */
+export class DuplicateRequestError extends CustomError {
+  constructor(message?: string, data?: ErrorData, code?: number | string) {
+    super(message, data, status.CONFLICT, code);
   }
 }
 

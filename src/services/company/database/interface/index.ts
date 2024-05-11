@@ -1,6 +1,6 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
-import { RiderDoc } from "../../../rider/database/interface";
+import { RiderDoc } from "../../../rider/database";
 import { Contact, AccountTypes, TUserRoles } from "../../../../types";
 
 /** Interface describing the `Company` schema */
@@ -78,6 +78,11 @@ export interface ICompanyModel extends Model<ICompany, {}, ICompanyMethods> {
   /** Finds a company by their contact email */
   findByEmail(
     email: string
+  ): Promise<HydratedDocument<ICompany, ICompanyMethods>>;
+
+  /** Finds a company by the company name */
+  findByCompanyName(
+    name: string
   ): Promise<HydratedDocument<ICompany, ICompanyMethods>>;
 
   /** Finds all company by their `status` */
