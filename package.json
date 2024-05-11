@@ -5,7 +5,7 @@
   "main": "dist/app.js",
   "scripts": {
     "build": "tsc --build",
-    "start": "cross-env NODE_ENV=production node dist/app.js",
+    "start": "node dist/src/app.js",
     "dev": "cross-env NODE_ENV=development nodemon",
     "format": "prettier --write \"**/*.json\"",
     "test": "jest"
