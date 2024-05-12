@@ -18,15 +18,16 @@ export const errorHandler = (
   next: NextFunction
 ) => {
   // Log error only in development environment
-  envs.env === "development" &&
-    console.log(
-      "[API ERROR]: ",
-      err.message,
-      "\n\nERROR STACK: ",
-      err.stack,
-      "\n\nTIMESTAMP: ",
-      new Date().toLocaleTimeString()
-    );
+  // envs.env === "development" &&
+  console.log(
+    "[API ERROR]: ",
+    err.message,
+    "\n\nERROR STACK: ",
+    err.stack,
+    "\n\nTIMESTAMP: ",
+    new Date().toLocaleTimeString(),
+    err
+  );
 
   if (err instanceof CustomError) {
     return res
@@ -45,12 +46,10 @@ export const errorHandler = (
       message: "Something went wrong, please try again.",
     });
 
-  return res
-    .status(status.INTERNAL_SERVER_ERROR)
-    .json({
-      success: false,
-      message: Object.keys(err).length
-        ? err
-        : "Something unexpected happened, try again.",
-    });
+  return res.status(status.INTERNAL_SERVER_ERROR).json({
+    success: false,
+    message: Object.keys(err).length
+      ? err
+      : "Something unexpected happened, try again.",
+  });
 };
