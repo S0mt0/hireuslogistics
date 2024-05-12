@@ -1,7 +1,6 @@
 import "express-async-errors";
-// import "dotenv/config";
+import "dotenv/config";
 
-import { config } from "dotenv";
 import path from "path";
 import express from "express";
 import cors from "cors";
@@ -17,13 +16,6 @@ import swaggerUi from "swagger-ui-express";
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
 import { errorHandler } from "./library";
 import router from "./api/router";
-
-config({
-  path:
-    process.env.NODE_ENV === "development"
-      ? path.join(__dirname, "..", ".env.development")
-      : path.join(__dirname, "..", ".env"),
-});
 
 initializeCloudinary();
 
@@ -47,6 +39,10 @@ app.use(mongoSanitize());
 app.use(express.static(path.join(__dirname, "/public")));
 
 // Load app routes and handlers
+app.get("^/$|/index(.html)?", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "home.html"));
+});
+
 app.get("/api/v1/doc/auth-schema(.html)?", (req, res) => {
   res.sendFile(path.join(__dirname, "views", "auth-schema.html"));
 });
