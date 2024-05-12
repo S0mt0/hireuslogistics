@@ -18,16 +18,15 @@ export const errorHandler = (
   next: NextFunction
 ) => {
   // Log error only in development environment
-  // envs.env === "development" &&
-  console.log(
-    "[API ERROR]: ",
-    err.message,
-    "\n\nERROR STACK: ",
-    err.stack,
-    "\n\nTIMESTAMP: ",
-    new Date().toLocaleTimeString(),
-    err
-  );
+  envs.env === "development" &&
+    console.log(
+      "[API ERROR]: ",
+      err.message,
+      "\n\nERROR STACK: ",
+      err.stack,
+      "\n\nTIMESTAMP: ",
+      new Date().toLocaleTimeString()
+    );
 
   if (err instanceof CustomError) {
     return res
