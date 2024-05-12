@@ -41,7 +41,8 @@
 
       setInterval(updateTime, 1000);
 
-      portSpan.textContent = window.location.port || "NOT_FOUND";
+      portSpan.textContent =
+        window.location.port || process.env.PORT || "NOT_FOUND";
     </script>
   </body>
 </html>
