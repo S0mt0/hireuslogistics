@@ -15,17 +15,17 @@ paths:
             $ref: "#/definitions/signUp"
       responses:
         "201":
-          description: Created - Registration successful
+          description: Registration successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "409":
-          description: Conflict - Account with provided detail already exists
+          description: Account with provided detail already exists
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
       externalDocs:
         description: Follow the link to learn more about specific required properties for the different account types -
         url: /api/v1/doc/auth-schema
@@ -53,21 +53,21 @@ paths:
             $ref: "#/definitions/verifyEmail"
       responses:
         "200":
-          description: Ok - Email verified  successfully
+          description: Email verified  successfully
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/email/resend-code:
     get:
       tags:
@@ -85,19 +85,19 @@ paths:
         - application/json
       responses:
         "200":
-          description: Ok - Email verification code sent
+          description: Email verification code sent
           headers:
             Authorization:
               schema:
                 type: string
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/login:
     post:
       tags:
@@ -114,17 +114,17 @@ paths:
             $ref: "#/definitions/logIn"
       responses:
         "200":
-          description: Ok - Login successful
+          description: Login successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "403":
-          description: Forbidden  - Unauthorized access [invalid email or password]
+          description: Unauthorized access [invalid email or password]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/forgot-password:
     post:
       tags:
@@ -141,17 +141,17 @@ paths:
             $ref: "#/definitions/forgotPassword"
       responses:
         "200":
-          description: Ok - Password reset code sent
+          description: Password reset code sent
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/password/resend-code:
     get:
       tags:
@@ -170,19 +170,19 @@ paths:
         - application/json
       responses:
         "200":
-          description: Ok - Password reset code sent
+          description: Password reset code sent
           headers:
             Authorization:
               schema:
                 type: string
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/verify-password-reset-code:
     post:
       tags:
@@ -207,21 +207,21 @@ paths:
             $ref: "#/definitions/verifyPasswordResetCode"
       responses:
         "200":
-          description: Ok - Verification successful
+          description: Verification successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/reset-password:
     put:
       tags:
@@ -246,21 +246,21 @@ paths:
             $ref: "#/definitions/resetPassword"
       responses:
         "200":
-          description: Ok - Password reset successful
+          description: Password reset successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
 
 definitions:
   signUp:
