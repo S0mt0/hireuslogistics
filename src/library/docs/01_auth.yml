@@ -7,7 +7,7 @@ paths:
       externalDocs:
         name: View Schemas
         description: Learn more about specific required properties for the different account types
-        url: http://localhost:8000/api/v1/doc/auth-schema
+        url: https://hireus-logistics-be0a8c34296c.herokuapp.com/api/v1/doc/auth-schema
       summary: Register new account
       produces:
         - application/json
