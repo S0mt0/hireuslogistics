@@ -84,7 +84,7 @@ const startServer = async () => {
 // Asynchronous error handler
 app.use(errorHandler);
 
-// startServer();
+startServer();
 
 // Quick connection to server without database
-app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+// app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
