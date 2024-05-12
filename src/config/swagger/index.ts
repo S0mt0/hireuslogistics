@@ -11,7 +11,7 @@ const description = fs
 const baseUrl =
   envs.env === "development"
     ? `http://localhost:${envs.port}/api/v1`
-    : `https://localhost:${envs.port}/api/v1`;
+    : `https://hireus-logistics-be0a8c34296c.herokuapp.comapi/v1`;
 
 const swagger: Options = {
   swaggerDefinition: {
@@ -27,6 +27,11 @@ const swagger: Options = {
       },
     },
     schemes: ["http", "https"],
+    // externalDocs: {
+    //   url: "/api/v1/doc/auth-schema",
+    //   description:
+    //     " Learn more about specific required properties for the different account types",
+    // },
   },
   apis: ["./src/library/docs/*/*.yml", "./src/library/docs/*.yml"],
 };

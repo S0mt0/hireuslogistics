@@ -3,11 +3,7 @@ paths:
     post:
       tags:
         - Authentication
-      description: Handles signup requests for "admin", "company", "personal", and "vendor" accounts, hence payload schema varies accross these account types. NOTE - below is just an object representation of all properties for ALL accounts.
-      externalDocs:
-        name: View Schemas
-        description: Learn more about specific required properties for the different account types
-        url: https://hireus-logistics-be0a8c34296c.herokuapp.com/api/v1/doc/auth-schema
+      description: Handles signup requests for "admin", "company", "personal", and "vendor" accounts, hence payload schema varies accross these account types. NOTE - below is an example signup schema for a 'personal' account.
       summary: Register new account
       produces:
         - application/json
@@ -30,6 +26,9 @@ paths:
           description: Conflict - Account with provided detail already exists
         "500":
           description: Internal Server Error
+      externalDocs:
+        description: Follow the link to learn more about specific required properties for the different account types -
+        url: /api/v1/doc/auth-schema
   /api/v1/auth/verify-email:
     post:
       tags:
@@ -269,60 +268,43 @@ definitions:
     properties:
       account_type:
         type: string
+        default: personal
         required: true
         enum:
           - company
           - admin
           - personal
           - vendor
-      company_name:
-        type: string
-      business_name:
-        type: string
-      business_category:
-        type: string
-      other_category:
-        type: string
-      state_of_residence:
-        type: string
-      gender:
-        type: string
       first_name:
         type: string
+        default: John
+        required: true
       last_name:
         type: string
+        default: Doe
+        required: true
+      state_of_residence:
+        type: string
+        default: Imo
+        required: true
       email:
         type: string
+        required: true
+        format: email
+        default: example@email.com
       phone:
         type: array
         items:
           type: string
+        default: ["08148696119"]
       terms_of_service:
         type: boolean
+        default: true
+        required: true
       password:
         type: string
-      contact:
-        type: object
-        properties:
-          email:
-            type: string
-          phone:
-            type: array
-            items:
-              type: string
-          address:
-            type: object
-            properties:
-              country:
-                type: string
-              city:
-                type: string
-              state:
-                type: string
-              postal_code:
-                type: string
-              name:
-                type: string
+        default: Password123!
+        required: true
   logIn:
     type: object
     properties:
