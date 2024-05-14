@@ -3,12 +3,17 @@ import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import { IPersonal, IPersonalModel, Virtuals } from "..";
+import { IUser, IUserModel, Virtuals } from "../../database/interface";
 
-import { getRandomNumbers, transformSchema } from "../../../../library";
+import {
+  business_category,
+  getRandomNumbers,
+  isModelRegistered,
+  transformSchema,
+} from "../../../../library";
 import { envs, timeIn } from "../../../../config";
 
-const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
+const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
     first_name: {
       type: String,
@@ -53,14 +58,51 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
 
     state_of_residence: {
       type: String,
-      required: [true, "State of residence is required"],
+      required: [
+        function () {
+          return this.account_type !== "admin";
+        },
+        "State of residence is required",
+      ],
     },
+
+    business_name: {
+      type: String,
+      required: [
+        function () {
+          return this.account_type === "vendor";
+        },
+        "Business name is required",
+      ],
+    },
+
+    business_category: {
+      type: String,
+      enum: {
+        values: business_category,
+        message: "`{VALUE}` is not supported",
+      },
+      required: [
+        function () {
+          return this.account_type === "vendor";
+        },
+        "Business category is required",
+      ],
+    },
+
+    other_category: String,
 
     referrer: String,
 
     account_type: {
       type: String,
-      default: "personal",
+      enum: ["admin", "personal", "vendor"],
+      required: true,
+    },
+
+    roles: {
+      type: [String],
+      default: ["user"],
     },
 
     gender: { type: String, enum: ["male", "female"] },
@@ -111,12 +153,15 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
       },
     ],
 
-    bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
+    products: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+        autopopulate: isModelRegistered("Product"),
+      },
+    ],
 
-    roles: {
-      type: [String],
-      default: ["user"],
-    },
+    bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
   },
 
   {
@@ -130,40 +175,41 @@ const personalSchema = new mongoose.Schema<IPersonal, IPersonalModel, Virtuals>(
   }
 );
 
+// plugin
+userSchema.plugin(require("mongoose-autopopulate"));
+
 // Indexing the doc for quick fetch
-personalSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ email: 1 }, { unique: true });
 
 // virtuals
-personalSchema.virtual("fullName").get(function () {
+userSchema.virtual("fullName").get(function () {
   return `${this.first_name} ${this.last_name}`;
 });
 
 // Schema pre-save middlewares
-personalSchema.pre("save", async function (next) {
+userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
 });
 
 // Schema statics
-personalSchema.statics.findByEmail = async function (email) {
+userSchema.statics.findByEmail = async function (email) {
   return await this.findOne({ email });
 };
 
-personalSchema.statics.findByAllByReferrer = async function (referrer) {
+userSchema.statics.findByAllByReferrer = async function (referrer) {
   return await this.find({ referrer });
 };
 
 // Schema methods
-personalSchema.methods.verifyPassword = async function (password: string) {
+userSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-personalSchema.methods.createAccessToken = function (
-  expiresAt?: number | string
-) {
+userSchema.methods.createAccessToken = function (expiresAt?: number | string) {
   return jwt.sign(
-    { userId: this._id, account_type: this.account_type, roles: this.roles },
+    { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
       expiresIn: expiresAt || timeIn.days[3],
@@ -171,7 +217,7 @@ personalSchema.methods.createAccessToken = function (
   );
 };
 
-personalSchema.methods.createResetPasswordToken = function (
+userSchema.methods.createResetPasswordToken = function (
   length?: number,
   exp?: number
 ) {
@@ -191,9 +237,9 @@ personalSchema.methods.createResetPasswordToken = function (
   return { ...data, token };
 };
 
-personalSchema.methods.createEmailVerificationToken = function (
+userSchema.methods.createEmailVerificationToken = function (
   length?: number,
-  expiresAt?: number
+  exp?: number
 ) {
   const { code } = getRandomNumbers(length);
 
@@ -204,13 +250,10 @@ personalSchema.methods.createEmailVerificationToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt || timeIn.hours[1],
+    expiresIn: exp || timeIn.hours[1],
   });
 
   return { ...data, token };
 };
 
-export const PersonalAccount = mongoose.model<IPersonal, IPersonalModel>(
-  "Personal",
-  personalSchema
-);
+export const User = mongoose.model<IUser, IUserModel>("User", userSchema);

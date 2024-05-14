@@ -59,9 +59,7 @@ paths:
               schema:
                 type: string
         "400":
-          description: Failed schema validation
-        "403":
-          description: Unauthorized
+          description: Failed schema validation or code was not a match
         "404":
           description: User was not found
         "401":
@@ -213,11 +211,9 @@ paths:
               schema:
                 type: string
         "400":
-          description: Failed schema validation
+          description: Failed schema validation or code was not a match
         "404":
           description: User was not found
-        "403":
-          description: Unauthorized
         "401":
           description: Unauthenticated [missing valid authorization header]
         "500":

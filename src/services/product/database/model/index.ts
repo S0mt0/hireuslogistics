@@ -42,7 +42,7 @@ const productSchema = new mongoose.Schema<IProduct, IProductModel>(
 
     vendor: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Vendor",
+      ref: "User",
       autopopulate: { select: "fullName email phone avatar" },
     },
   },
@@ -54,8 +54,8 @@ const productSchema = new mongoose.Schema<IProduct, IProductModel>(
   }
 );
 
-// Apply autopopulate plugin only if "Vendor" model is registered
-if (isModelRegistered("Vendor")) {
+// Apply autopopulate plugin only if "user" model is registered
+if (isModelRegistered("User")) {
   productSchema.plugin(require("mongoose-autopopulate"));
 }
 

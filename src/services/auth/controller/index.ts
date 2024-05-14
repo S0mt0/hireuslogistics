@@ -2,9 +2,7 @@ import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import { CompanyAccService, companyAccService } from "../../company";
-import { PersonalAccService, personalAccService } from "../../personal";
-import { VendorAccService, vendorAccService } from "../../vendor";
-import { AdminAccService, adminAccService } from "../../admin";
+import { userService, UserService } from "../../users";
 
 import {
   Email,
@@ -20,10 +18,8 @@ import { CustomRequest } from "../../../types";
 
 class AuthController {
   private services: {
-    personalAccService: PersonalAccService;
     companyAccService: CompanyAccService;
-    vendorAccService: VendorAccService;
-    adminAccService: AdminAccService;
+    userService: UserService;
   };
 
   private mail: Email;
@@ -34,9 +30,7 @@ class AuthController {
   constructor() {
     this.services = {
       companyAccService: companyAccService,
-      personalAccService: personalAccService,
-      vendorAccService: vendorAccService,
-      adminAccService: adminAccService,
+      userService: userService,
     };
 
     this.mail = new Email();
@@ -69,46 +63,19 @@ class AuthController {
         this.code = c_data.code;
         break;
 
-      // PERSONAL ACCOUNT REGISTRATION
+      // USER ACCOUNT REGISTRATION
       case accounts.PERSONAL:
-        // step 1: create a new personal account
-        const newPersonalAcc =
-          await this.services.personalAccService.createAccount(payload);
-
-        // step 2: create email verification token, and extract verification code, and email
-        const p_data = newPersonalAcc.createEmailVerificationToken();
-
-        this.session = newPersonalAcc;
-        this.code = p_data.code;
-        this.token = p_data.token;
-        break;
-
-      // VENDOR ACCOUNT REGISTRATION
       case accounts.VENDOR:
-        // step 1: create a new vendor account
-        const newVendorAcc =
-          await this.services.vendorAccService.createAccount(payload);
-
-        // step 2: create email verification token, and extract verification code, and email
-        const v_data = newVendorAcc.createEmailVerificationToken();
-
-        this.session = newVendorAcc;
-        this.token = v_data.token;
-        this.code = v_data.code;
-        break;
-
-      // ADMIN ACCOUNT REGISTRATION
       case accounts.ADMIN:
-        // step 1: create a new admin account
-        const newAdminAcc =
-          await this.services.adminAccService.createAccount(payload);
+        // step 1: create a new personal account
+        const newUser = await this.services.userService.createAccount(payload);
 
         // step 2: create email verification token, and extract verification code, and email
-        const a_data = newAdminAcc.createEmailVerificationToken();
+        const u_data = newUser.createEmailVerificationToken();
 
-        this.session = newAdminAcc;
-        this.token = a_data.token;
-        this.code = a_data.code;
+        this.session = newUser;
+        this.code = u_data.code;
+        this.token = u_data.token;
         break;
 
       default:
@@ -156,14 +123,16 @@ class AuthController {
 
     if (typeof data !== "string") {
       switch (data.account_type) {
+        case accounts.PERSONAL:
+        case accounts.VENDOR:
         case accounts.ADMIN:
-          const a_doc = await this.services.adminAccService.authenticateEmail({
+          const u_doc = await this.services.userService.authenticateEmail({
             ...data,
             verification_code,
           });
 
-          this.token = a_doc.createAccessToken();
-          this.session = a_doc;
+          this.token = u_doc.createAccessToken();
+          this.session = u_doc;
           break;
 
         case accounts.COMPANY:
@@ -176,27 +145,6 @@ class AuthController {
 
           this.token = c_doc.createAccessToken();
           this.session = c_doc;
-          break;
-
-        case accounts.VENDOR:
-          const v_doc = await this.services.vendorAccService.authenticateEmail({
-            ...data,
-            verification_code,
-          });
-
-          this.token = v_doc.createAccessToken();
-          this.session = v_doc;
-          break;
-
-        case accounts.PERSONAL:
-          const p_doc =
-            await this.services.personalAccService.authenticateEmail({
-              ...data,
-              verification_code,
-            });
-
-          this.token = p_doc.createAccessToken();
-          this.session = p_doc;
           break;
 
         default:
@@ -222,19 +170,13 @@ class AuthController {
     const payload = req.body;
 
     switch (payload.account_type) {
-      case accounts.ADMIN:
-        const a_doc = await this.services.adminAccService.authenticate(payload);
-
-        this.token = a_doc.createAccessToken();
-        this.session = a_doc;
-        break;
-
       case accounts.PERSONAL:
-        const p_doc =
-          await this.services.personalAccService.authenticate(payload);
+      case accounts.VENDOR:
+      case accounts.ADMIN:
+        const u_doc = await this.services.userService.authenticate(payload);
 
-        this.token = p_doc.createAccessToken();
-        this.session = p_doc;
+        this.token = u_doc.createAccessToken();
+        this.session = u_doc;
         break;
 
       case accounts.COMPANY:
@@ -243,14 +185,6 @@ class AuthController {
 
         this.token = c_doc.createAccessToken();
         this.session = c_doc;
-        break;
-
-      case accounts.VENDOR:
-        const v_doc =
-          await this.services.vendorAccService.authenticate(payload);
-
-        this.token = v_doc.createAccessToken();
-        this.session = v_doc;
         break;
 
       default:
@@ -308,24 +242,16 @@ class AuthController {
     const { email, account_type } = req.body;
 
     switch (account_type) {
+      case accounts.PERSONAL:
+      case accounts.VENDOR:
       case accounts.ADMIN:
-        const a_doc = await this.services.adminAccService.findByEmail(email);
+        const u_doc = await this.services.userService.findByEmail(email);
 
-        const a_reset_data = a_doc.createResetPasswordToken();
+        const a_reset_data = u_doc.createResetPasswordToken();
 
-        this.session = a_doc;
+        this.session = u_doc;
         this.code = a_reset_data.code;
         this.token = a_reset_data.token;
-        break;
-
-      case accounts.PERSONAL:
-        const p_doc = await this.services.personalAccService.findByEmail(email);
-
-        const p_reset_data = p_doc.createResetPasswordToken();
-
-        this.session = p_doc;
-        this.code = p_reset_data.code;
-        this.token = p_reset_data.token;
         break;
 
       case accounts.COMPANY:
@@ -336,16 +262,6 @@ class AuthController {
         this.session = c_doc;
         this.code = c_reset_data.code;
         this.token = c_reset_data.token;
-        break;
-
-      case accounts.VENDOR:
-        const v_doc = await this.services.vendorAccService.findByEmail(email);
-
-        const v_reset_data = v_doc.createResetPasswordToken();
-
-        this.session = v_doc;
-        this.code = v_reset_data.code;
-        this.token = v_reset_data.token;
         break;
 
       default:
@@ -390,14 +306,16 @@ class AuthController {
 
     if (typeof data !== "string") {
       switch (data.account_type) {
+        case accounts.PERSONAL:
+        case accounts.VENDOR:
         case accounts.ADMIN:
-          const a_token =
-            await this.services.adminAccService.verifyPasswordResetCode({
+          const u_token =
+            await this.services.userService.verifyPasswordResetCode({
               ...data,
               ...payload,
             });
 
-          this.token = a_token;
+          this.token = u_token;
           break;
 
         case accounts.COMPANY:
@@ -408,26 +326,6 @@ class AuthController {
             });
 
           this.token = c_token;
-          break;
-
-        case accounts.VENDOR:
-          const v_token =
-            await this.services.vendorAccService.verifyPasswordResetCode({
-              ...data,
-              ...payload,
-            });
-
-          this.token = v_token;
-          break;
-
-        case accounts.PERSONAL:
-          const p_token =
-            await this.services.personalAccService.verifyPasswordResetCode({
-              ...data,
-              ...payload,
-            });
-
-          this.token = p_token;
           break;
 
         default:
@@ -459,13 +357,15 @@ class AuthController {
       if (!data.userId) sendError.unauthorizationError();
 
       switch (data.account_type) {
+        case accounts.PERSONAL:
+        case accounts.VENDOR:
         case accounts.ADMIN:
-          const a_doc = await this.services.adminAccService.resetPassword({
+          const u_doc = await this.services.userService.resetPassword({
             ...data,
             ...payload,
           });
 
-          this.session = a_doc;
+          this.session = u_doc;
           break;
 
         case accounts.COMPANY:
@@ -475,24 +375,6 @@ class AuthController {
           });
 
           this.session = c_doc;
-          break;
-
-        case accounts.VENDOR:
-          const v_doc = await this.services.vendorAccService.resetPassword({
-            ...data,
-            ...payload,
-          });
-
-          this.session = v_doc;
-          break;
-
-        case accounts.PERSONAL:
-          const p_doc = await this.services.personalAccService.resetPassword({
-            ...data,
-            ...payload,
-          });
-
-          this.session = p_doc;
           break;
 
         default:
@@ -542,16 +424,16 @@ class AuthController {
       if (!data.email) sendError.unauthorizationError();
 
       switch (data.account_type) {
+        case accounts.PERSONAL:
+        case accounts.VENDOR:
         case accounts.ADMIN:
-          const a_doc = await this.services.adminAccService.findByEmail(
-            data.email
-          );
+          const u_doc = await this.services.userService.findByEmail(data.email);
 
-          const a_reset_data = a_doc.createResetPasswordToken();
+          const u_reset_data = u_doc.createResetPasswordToken();
 
-          this.session = a_doc;
-          this.code = a_reset_data.code;
-          this.token = a_reset_data.token;
+          this.session = u_doc;
+          this.code = u_reset_data.code;
+          this.token = u_reset_data.token;
           break;
 
         case accounts.COMPANY:
@@ -564,30 +446,6 @@ class AuthController {
           this.session = c_doc;
           this.code = c_reset_data.code;
           this.token = c_reset_data.token;
-          break;
-
-        case accounts.VENDOR:
-          const v_doc = await this.services.vendorAccService.findByEmail(
-            data.email
-          );
-
-          const v_reset_data = v_doc.createResetPasswordToken();
-
-          this.session = v_doc;
-          this.code = v_reset_data.code;
-          this.token = v_reset_data.token;
-          break;
-
-        case accounts.PERSONAL:
-          const p_doc = await this.services.personalAccService.findByEmail(
-            data.email
-          );
-
-          const p_reset_data = p_doc.createResetPasswordToken();
-
-          this.session = p_doc;
-          this.code = p_reset_data.code;
-          this.token = p_reset_data.token;
           break;
 
         default:
@@ -640,16 +498,16 @@ class AuthController {
       if (!data.email) sendError.unauthorizationError();
 
       switch (data.account_type) {
+        case accounts.PERSONAL:
+        case accounts.VENDOR:
         case accounts.ADMIN:
-          const a_doc = await this.services.adminAccService.findByEmail(
-            data.email
-          );
+          const u_doc = await this.services.userService.findByEmail(data.email);
 
-          const a_reset_data = a_doc.createEmailVerificationToken();
+          const u_reset_data = u_doc.createEmailVerificationToken();
 
-          this.session = a_doc;
-          this.code = a_reset_data.code;
-          this.token = a_reset_data.token;
+          this.session = u_doc;
+          this.code = u_reset_data.code;
+          this.token = u_reset_data.token;
           break;
 
         case accounts.COMPANY:
@@ -662,30 +520,6 @@ class AuthController {
           this.session = c_doc;
           this.code = c_reset_data.code;
           this.token = c_reset_data.token;
-          break;
-
-        case accounts.VENDOR:
-          const v_doc = await this.services.vendorAccService.findByEmail(
-            data.email
-          );
-
-          const v_reset_data = v_doc.createEmailVerificationToken();
-
-          this.session = v_doc;
-          this.code = v_reset_data.code;
-          this.token = v_reset_data.token;
-          break;
-
-        case accounts.PERSONAL:
-          const p_doc = await this.services.personalAccService.findByEmail(
-            data.email
-          );
-
-          const p_reset_data = p_doc.createEmailVerificationToken();
-
-          this.session = p_doc;
-          this.code = p_reset_data.code;
-          this.token = p_reset_data.token;
           break;
 
         default:

@@ -1,6 +1,6 @@
 # HireUs Logistics API
 
-**Version 1.0.0**
+## Version 1.0.0
 
 HireUs Logistics is a platform designed to reduce the stress and difficulties associated with accessing reliable intra-national and intra-state courier services by bringing together trusted courier companies, vendors, and customers, all within Nigeria.
 

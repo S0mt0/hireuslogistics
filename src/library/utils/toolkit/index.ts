@@ -1,7 +1,8 @@
 import ShortUniqueId from "short-unique-id";
+import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 
-import { envs } from "../../../config";
+import { accounts, envs } from "../../../config";
 import {
   CustomRequest,
   Days,
@@ -10,7 +11,6 @@ import {
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
-import mongoose from "mongoose";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -23,9 +23,12 @@ export const removeSchemaProps = (schemaProps: string[]) => {
       schemaProps.forEach((prop) => delete ret[prop]);
     }
 
-    // if (ret?.products && !ret.products.length) delete ret.products;
-    // if (ret?.addresses && !ret.addresses.length) delete ret.addresses;
-    // if (ret?.riders && !ret.riders.length) delete ret.riders;
+    if (ret?.account_type !== accounts.VENDOR) {
+      if (ret?.products) delete ret.products;
+      if (ret?.business_name) delete ret.business_name;
+      if (ret?.business_category) delete ret.business_category;
+      if (ret?.other_category) delete ret.other_category;
+    }
 
     delete ret.id;
     delete ret.__v;
