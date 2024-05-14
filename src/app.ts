@@ -1,5 +1,5 @@
 import "express-async-errors";
-import "dotenv/config";
+// import "dotenv/config";
 
 import path from "path";
 import express from "express";
@@ -11,11 +11,19 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
+import { config } from "dotenv";
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
 import { errorHandler } from "./library";
 import router from "./api/router";
+
+config({
+  path:
+    process.env.NODE_ENV === "development"
+      ? path.join(__dirname, "..", ".env.development")
+      : path.join(__dirname, "..", ".env"),
+});
 
 initializeCloudinary();
 
@@ -90,7 +98,7 @@ const startServer = async () => {
 // Asynchronous error handler
 app.use(errorHandler);
 
-startServer();
+// startServer();
 
 // Quick connection to server without database
-// app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
