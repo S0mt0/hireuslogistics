@@ -90,7 +90,7 @@ export class UserService {
       sendError.BadRequestError("Oops! That code was not a match, try again.");
 
     if (Date.now() > data.expiresAt)
-      sendError.unauthorizationError("Sorry, that code expired. Try again.");
+      sendError.BadRequestError("Sorry, that code expired. Try again.");
 
     return foundUser.createAccessToken();
   }
@@ -102,7 +102,7 @@ export class UserService {
     const foundUser = await this.userModel.findById(data.userId);
 
     if (!foundUser)
-      sendError.unauthorizationError(
+      sendError.notfoundError(
         "Sorry, we could not find this user in our database"
       );
 
