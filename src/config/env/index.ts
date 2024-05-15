@@ -1,54 +1,16 @@
-import { config } from "dotenv";
-import Joi from "joi";
-import path from "path";
+export const envs = {
+  env: process.env.NODE_ENV as "development" | "production" | "test",
+  port: process.env?.PORT as string,
 
-// Configure app to use development env variables when in development mode and check if the required environment variables are available
-config({
-  path:
-    process.env.NODE_ENV === "development"
-      ? path.join(__dirname, "..", "..", "..", ".env.development")
-      : path.join(__dirname, "..", "..", "..", ".env"),
-});
+  googleAuthUser: process.env?.GOOGLE_AUTH_USER as string,
+  googleAuthPassword: process.env?.GOOGLE_AUTH_PASSWORD as string,
 
-// Validate the presence of most of the core env variables
-const schema = Joi.object({
-  NODE_ENV: Joi.string()
-    .valid("development", "production", "test")
-    .default("development"),
-  PORT: Joi.number().required(),
+  dbURL: process.env.DB_URL as string,
 
-  JWT_SECRET: Joi.string().required(),
-  JWT_EXPIRATION: Joi.string().required(),
+  jwtSecret: process.env.JWT_SECRET as string,
+  jwtExpiration: process.env.JWT_EXPIRATION as string,
 
-  DB_URL: Joi.string().required().description("Database connection URL"),
-
-  GOOGLE_AUTH_PASSWORD: Joi.string(),
-  GOOGLE_AUTH_USER: Joi.string(),
-
-  CLOUDINARY_CLOUD_NAME: Joi.string(),
-  CLOUDINARY_API_KEY: Joi.string(),
-  CLOUDINARY_API_SECRET: Joi.string(),
-}).required();
-
-const { error, value } = schema.validate(process.env, {
-  abortEarly: false,
-  allowUnknown: true,
-});
-
-if (error) throw error;
-
-// Export the validated env variables. At this point, they won't be undefined
-export const env = value.NODE_ENV as "development" | "production" | "test";
-export const port = value?.PORT as string;
-
-export const googleAuthUser = value?.GOOGLE_AUTH_USER as string;
-export const googleAuthPassword = value?.GOOGLE_AUTH_PASSWORD as string;
-
-export const dbURL = value.DB_URL as string;
-
-export const jwtSecret = value.JWT_SECRET as string;
-export const jwtExpiration = value.JWT_EXPIRATION as string;
-
-export const cloudinaryCloudName = value.CLOUDINARY_CLOUD_NAME as string;
-export const cloudinaryApiKey = value.CLOUDINARY_API_KEY as string;
-export const cloudinaryApiSecret = value.CLOUDINARY_API_SECRET as string;
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME as string,
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY as string,
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET as string,
+};

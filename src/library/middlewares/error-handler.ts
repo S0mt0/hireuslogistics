@@ -45,7 +45,10 @@ export const errorHandler = (
       message: "Something went wrong, please try again.",
     });
 
-  return res
-    .status(status.INTERNAL_SERVER_ERROR)
-    .json({ success: false, message: err });
+  return res.status(status.INTERNAL_SERVER_ERROR).json({
+    success: false,
+    message: Object.keys(err).length
+      ? err
+      : "Something unexpected happened, try again.",
+  });
 };

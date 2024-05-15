@@ -49,9 +49,7 @@ export class CompanyAccService {
     const foundAccount = await this.findByEmail(data?.email);
 
     if (data?.verification_code.toString() !== data?.code.toString())
-      sendError.unauthorizationError(
-        "Oops! That code was not a match, try again."
-      );
+      sendError.BadRequestError("Oops! That code was not a match, try again.");
 
     foundAccount.verified_email = true;
     await foundAccount.save();
@@ -103,12 +101,10 @@ export class CompanyAccService {
     const foundAccount = await this.findByEmail(data.email);
 
     if (data.password_reset_code.toString() !== data.code.toString())
-      sendError.unauthorizationError(
-        "Oops! That code was not a match, try again."
-      );
+      sendError.BadRequestError("Oops! That code was not a match, try again.");
 
     if (Date.now() > data.expiresAt)
-      sendError.unauthorizationError("Sorry, that code expired. Try again.");
+      sendError.BadRequestError("Sorry, that code expired. Try again.");
 
     return foundAccount.createAccessToken();
   }
@@ -120,7 +116,7 @@ export class CompanyAccService {
     const foundAccount = await this.companyAccModel.findById(data.userId);
 
     if (!foundAccount)
-      sendError.unauthorizationError(
+      sendError.notfoundError(
         "Sorry, we could not find this user in our database"
       );
 

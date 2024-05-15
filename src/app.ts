@@ -1,6 +1,6 @@
 import "express-async-errors";
+import "dotenv/config";
 
-import { config } from "dotenv";
 import path from "path";
 import express from "express";
 import cors from "cors";
@@ -11,25 +11,16 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
-import YAML from "yamljs";
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
 import { errorHandler } from "./library";
 import router from "./api/router";
 
-config({
-  path:
-    process.env.NODE_ENV === "development"
-      ? path.join(__dirname, "..", ".env.development")
-      : path.join(__dirname, "..", ".env"),
-});
-
 initializeCloudinary();
 
 const app = express();
 const PORT = envs.port || 5000;
-// const swaggarDocs = YAML.load("./src/library/docs/swagger.yaml");
 
 if (envs.env === "production") {
   app.use(cors(corsOptions));
@@ -48,6 +39,10 @@ app.use(mongoSanitize());
 app.use(express.static(path.join(__dirname, "/public")));
 
 // Load app routes and handlers
+app.get("^/$|/index(.html)?", (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "home.html"));
+});
+
 app.get("/api/v1/doc/auth-schema(.html)?", (req, res) => {
   res.sendFile(path.join(__dirname, "views", "auth-schema.html"));
 });
@@ -74,16 +69,14 @@ process.on("uncaughtException", (err) => {
       "\n\nTIMESTAMP: ",
       new Date().toLocaleTimeString()
     );
-
-  setTimeout(() => {
-    process.exit(1);
-  }, 100);
 });
 
 /** Start Server only after successful connection to database */
 const startServer = async () => {
   try {
     await connect(process.env.DB_URL!, { autoIndex: false });
+    console.log("Connection to database established successfully...");
+
     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
   } catch (error) {
     console.log("Something went wrong, please try again: ", error);
