@@ -43,7 +43,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     avatar: {
       type: String,
-      trim: true,
+      default:
+        "https://cdn.pixabay.com/photo/2018/11/13/22/01/avatar-3814081_960_720.png",
     },
 
     verified_email: {
@@ -162,6 +163,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     ],
 
     bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
+
+    refresh_token: String,
   },
 
   {
@@ -170,8 +173,14 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       "verified_email",
       "password",
       "terms_of_service",
+      "refresh_token",
     ]),
-    toJSON: transformSchema(["verified_email", "password", "terms_of_service"]),
+    toJSON: transformSchema([
+      "verified_email",
+      "password",
+      "terms_of_service",
+      "refresh_token",
+    ]),
   }
 );
 
@@ -207,7 +216,9 @@ userSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-userSchema.methods.createAccessToken = function (expiresAt?: number | string) {
+userSchema.methods.createAccessToken = function (
+  expiresAt?: number | string | undefined
+) {
   return jwt.sign(
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
@@ -231,7 +242,7 @@ userSchema.methods.createResetPasswordToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt || timeIn.hours[1],
+    expiresIn: expiresAt || timeIn.minutes[15],
   });
 
   return { ...data, token };

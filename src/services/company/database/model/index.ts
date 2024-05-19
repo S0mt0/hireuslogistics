@@ -138,7 +138,7 @@ companySchema.methods.verifyPassword = async function (password: string) {
 };
 
 companySchema.methods.createAccessToken = function (
-  expiresAt?: number | string
+  expiresAt?: number | string | undefined
 ) {
   return jwt.sign(
     { userId: this._id, account_type: this.account_type, roles: this.roles },

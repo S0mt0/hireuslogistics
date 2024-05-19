@@ -22,12 +22,7 @@ initializeCloudinary();
 const app = express();
 const PORT = envs.port || 5000;
 
-if (envs.env === "production") {
-  app.use(cors(corsOptions));
-} else {
-  app.use(cors());
-}
-
+app.use(cors(corsOptions));
 app.use(formData.parse());
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(express.json({ limit: "10mb", type: "application/json" }));

@@ -215,7 +215,9 @@ riderSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-riderSchema.methods.createAccessToken = function (expiresAt?: number | string) {
+riderSchema.methods.createAccessToken = function (
+  expiresAt?: number | string | undefined
+) {
   return jwt.sign(
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
