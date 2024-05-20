@@ -35,7 +35,7 @@ class UserController {
 
     const options: CookieOptions = {
       httpOnly: true,
-      secure: envs.env === "production" ? true : false,
+      secure: true,
       sameSite: "none",
     };
 
@@ -67,15 +67,12 @@ class UserController {
 
     if (!session)
       sendError.unauthorizationError(
-        "Hey champ! Your session expired, please login again. no user"
+        "Hey champ! Your session expired, please login again."
       );
 
-    const r_token = session.createAccessToken(timeIn.minutes[5]);
+    const accessToken = session.createAccessToken(timeIn.minutes[5]);
 
-    session.refresh_token = r_token;
-    await session.save();
-
-    res.setHeader("Authorization", r_token);
+    res.setHeader("Authorization", accessToken);
     return res
       .status(status.OK)
       .json({ success: true, data: { user: session } });
