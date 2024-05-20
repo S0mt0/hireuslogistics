@@ -47,6 +47,8 @@ class AuthController {
   public signUp = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
 
+
+
     // Check for account types and make registrations based on it.
     switch (payload.account_type) {
       // COMPANY ACCOUNT REGISTRATION
