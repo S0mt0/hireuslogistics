@@ -223,7 +223,7 @@ userSchema.methods.createAccessToken = function (
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || timeIn.days[3],
+      expiresIn: `${expiresAt || timeIn.days[3]}`,
     }
   );
 };
@@ -242,7 +242,7 @@ userSchema.methods.createResetPasswordToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt || timeIn.minutes[15],
+    expiresIn: `${expiresAt || timeIn.minutes[15]}`,
   });
 
   return { ...data, token };
@@ -261,7 +261,7 @@ userSchema.methods.createEmailVerificationToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: exp || timeIn.hours[1],
+    expiresIn: `${exp || timeIn.hours[1]}`,
   });
 
   return { ...data, token };

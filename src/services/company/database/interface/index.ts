@@ -63,7 +63,10 @@ export interface ICompanyMethods {
   };
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `account_type` properties which is required to be sent along when there's a request to verify a company's email */
-  createEmailVerificationToken: (maxLength?: number) => {
+  createEmailVerificationToken: (
+    maxLength?: number,
+    exp?: string | number
+  ) => {
     code: number;
     token: string;
     email: string;

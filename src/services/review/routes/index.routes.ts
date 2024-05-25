@@ -10,9 +10,9 @@ import { controller } from "../controller";
 export default (router: Router) => {
   // create report
   router.post(
-    "/reports",
+    "/review",
     authenticator,
-    validate(_.ReportRiderDataSchema),
-    controller.reportRider
+    validate(_.ReviewRiderDataSchema),
+    controller.reviewRider
   );
 };

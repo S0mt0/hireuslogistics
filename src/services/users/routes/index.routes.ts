@@ -8,5 +8,8 @@ import { controller } from "../controller";
 export default (router: Router) => {
   /* ************* USERS ROUTES ************* */
   // Get profile
-  router.get("/user/profile", authenticator, controller.getUser);
+  router.get("/user/profile", authenticator, controller.getProfile);
+
+  // Update Password
+  router.get("/user/update-password", authenticator, controller.changePassword);
 };

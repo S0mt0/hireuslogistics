@@ -68,7 +68,7 @@ export const verifyJwtToken = (
     let message = "Invalid Token.";
 
     if (err.message?.toLowerCase()?.includes("expired")) {
-      message = "Token Expired.";
+      message = "Hey champ! Your session expired, please login again.";
     }
 
     console.log("JWT ERROR: ", err);
@@ -222,7 +222,7 @@ export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
   const minutes: TimeInMilliseconds<Minutes> =
     {} as TimeInMilliseconds<Minutes>;
   for (let i = 1; i <= 24; i++) {
-    minutes[i as keyof typeof minutes] = i * 24 * 60 * 60 * 1000; // Convert minutes to milliseconds
+    minutes[i as keyof typeof minutes] = i * 60 * 1000; // Convert minutes to milliseconds
   }
   return minutes;
 };

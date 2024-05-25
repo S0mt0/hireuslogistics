@@ -1,7 +1,7 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import { CompanyAccService, companyAccService } from "../../company";
+import { CompanyAccService, companyAccService } from "../../company/database";
 import { userService, UserService } from "../../users/database";
 
 import {
@@ -12,7 +12,7 @@ import {
   template,
 } from "../../../library";
 
-import { accounts, envs, timeIn } from "../../../config";
+import { accounts, timeIn } from "../../../config";
 
 import { CustomRequest } from "../../../types";
 
@@ -46,8 +46,6 @@ class AuthController {
    */
   public signUp = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
-
-
 
     // Check for account types and make registrations based on it.
     switch (payload.account_type) {

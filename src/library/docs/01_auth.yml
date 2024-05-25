@@ -3,7 +3,7 @@ paths:
     post:
       tags:
         - Authentication
-      description: Handles signup requests for "admin", "company", "personal", and "vendor" accounts, hence payload schema varies accross these account types. NOTE - below is an example signup schema for a 'personal' account.
+      description: Handles signup requests for `admin`, `company`, `personal`, and `vendor` accounts, hence payload schema varies accross these account types. NOTE - below is an example signup schema for a 'personal' account.
       summary: Register new account
       produces:
         - application/json

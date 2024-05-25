@@ -43,6 +43,11 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       default: false,
     },
 
+    reviewed: {
+      type: Boolean,
+      default: false,
+    },
+
     status: {
       type: String,
       enum: {

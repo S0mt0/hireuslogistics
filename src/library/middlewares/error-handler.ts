@@ -49,6 +49,6 @@ export const errorHandler = (
     success: false,
     message: Object.keys(err).length
       ? err
-      : "Something unexpected happened, try again.",
+      : err.message || "Something unexpected happened, try again.",
   });
 };

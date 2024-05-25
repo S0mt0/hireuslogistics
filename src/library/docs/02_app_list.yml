@@ -1,0 +1,219 @@
+paths:
+  /api/v1/app-lists:
+    get:
+      tags:
+        - App Lists
+      description: A couple of list or categories of utility items used throughout the app, such as `package_categories` - list of available shipment package categories, `business_categories` - list of available vendors business categories, `cancellation_reasons` - list of available reasons why user migh cancel their shipment
+      summary: Returns all available lists used throughout the app
+      produces:
+        - application/json
+      parameters:
+        - name: fields
+          in: query
+          description: Specify which lists to return (e.g., 'business_categories', 'package_categories', 'cancellation_reasons'). Note - If provided query params do not match any valid properties as in the examples above, an empty object will be returned
+          required: false
+          type: string
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/app-lists/business:
+    post:
+      tags:
+        - App Lists
+      summary: Adds to the list of business categories
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/bizCategory"
+      responses:
+        "201":
+          description: New business categories added  successfully
+        "400":
+          description: No app-list documents exists therefore categories cannot be added
+        "500":
+          description: An unexpected error occurred
+
+    delete:
+      tags:
+        - App Lists
+      summary: Removes from the list of business categories
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/bizCategory"
+      responses:
+        "201":
+          description: New business categories added  successfully
+        "400":
+          description: No app-list documents exists therefore categories cannot be deleted
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/app-lists/package:
+    post:
+      tags:
+        - App Lists
+      summary: Adds to the list of package categories
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/packageCategory"
+      responses:
+        "201":
+          description: New package categories added  successfully
+        "400":
+          description: No app-list documents exists therefore categories cannot be added
+        "500":
+          description: An unexpected error occurred
+
+    delete:
+      tags:
+        - App Lists
+      summary: Removes from the list of package categories
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/packageCategory"
+      responses:
+        "201":
+          description: New package categories added  successfully
+        "400":
+          description: No app-list documents exists therefore categories cannot be deleted
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/app-lists/cr:
+    post:
+      tags:
+        - App Lists
+      summary: Adds to the list of shipment cancellation reasons
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/cReasons"
+      responses:
+        "201":
+          description: New cancellation reasons added  successfully
+        "400":
+          description: No app-list documents exists therefore reasons cannot be added
+        "500":
+          description: An unexpected error occurred
+
+    delete:
+      tags:
+        - App Lists
+      summary: Removes from the list of shipment cancellation reasons
+      securityDefinitions:
+        bearerAuth:
+          type: apiKey
+          name: Authorization
+          in: header
+          description: Enter your bearer token in the format 'Bearer [token]'
+      security:
+        - Bearer: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/cReasons"
+      responses:
+        "201":
+          description: New cancellation reasons added  successfully
+        "400":
+          description: No app-list documents exists therefore reasons cannot be deleted
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  bizCategory:
+    type: object
+    properties:
+      business_categories:
+        type: array
+        items:
+          type: string
+        required: true
+  packageCategory:
+    type: object
+    properties:
+      package_categories:
+        type: array
+        items:
+          type: string
+        required: true
+  cReasons:
+    type: object
+    properties:
+      cancellation_reasons:
+        type: array
+        items:
+          type: string
+        required: true

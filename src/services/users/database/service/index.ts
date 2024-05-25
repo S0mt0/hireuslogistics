@@ -1,3 +1,4 @@
+import { accounts } from "../../../../config";
 import { sendError } from "../../../../library";
 import { IUserModel } from "../interface";
 import { User } from "../model";
@@ -23,6 +24,10 @@ export class UserService {
       sendError.duplicateRequestError(
         "An account already exists for that email. Please log in, or try again."
       );
+
+    if (data.account_type === accounts.ADMIN) {
+      data = { ...data, roles: ["admin", "user"] };
+    }
 
     // step 2: create a new user
     const newUserAcc = await this.userModel.create(data);
@@ -105,6 +110,27 @@ export class UserService {
       sendError.notfoundError(
         "Sorry, we could not find this user in our database"
       );
+
+    foundUser.password = data.new_password;
+    await foundUser.save();
+
+    return foundUser;
+  };
+
+  /** Updates user password
+   * @returns User Document
+   */
+  public updatePassword = async (userId: string, data: any) => {
+    const foundUser = await this.userModel.findById(userId);
+
+    if (!foundUser) sendError.unauthorizationError();
+
+    const oldPasswordIsValid = await foundUser.verifyPassword(
+      data.old_password
+    );
+
+    if (!oldPasswordIsValid)
+      sendError.unauthorizationError("Current password is incorrect");
 
     foundUser.password = data.new_password;
     await foundUser.save();

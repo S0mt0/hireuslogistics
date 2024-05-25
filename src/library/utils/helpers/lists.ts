@@ -52,7 +52,7 @@ export const allowedShipmentStati = [
 ];
 
 /** Supported payment methods */
-export const allowedPaymentMethods = ["cash", "bank transfer", "card"];
+export const allowedPaymentMethods = ["cash", "bank transfer"];
 
 /** Supported distance/length units */
 export const supportedDistanceUnits = ["km", "kilometer", "mi", "mile"];

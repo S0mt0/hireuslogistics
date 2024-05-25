@@ -10,7 +10,7 @@ type Person = {
 
 export type Payment = {
   payer: "sender" | "receiver";
-  method: "cash" | "bank transfer" | "card";
+  method: "cash" | "bank transfer";
 };
 
 interface ShipmentMetadata {
@@ -38,6 +38,7 @@ export interface IShipment {
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
   success: boolean;
+  reviewed: boolean;
   price: number;
   currency: "Naira" | "NGN" | "NAIRA";
   active: boolean;

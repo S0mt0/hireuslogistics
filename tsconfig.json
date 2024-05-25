@@ -24,6 +24,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*", "src/app.ts", "public/**/*", "views/**/*"],
+  "include": ["src/**/*", "src/app.ts"],
   "exclude": ["node_modules", "tests"]
 }

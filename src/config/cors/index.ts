@@ -9,6 +9,7 @@ const prodOrigin = [
 /** Development origins */
 const devOrigin = [
   "http://localhost:3000",
+  `http://localhost:${process.env.PORT}`,
   "http://localhost:4173",
   "http://localhost:5173",
   "[::1]:3000",
@@ -32,7 +33,7 @@ export const corsOptions: CorsOptions = {
 
   credentials: true,
   optionsSuccessStatus: 200,
-  exposedHeaders: ["Authorization", "authorization"],
+  exposedHeaders: ["Authorization"],
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   origin: (origin, callback) => {
     if (allowedOrigins.indexOf(origin!) !== -1 || !origin) {

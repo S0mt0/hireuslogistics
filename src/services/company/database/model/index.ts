@@ -10,7 +10,7 @@ import {
   isModelRegistered,
   transformSchema,
 } from "../../../../library";
-import { envs } from "../../../../config";
+import { envs, timeIn } from "../../../../config";
 
 const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
   {
@@ -144,7 +144,7 @@ companySchema.methods.createAccessToken = function (
     { userId: this._id, account_type: this.account_type, roles: this.roles },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || envs.jwtExpiration,
+      expiresIn: `${expiresAt || timeIn.days[3]}`,
     }
   );
 };
@@ -163,14 +163,15 @@ companySchema.methods.createResetPasswordToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt.toString() || envs.jwtExpiration,
+    expiresIn: `${expiresAt || timeIn.minutes[15]}`,
   });
 
   return { ...data, token };
 };
 
 companySchema.methods.createEmailVerificationToken = function (
-  length?: number
+  length?: number,
+  exp?: number | string
 ) {
   const { code } = getRandomNumbers(length);
 
@@ -181,7 +182,7 @@ companySchema.methods.createEmailVerificationToken = function (
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: "365 days",
+    expiresIn: `${exp || timeIn.hours[1]}`,
   });
 
   return { ...data, token };
