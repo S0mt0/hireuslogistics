@@ -6,7 +6,12 @@ import { ShipmentService, shipmentService } from "../database/service";
 
 import { CustomRequest } from "../../../types";
 
-import { getRandomNumbers, multiply, sendError } from "../../../library";
+import {
+  getRandomNumbers,
+  getTravelTime,
+  multiply,
+  sendError,
+} from "../../../library";
 import { shipmentCosts } from "../../../config";
 
 /**
@@ -28,17 +33,26 @@ export class ShipmentController {
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
 
-    const price = multiply(
-      shipmentCosts.COST_PER_KM,
-      req.body.metadata.distance.value
-    );
+    const origin = req.body.pickup_location.location.coordinates?.join(",");
+    const destination =
+      req.body.dropoff_location.location.coordinates?.join(",");
+
+    const { text, value } = await getTravelTime(origin, destination);
+
+    const factor =
+      value / 60 <= 1
+        ? shipmentCosts.COST_PER_MINUTE
+        : shipmentCosts.COST_PER_ABOVE_2_MINUTE;
+
+    const shipment_cost = multiply(factor, value);
 
     // update shipment's intrinsic properties
     const data = {
       ...req.body,
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
-      price,
+      shipment_cost,
+      arrivesIn: text,
     };
 
     const shipment = await this.service.addShipment(data);

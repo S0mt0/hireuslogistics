@@ -1,6 +1,7 @@
 import ShortUniqueId from "short-unique-id";
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
+import axios from "axios";
 
 import { accounts, envs } from "../../../config";
 import {
@@ -273,4 +274,41 @@ export const getInterval = (
   }
 
   return { days, hours, minutes };
+};
+
+/** Calculates travel time and returns its actual value in `seconds` and text value as `string`
+ * @param origin strings of origin coordinates
+ * @param destination strings of destination coordinates
+ */
+export const getTravelTime = async (
+  origin: string,
+  destination: string,
+  departureTime?: string
+) => {
+  // Construct the URL for the API request
+  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`;
+
+  // Make the request and get the response
+  const response = await axios.get(url);
+
+  if (response.status === 200) {
+    const data = response.data;
+
+    if (data.status === "OK") {
+      // Extract travel time from the response
+      const text = data.routes[0].legs[0].duration.text as string;
+      const value = data.routes[0].legs[0].duration.value as number;
+
+      return {
+        text,
+        value,
+      };
+    } else {
+      sendError.badGatewayError(`Google API Error: ${data.status}`, { data });
+    }
+  } else {
+    sendError.badGatewayError(`Google API Error: ${response.status}`, {
+      data: response,
+    });
+  }
 };

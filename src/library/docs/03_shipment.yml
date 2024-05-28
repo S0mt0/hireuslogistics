@@ -193,7 +193,7 @@ definitions:
               coordinates:
                 type: array
                 items:
-                  type: string
+                  type: number
                 required: true
           country:
             type: string
@@ -248,7 +248,7 @@ definitions:
               coordinates:
                 type: array
                 items:
-                  type: string
+                  type: number
           country:
             type: string
           state:

@@ -21,23 +21,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "User",
     },
 
-    metadata: {
-      distance: {
-        unit: {
-          type: String,
-          enum: supportedDistanceUnits,
-          default: "km",
-        },
-
-        value: Number,
-      },
-
-      duration: {
-        hour: Number,
-        minute: { type: Number, required: true },
-        second: Number,
-      },
-    },
+    arrivesIn: Number,
 
     reviewed: {
       type: Boolean,
@@ -122,7 +106,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       maxlength: 10,
     },
 
-    price: Number,
+    shipment_cost: Number,
 
     acceptedAt: {
       type: Number,

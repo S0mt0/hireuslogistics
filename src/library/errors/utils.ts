@@ -76,10 +76,6 @@ export const duplicateRequestError = (message?: string, data?: ErrorData) => {
  * @param data
  * @statusCode 502 Bad gateway
  */
-export const badGatewayError = (
-  message?: string,
-  code?: string | number,
-  data?: ErrorData
-) => {
-  throw new error.BadGatewayError(message, data, code);
+export const badGatewayError = (message?: string, data?: ErrorData) => {
+  throw new error.BadGatewayError(message, data);
 };

@@ -137,20 +137,6 @@ export const UpdateShipmentDataSchema = Joi.object({
     longitude: Joi.number(),
   }),
 
-  metadata: Joi.object({
-    distance: Joi.object({
-      unit: Joi.string().default("km"),
-
-      value: Joi.number(),
-    }),
-
-    duration: Joi.object({
-      hour: Joi.number(),
-      minute: Joi.number(),
-      second: Joi.number(),
-    }),
-  }),
-
   sender: Joi.object({
     name: Joi.string().trim(),
 

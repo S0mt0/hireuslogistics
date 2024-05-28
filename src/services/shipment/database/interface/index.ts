@@ -13,19 +13,6 @@ export type Payment = {
   method: "cash" | "bank transfer";
 };
 
-interface ShipmentMetadata {
-  distance: {
-    unit: "km" | "mi" | "kilometer" | "miles";
-    value: number;
-  };
-
-  duration: {
-    hour?: number;
-    minute: number;
-    second?: number;
-  };
-}
-
 export interface IShipment {
   tracking_number: string;
   sender: Person;
@@ -39,13 +26,12 @@ export interface IShipment {
   acceptedAt: number;
   deliveredAt: number;
   cancelledAt: number;
-
+  arrivesIn: number;
   reviewed: boolean;
-  price: number;
+  shipment_cost: number;
   rider: ObjectId;
   pickup_location: Omit<IAddress, "id">;
   dropoff_location: Omit<IAddress, "id">;
-  metadata: ShipmentMetadata;
   terms_of_service: boolean;
 }
 
