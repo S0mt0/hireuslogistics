@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import axios from "axios";
 
-import { accounts, envs } from "../../../config";
+import { accounts, envs, shipmentCosts } from "../../../config";
 import {
   CustomRequest,
   Days,
@@ -311,5 +311,20 @@ export const getTravelTime = async (
     sendError.badGatewayError(`Google API Error: ${response.status}`, {
       data: response,
     });
+  }
+};
+
+/** Returns shipment cost factor based on the travel time
+ * @param travelTime in seconds
+ */
+export const getCostFactor = (travelTime: number) => {
+  const timeInMinutes = travelTime / 60;
+
+  if (timeInMinutes <= 1) {
+    return shipmentCosts.COST_PER_MINUTE;
+  } else if (timeInMinutes > 1 && timeInMinutes <= 5) {
+    return shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
+  } else if (timeInMinutes > 5) {
+    return shipmentCosts.COST_ABOVE_5_MINUTES;
   }
 };

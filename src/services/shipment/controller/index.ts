@@ -7,6 +7,7 @@ import { ShipmentService, shipmentService } from "../database/service";
 import { CustomRequest } from "../../../types";
 
 import {
+  getCostFactor,
   getRandomNumbers,
   getTravelTime,
   multiply,
@@ -45,10 +46,7 @@ export class ShipmentController {
 
     const { text, value } = await getTravelTime(origin, destination);
 
-    const factor =
-      value / 60 <= 1
-        ? shipmentCosts.COST_PER_MINUTE
-        : shipmentCosts.COST_PER_ABOVE_2_MINUTE;
+    const factor = getCostFactor(value);
 
     const shipment_cost = multiply(factor, value);
 
