@@ -27,7 +27,7 @@ paths:
         - App Lists
       summary: Adds to the list of business categories
       security:
-        - bearerAuth: []
+        - session: []
       produces:
         - application/json
       parameters:
@@ -49,7 +49,7 @@ paths:
         - App Lists
       summary: Removes from the list of business categories
       security:
-        - bearerAuth: []
+        - session: []
       produces:
         - application/json
       parameters:
@@ -72,7 +72,7 @@ paths:
         - App Lists
       summary: Adds to the list of package categories
       security:
-        - bearerAuth: []
+        - session: []
       produces:
         - application/json
       parameters:
@@ -94,7 +94,7 @@ paths:
         - App Lists
       summary: Removes from the list of package categories
       security:
-        - bearerAuth: []
+        - session: []
       produces:
         - application/json
       parameters:
@@ -117,7 +117,7 @@ paths:
         - App Lists
       summary: Adds to the list of shipment cancellation reasons
       security:
-        - bearerAuth: []
+        - session: []
       produces:
         - application/json
       parameters:
@@ -139,7 +139,7 @@ paths:
         - App Lists
       summary: Removes from the list of shipment cancellation reasons
       security:
-        - bearerAuth: []
+        - session: []
       produces:
         - application/json
       parameters:

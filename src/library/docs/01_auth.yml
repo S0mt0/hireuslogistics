@@ -36,7 +36,7 @@ paths:
       description: Verifies email after sign up.
       summary: Email Verification
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -66,7 +66,7 @@ paths:
         - Authentication
       summary: Resends email verification code
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       responses:
@@ -145,7 +145,7 @@ paths:
       description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
       summary: Resends password reset code
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       responses:
@@ -170,7 +170,7 @@ paths:
       description: Handles verification of password reset code
       summary: Verifies password reset code
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -201,7 +201,7 @@ paths:
       description: Handles resetting password after is was forgotten
       summary: Resets forgotten password
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
