@@ -167,7 +167,7 @@ definitions:
           state:
             type: string
             required: true
-          name:
+          address_text:
             type: string
           latitude:
             type: number
@@ -177,17 +177,13 @@ definitions:
         type: object
         required: true
         properties:
-          location:
-            type: object
-            required: true
-            properties:
           country:
             type: string
             default: Nigeria
           state:
             type: string
             required: true
-          name:
+          address_text:
             type: string
           latitude:
             type: number
@@ -232,7 +228,7 @@ definitions:
             type: string
           state:
             type: string
-          name:
+          address_text:
             type: string
           latitude:
             type: number
@@ -246,7 +242,7 @@ definitions:
             default: Nigeria
           state:
             type: string
-          name:
+          address_text:
             type: string
           latitude:
             type: number
