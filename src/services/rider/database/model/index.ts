@@ -33,7 +33,10 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
         validate: [isEmail, "`{VALUE}` is not a valid email"],
       },
 
-      phone: [String],
+      phone: {
+        type: String,
+        required: true,
+      },
 
       address: {
         country: {

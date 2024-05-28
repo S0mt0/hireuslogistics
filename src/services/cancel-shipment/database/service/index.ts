@@ -32,8 +32,8 @@ export class CancellationReasonService extends ShipmentService {
     const reason = await this.reasonModel.create(data);
 
     // update shipment's intrinsic properties
-    shipment.active = false;
     shipment.status = "cancelled";
+    shipment.cancelledAt = Date.now();
 
     await shipment.save();
 

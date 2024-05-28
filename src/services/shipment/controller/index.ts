@@ -36,7 +36,6 @@ export class ShipmentController {
     // update shipment's intrinsic properties
     const data = {
       ...req.body,
-      active: true,
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
       price,
@@ -85,7 +84,7 @@ export class ShipmentController {
     const { shipmentId } = req.params;
     const query = req.query;
 
-    if (!shipmentId) sendError.notfoundError("Missing shipment id");
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
     const shipment = await this.service.findShipment({
       shipmentId,
@@ -96,6 +95,28 @@ export class ShipmentController {
     return res.status(status.OK).json({
       success: true,
       data: { shipment },
+    });
+  };
+
+  /**
+   * deletes a shipment
+   * @route {DELETE} /api/v1/shipment/:shipmentId
+   * @access protected
+   */
+  public deleteShipment = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    const { shipmentId } = req.params;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+
+    await this.service.deleteShipment({
+      shipmentId,
+      userId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Shipment deleted successfully",
     });
   };
 

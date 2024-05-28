@@ -7,7 +7,7 @@ import { sendError } from "./../../../library";
 import { UserService, userService } from "../database/service";
 import { IUserModel } from "../database/interface";
 import { User } from "../database/model";
-import { envs, timeIn } from "../../../config";
+import { timeIn } from "../../../config";
 
 export class AdminController {
   public db = "User";
@@ -22,21 +22,26 @@ export class AdminController {
   public logout = async (req: CustomRequest, res: Response) => {
     const { refresh_token } = req.cookies;
 
-    if (!refresh_token) sendError.BadRequestError(`Failed to logout`);
-
+    if (!refresh_token) {
+      return res.sendStatus(status.NO_CONTENT);
+    }
+    // Is refresh_token in db?
     const session = await this.model.findOne({ refresh_token });
 
     if (!session) {
       // If no valid session was found, clear cookies for whatever session is active
       res.clearCookie("refresh_token");
-      sendError.BadRequestError(`Failed to logout`);
+      return res.sendStatus(status.NO_CONTENT);
     }
 
     session.refresh_token = "";
     await session.save();
 
-    res.clearCookie("refresh_token");
-
+    res.clearCookie("refresh_token", {
+      secure: true,
+      httpOnly: true,
+      sameSite: "none",
+    });
     return res.sendStatus(status.NO_CONTENT);
   };
 

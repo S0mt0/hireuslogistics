@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 
 import { IShipment, IShipmentModel } from "..";
 import {
   allowedPaymentMethods,
   allowedShipmentStati,
+  isModelRegistered,
   ng_states,
   package_category,
   supportedCurrencies,
@@ -36,11 +37,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         minute: { type: Number, required: true },
         second: Number,
       },
-    },
-
-    success: {
-      type: Boolean,
-      default: false,
     },
 
     reviewed: {
@@ -126,23 +122,29 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       maxlength: 10,
     },
 
-    currency: {
-      type: String,
-      enum: supportedCurrencies,
-      default: "NGN",
-    },
-
     price: Number,
 
-    active: {
-      type: Boolean,
-      default: false,
+    acceptedAt: {
+      type: Number,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    deliveredAt: {
+      type: Number,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    cancelledAt: {
+      type: Number,
+      validate: [isDate, "Invalid Date"],
     },
 
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
-      autopopulate: true,
+      autopopulate: {
+        select: "first_name last_name contact avatar bike_brand plate_number",
+      },
     },
 
     dropoff_location: {
@@ -213,13 +215,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       },
     },
 
-    package_category: {
-      type: String,
-      enum: {
-        values: package_category,
-        message: "Select a supported category for your package",
-      },
-    },
+    package_category: String,
 
     other_category: {
       type: String,
@@ -234,10 +230,15 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(),
-    toJSON: transformSchema(),
+    toObject: transformSchema(["terms_of_service"]),
+    toJSON: transformSchema(["terms_of_service"]),
   }
 );
+
+// Apply autopopulate plugin only if "user" model is registered
+if (isModelRegistered("Rider")) {
+  shipmentSchema.plugin(require("mongoose-autopopulate"));
+}
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ tracking_number: 1 });

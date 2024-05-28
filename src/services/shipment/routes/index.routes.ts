@@ -18,5 +18,6 @@ export default (router: Router) => {
   router
     .route("/shipment/:shipmentId")
     .patch(authenticator, controller.updateShipment)
-    .get(authenticator, controller.getSingleShipment);
+    .get(authenticator, controller.getSingleShipment)
+    .delete(authenticator, controller.deleteShipment);
 };

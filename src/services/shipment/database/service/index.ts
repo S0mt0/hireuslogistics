@@ -1,4 +1,4 @@
-import { IShipment, IShipmentModel } from "../interface";
+import { IShipmentModel } from "../interface";
 import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
 
@@ -17,18 +17,34 @@ export class ShipmentService {
    * Creates a new shipment in the database
    * @returns Shipment Document
    */
-  public async addShipment(data: Partial<IShipment>) {
+  public async addShipment(data: any) {
     const shipmentExists = await this.shipmentModel.findOne({
       description: data.description,
       package_category: data.package_category,
       price: data.price,
     });
 
-    if (shipmentExists) sendError.BadRequestError(`Duplicate shipment`);
+    if (shipmentExists) sendError.duplicateRequestError(`Duplicate shipment`);
 
     const shipment = await this.shipmentModel.create(data);
 
     return shipment;
+  }
+
+  /** deletes a shipment in the database */
+  public async deleteShipment({
+    shipmentId,
+    userId,
+  }: {
+    shipmentId: string;
+    userId?: string;
+  }) {
+    const data = await this.shipmentModel.findOneAndDelete({
+      _id: shipmentId,
+      createdBy: userId,
+    });
+
+    if (!data.ok) sendError.serverError("Error deleting document");
   }
 
   /**
@@ -69,25 +85,13 @@ export class ShipmentService {
     createdBy?: string,
     query?: Record<string, any>
   ) {
-    const { sort, fields, status, success, active, category } = query;
+    const { sort, fields, status } = query;
 
     let result = this.shipmentModel.find();
 
     // filtering
     if (createdBy) {
       result = result.where("createdBy").equals(createdBy);
-    }
-
-    if (success) {
-      result = result.where("success").equals(success === "true");
-    }
-
-    if (active) {
-      result = result.where("active").equals(active === "true");
-    }
-
-    if (category) {
-      result = result.where("package_category").equals(category);
     }
 
     if (status && allowedShipmentStati.includes(status.toLowerCase())) {
@@ -127,7 +131,7 @@ export class ShipmentService {
     userId,
   }: {
     shipmentId: string;
-    data: Partial<IShipment>;
+    data: any;
     userId?: string;
   }) {
     const updated_shipment = await this.shipmentModel.findOneAndUpdate(

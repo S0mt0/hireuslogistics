@@ -1,8 +1,12 @@
 securityDefinitions:
   Bearer:
     type: apiKey
+    name: Authentication Token
     in: header
-    name: Authorization
+    description: This token is used when sending authentication requests. Format - `Bearer [token]`
 
-security:
-  - Bearer: []
+  bearerAuth:
+    type: apiKey
+    name: Authorization Token (Session Token)
+    in: header
+    description: Used by (logged in) user in session to access protected routes. Format - `Bearer [token]`

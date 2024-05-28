@@ -2,7 +2,7 @@ import { Router } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import shipmentService from "../services/shipment/routes/index.routes";
-import cancelShipmentService from "../services/cancellation-reason/routes/index.routes";
+import cancelShipmentService from "../services/cancel-shipment/routes/index.routes";
 import reportRiderService from "../services/report/routes/index.routes";
 
 import authService from "../services/auth/routes/index.routes";

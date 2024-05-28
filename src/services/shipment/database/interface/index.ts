@@ -36,12 +36,12 @@ export interface IShipment {
   description: string;
   payment: Payment;
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
+  acceptedAt: number;
+  deliveredAt: number;
+  cancelledAt: number;
 
-  success: boolean;
   reviewed: boolean;
   price: number;
-  currency: "Naira" | "NGN" | "NAIRA";
-  active: boolean;
   rider: ObjectId;
   pickup_location: Omit<IAddress, "id">;
   dropoff_location: Omit<IAddress, "id">;

@@ -13,7 +13,7 @@ import {
  * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
  * @description Shipment Controller Class containing several shipment route controllers/handlers
  */
-export class CancelReasonController {
+export class CancelShipmentController {
   private service: CancellationReasonService;
 
   constructor() {
@@ -60,7 +60,6 @@ export class CancelReasonController {
       sendError.BadRequestError("Shipment is already active.");
 
     shipment.status = "pending";
-    shipment.active = true;
 
     await shipment.save();
 
@@ -72,4 +71,4 @@ export class CancelReasonController {
 }
 
 /** Class containing all the handlers for cancelling a shipment */
-export const controller = new CancelReasonController();
+export const controller = new CancelShipmentController();

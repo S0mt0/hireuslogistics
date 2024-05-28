@@ -66,6 +66,9 @@ process.on("uncaughtException", (err) => {
     );
 });
 
+// Asynchronous error handler
+app.use(errorHandler);
+
 /** Start Server only after successful connection to database */
 const startServer = async () => {
   try {
@@ -77,9 +80,6 @@ const startServer = async () => {
     console.log("Something went wrong, please try again: ", error);
   }
 };
-
-// Asynchronous error handler
-app.use(errorHandler);
 
 startServer();
 

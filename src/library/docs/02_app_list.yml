@@ -26,14 +26,8 @@ paths:
       tags:
         - App Lists
       summary: Adds to the list of business categories
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - bearerAuth: []
       produces:
         - application/json
       parameters:
@@ -54,14 +48,8 @@ paths:
       tags:
         - App Lists
       summary: Removes from the list of business categories
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - bearerAuth: []
       produces:
         - application/json
       parameters:
@@ -83,14 +71,8 @@ paths:
       tags:
         - App Lists
       summary: Adds to the list of package categories
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - bearerAuth: []
       produces:
         - application/json
       parameters:
@@ -111,14 +93,8 @@ paths:
       tags:
         - App Lists
       summary: Removes from the list of package categories
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - bearerAuth: []
       produces:
         - application/json
       parameters:
@@ -140,14 +116,8 @@ paths:
       tags:
         - App Lists
       summary: Adds to the list of shipment cancellation reasons
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - bearerAuth: []
       produces:
         - application/json
       parameters:
@@ -168,14 +138,8 @@ paths:
       tags:
         - App Lists
       summary: Removes from the list of shipment cancellation reasons
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - bearerAuth: []
       produces:
         - application/json
       parameters:
