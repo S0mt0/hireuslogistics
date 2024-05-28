@@ -114,7 +114,7 @@ export const UpdateShipmentDataSchema = Joi.object({
     country: Joi.string().default("Nigeria"),
 
     state: Joi.string(),
-    name: Joi.string().trim(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number(),
 
@@ -130,7 +130,7 @@ export const UpdateShipmentDataSchema = Joi.object({
     country: Joi.string().default("Nigeria"),
 
     state: Joi.string(),
-    label: Joi.string().trim(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number(),
 

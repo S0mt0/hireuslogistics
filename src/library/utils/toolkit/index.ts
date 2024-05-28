@@ -283,10 +283,11 @@ export const getInterval = (
 export const getTravelTime = async (
   origin: string,
   destination: string,
-  departureTime?: string
+  departureTime?: string,
+  mode = "driving"
 ) => {
   // Construct the URL for the API request
-  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=driving&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`;
+  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`;
 
   // Make the request and get the response
   const response = await axios.get(url);

@@ -46,7 +46,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
         postal_code: { type: String, required: true, trim: true },
 
-        name: String,
+        address_text: String,
       },
     },
 

@@ -147,7 +147,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "Latitude is required"],
       },
 
-      label: {
+      address_text: {
         type: String,
         trim: true,
       },
@@ -181,7 +181,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "Latitude is required"],
       },
 
-      label: {
+      address_text: {
         type: String,
         trim: true,
       },

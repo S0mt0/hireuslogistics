@@ -91,7 +91,7 @@ export const SignUpDataSchema = Joi.object({
 
       postal_code: Joi.string().required(),
       state: Joi.string().required(),
-      name: Joi.string(),
+      address_text: Joi.string().required(),
     }).required(),
   }).when(account_type, {
     is: accounts.COMPANY,

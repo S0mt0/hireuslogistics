@@ -92,7 +92,7 @@ interface Contact {
     /** Plain text name or label of address
      * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
      */
-    name: string;
+    address_text: string;
   };
 }
 
@@ -213,7 +213,7 @@ interface IAddress {
   /** Plain text name or label of address
    * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
    */
-  name: string;
+  address_text: string;
 
   /** Location with coordinates */
   location: { type: string; coordinates: [number, number] };

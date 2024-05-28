@@ -135,7 +135,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
           required: [true, "Latitude is required"],
         },
 
-        name: {
+        address_text: {
           type: String,
           trim: true,
         },
