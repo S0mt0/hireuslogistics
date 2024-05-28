@@ -8,7 +8,7 @@ export const shipmentCosts = {
   /** Cost for shipments whose travel time is above 1 minute but less than or equal to 5 minutes */
   COST_ABOVE_1_BUT_NOT_5_MINUTES: 2300,
 
-  /** Cost for shipments whose travel time is is above 5 minutes */
+  /** Cost for shipments whose travel time  is above 5 minutes */
   COST_ABOVE_5_MINUTES: 5500,
 };
 

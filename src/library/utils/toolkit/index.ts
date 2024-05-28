@@ -287,30 +287,38 @@ export const getTravelTime = async (
   mode = "driving"
 ) => {
   // Construct the URL for the API request
-  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`;
+  const url = departureTime
+    ? `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`
+    : `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&key=${envs.googleMapsApiKey}`;
 
-  // Make the request and get the response
-  const response = await axios.get(url);
+  try {
+    // Make the request and get the response
+    const response = await axios.get(url);
 
-  if (response.status === 200) {
-    const data = response.data;
+    if (response.status === 200) {
+      const data = response.data;
 
-    if (data.status === "OK") {
-      // Extract travel time from the response
-      const text = data.routes[0].legs[0].duration.text as string;
-      const value = data.routes[0].legs[0].duration.value as number;
+      if (data.status === "OK") {
+        // Extract travel time from the response
+        const text = data.routes[0].legs[0].duration.text as string;
+        const value = data.routes[0].legs[0].duration.value as number;
 
-      return {
-        text,
-        value,
-      };
+        return {
+          text,
+          value,
+        };
+      } else {
+        sendError.badGatewayError(`Google API Error: ${data.status}`, { data });
+      }
     } else {
-      sendError.badGatewayError(`Google API Error: ${data.status}`, { data });
+      sendError.badGatewayError(`Google API Error: ${response.status}`, {
+        data: response,
+      });
     }
-  } else {
-    sendError.badGatewayError(`Google API Error: ${response.status}`, {
-      data: response,
-    });
+  } catch (error) {
+    console.log("GOOGLE MAPS API ERROR: ", error);
+
+    sendError.badGatewayError("Network Error. Try again later.");
   }
 };
 

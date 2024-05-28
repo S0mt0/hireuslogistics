@@ -18,11 +18,7 @@ export class ShipmentService {
    * @returns Shipment Document
    */
   public async addShipment(data: any) {
-    const shipmentExists = await this.shipmentModel.findOne({
-      description: data.description,
-      package_category: data.package_category,
-      price: data.price,
-    });
+    const shipmentExists = await this.shipmentModel.findOne(data);
 
     if (shipmentExists) sendError.duplicateRequestError(`Duplicate shipment`);
 

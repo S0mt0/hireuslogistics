@@ -26,7 +26,7 @@ export const NewShipmentDataSchema = Joi.object({
 
     state: Joi.string().required(),
 
-    label: Joi.string().trim(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number().required(),
 
@@ -38,25 +38,11 @@ export const NewShipmentDataSchema = Joi.object({
 
     state: Joi.string().required(),
 
-    name: Joi.string().trim(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number().required(),
 
     longitude: Joi.number().required(),
-  }).required(),
-
-  metadata: Joi.object({
-    distance: Joi.object({
-      unit: Joi.string().default("km"),
-
-      value: Joi.number().required(),
-    }).required(),
-
-    duration: Joi.object({
-      hour: Joi.number().required(),
-      minute: Joi.number().required(),
-      second: Joi.number().required(),
-    }).required(),
   }).required(),
 
   sender: Joi.object({

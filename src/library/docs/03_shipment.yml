@@ -139,6 +139,30 @@ definitions:
   newShipment:
     type: object
     properties:
+      receiver:
+        type: object
+        required: true
+        properties:
+          name:
+            type: string
+            required: true
+          phone:
+            type: string
+            required: true
+          email:
+            type: string
+      sender:
+        type: object
+        required: true
+        properties:
+          name:
+            type: string
+            required: true
+          phone:
+            type: string
+            required: true
+          email:
+            type: string
       payment:
         type: object
         required: true
@@ -206,6 +230,30 @@ definitions:
   updateShipment:
     type: object
     properties:
+      receiver:
+        type: object
+        required: true
+        properties:
+          name:
+            type: string
+            required: true
+          phone:
+            type: string
+            required: true
+          email:
+            type: string
+      sender:
+        type: object
+        required: true
+        properties:
+          name:
+            type: string
+            required: true
+          phone:
+            type: string
+            required: true
+          email:
+            type: string
       payment:
         type: object
         properties:

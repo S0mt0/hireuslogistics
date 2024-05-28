@@ -37,18 +37,15 @@ export class ShipmentController {
     const originLat = req.body.pickup_location.latitude;
     const originLong = req.body.pickup_location.longitude;
 
-    const destinationLat = req.body.pickup_location.latitude;
-    const destinationLong = req.body.pickup_location.longitude;
+    const destinationLat = req.body.dropoff_location.latitude;
+    const destinationLong = req.body.dropoff_location.longitude;
 
-    const origin = originLat + originLong;
-
-    const destination = destinationLat + destinationLong;
+    const origin = `${originLat},${originLong}`;
+    const destination = `${destinationLat},${destinationLong}`;
 
     const { text, value } = await getTravelTime(origin, destination);
 
-    const factor = getCostFactor(value);
-
-    const shipment_cost = multiply(factor, value);
+    const shipment_cost = getCostFactor(value);
 
     // update shipment's intrinsic properties
     const data = {
@@ -56,7 +53,7 @@ export class ShipmentController {
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
       shipment_cost,
-      arrivesIn: text,
+      // arrivesIn: text,
       pickup_location: {
         ...req.body.pickup_location,
         location: { type: "Point", coordinates: [originLat, originLong] },

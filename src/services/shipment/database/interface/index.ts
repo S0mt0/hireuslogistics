@@ -26,7 +26,8 @@ export interface IShipment {
   acceptedAt: number;
   deliveredAt: number;
   cancelledAt: number;
-  arrivesIn: number;
+  arrivesIn: string;
+  currency: string;
   reviewed: boolean;
   shipment_cost: number;
   rider: ObjectId;

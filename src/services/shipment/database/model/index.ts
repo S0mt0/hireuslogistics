@@ -21,7 +21,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "User",
     },
 
-    arrivesIn: Number,
+    arrivesIn: String,
 
     reviewed: {
       type: Boolean,
@@ -34,6 +34,11 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         values: allowedShipmentStati,
       },
       default: "pending",
+    },
+
+    currency: {
+      type: String,
+      default: "Naira",
     },
 
     payment: {
