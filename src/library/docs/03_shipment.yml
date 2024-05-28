@@ -161,15 +161,6 @@ definitions:
         type: object
         required: true
         properties:
-          location:
-            type: object
-            required: true
-            properties:
-              coordinates:
-                type: array
-                items:
-                  type: string
-                required: true
           country:
             type: string
             default: Nigeria
@@ -190,11 +181,6 @@ definitions:
             type: object
             required: true
             properties:
-              coordinates:
-                type: array
-                items:
-                  type: number
-                required: true
           country:
             type: string
             default: Nigeria
@@ -242,13 +228,6 @@ definitions:
       pickup_location:
         type: object
         properties:
-          location:
-            type: object
-            properties:
-              coordinates:
-                type: array
-                items:
-                  type: number
           country:
             type: string
           state:
@@ -262,13 +241,6 @@ definitions:
       dropoff_location:
         type: object
         properties:
-          location:
-            type: object
-            properties:
-              coordinates:
-                type: array
-                items:
-                  type: string
           country:
             type: string
             default: Nigeria

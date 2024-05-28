@@ -22,11 +22,6 @@ export const NewShipmentDataSchema = Joi.object({
   }),
 
   dropoff_location: Joi.object({
-    location: Joi.object({
-      type: Joi.string().default("Point"),
-      coordinates: Joi.array<number>().required(),
-    }).required(),
-
     country: Joi.string().default("Nigeria"),
 
     state: Joi.string().required(),
@@ -39,11 +34,6 @@ export const NewShipmentDataSchema = Joi.object({
   }).required(),
 
   pickup_location: Joi.object({
-    location: Joi.object({
-      type: Joi.string().default("Point"),
-      coordinates: Joi.array<number>().required(),
-    }).required(),
-
     country: Joi.string().default("Nigeria"),
 
     state: Joi.string().required(),

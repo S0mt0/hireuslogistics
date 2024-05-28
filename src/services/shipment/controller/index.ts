@@ -33,9 +33,15 @@ export class ShipmentController {
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
 
-    const origin = req.body.pickup_location.location.coordinates?.join(",");
-    const destination =
-      req.body.dropoff_location.location.coordinates?.join(",");
+    const originLat = req.body.pickup_location.latitude;
+    const originLong = req.body.pickup_location.longitude;
+
+    const destinationLat = req.body.pickup_location.latitude;
+    const destinationLong = req.body.pickup_location.longitude;
+
+    const origin = originLat + originLong;
+
+    const destination = destinationLat + destinationLong;
 
     const { text, value } = await getTravelTime(origin, destination);
 
@@ -53,6 +59,17 @@ export class ShipmentController {
       tracking_number: getRandomNumbers(10).code.toString(),
       shipment_cost,
       arrivesIn: text,
+      pickup_location: {
+        ...req.body.pickup_location,
+        location: { type: "Point", coordinates: [originLat, originLong] },
+      },
+      dropoff_location: {
+        ...req.body.dropoff_location,
+        location: {
+          type: "Point",
+          coordinates: [destinationLat, destinationLong],
+        },
+      },
     };
 
     const shipment = await this.service.addShipment(data);
