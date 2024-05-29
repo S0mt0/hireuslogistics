@@ -7,6 +7,6 @@ securityDefinitions:
 
   jwtAuth:
     type: apiKey
-    name: Authentication
+    name: Authorization
     in: header
     description: This token is used when sending authentication requests. Format - `Bearer [token]`
