@@ -42,7 +42,8 @@ export const errorHandler = (
   if (err instanceof CustomError && err?.code === "EAUTH")
     return res.status(status.BAD_GATEWAY).json({
       success: false,
-      message: "Something went wrong, please try again.",
+      message: err.message,
+      data: err.data,
     });
 
   return res.status(status.INTERNAL_SERVER_ERROR).json({

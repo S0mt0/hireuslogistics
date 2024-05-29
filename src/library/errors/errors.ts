@@ -104,7 +104,7 @@ export class NotFoundError extends CustomError {
  */
 export class BadGatewayError extends CustomError {
   constructor(
-    message: string = "Resource not found, try again later.",
+    message: string = "Something went wrong, try again later.",
     data?: ErrorData,
     code?: number | string
   ) {

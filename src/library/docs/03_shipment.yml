@@ -4,7 +4,7 @@ paths:
       tags:
         - Shipment
       summary: Returns all shipment that was created by user in session
-      description: You can combine query parameters for a more custom data structure. E.g `/api/v1/shipment?sort=-createdAt,-price&fields=rider,status&status=accepted`. If no queries are provided, all shipments with all their properties are returned.
+      description: You can combine query parameters for a more custom data structure. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost&fields=rider,status&status=accepted`. If no queries are provided, all shipments with all their properties are returned.
       produces:
         - application/json
       security:
@@ -22,7 +22,7 @@ paths:
           type: string
         - name: sort
           in: query
-          description: Sorts the returned array of shipment by the provided sort parameter e.g `createdAt`, `price`. To sort in descending order, prepend a minus sign (-) to the sort parameter. E.g `/api/v1/shipment?sort=-createdAt,-price` or without it to sort in ascending order e.g `/api/v1/shipment?sort=price`. Note - By default, shipments will be sorted by time of creation (createdAt) in ascending order
+          description: Sorts the returned array of shipment by the provided sort parameter e.g `createdAt`, `shipment_cost`. To sort in descending order, prepend a minus sign (-) to the sort parameter. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost` or without it to sort in ascending order e.g `/api/v1/shipment?sort=shipment_cost`. Note - By default, shipments will be sorted by time of creation (createdAt) in ascending order
           required: false
           type: string
       responses:

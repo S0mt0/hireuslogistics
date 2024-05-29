@@ -219,8 +219,8 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(["terms_of_service"]),
-    toJSON: transformSchema(["terms_of_service"]),
+    toObject: transformSchema(["terms_of_service", "createdBy"]),
+    toJSON: transformSchema(["terms_of_service", "createdBy"]),
   }
 );
 
@@ -234,8 +234,8 @@ shipmentSchema.index({ tracking_number: 1 });
 shipmentSchema.index({ createdBy: 1 });
 
 // Schema statics
-shipmentSchema.statics.findByCreator = async function (owner) {
-  return await this.find({ owner });
+shipmentSchema.statics.findByCreator = async function (createdBy) {
+  return await this.find({ createdBy });
 };
 
 export const Shipment = mongoose.model<IShipment, IShipmentModel>(

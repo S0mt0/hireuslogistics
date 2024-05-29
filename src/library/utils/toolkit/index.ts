@@ -276,30 +276,26 @@ export const getInterval = (
   return { days, hours, minutes };
 };
 
-/** Calculates travel time and returns its actual value in `seconds` and text value as `string`
+/** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
  * @param origin strings of origin coordinates
  * @param destination strings of destination coordinates
  */
 export const getTravelTime = async (
   origin: string,
   destination: string,
-  departureTime?: string,
-  mode = "driving"
+  departureTime: string = "now",
+  mode: string = "driving"
 ) => {
-  // Construct the URL for the API request
-  const url = departureTime
-    ? `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`
-    : `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&key=${envs.googleMapsApiKey}`;
+  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`;
 
   try {
-    // Make the request and get the response
     const response = await axios.get(url);
 
     if (response.status === 200) {
       const data = response.data;
 
       if (data.status === "OK") {
-        // Extract travel time from the response
+        // Extract travel time from response
         const text = data.routes[0].legs[0].duration.text as string;
         const value = data.routes[0].legs[0].duration.value as number;
 
@@ -308,12 +304,13 @@ export const getTravelTime = async (
           value,
         };
       } else {
-        sendError.badGatewayError(`Google API Error: ${data.status}`, { data });
+        sendError.badGatewayError(`Google API Error: ${data.status}`, data);
       }
     } else {
-      sendError.badGatewayError(`Google API Error: ${response.status}`, {
-        data: response,
-      });
+      sendError.badGatewayError(
+        `Google API Error: ${response.status}`,
+        response
+      );
     }
   } catch (error) {
     console.log("GOOGLE MAPS API ERROR: ", error);
