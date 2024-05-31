@@ -25,6 +25,16 @@ paths:
           description: Sorts the returned array of shipment by the provided sort parameter e.g `createdAt`, `shipment_cost`. To sort in descending order, prepend a minus sign (-) to the sort parameter. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost` or without it to sort in ascending order e.g `/api/v1/shipment?sort=shipment_cost`. Note - By default, shipments will be sorted by time of creation (createdAt) in ascending order
           required: false
           type: string
+        - name: limit
+          in: query
+          description: Paginate response by specifying the number of documents to be returned. E.g. `/api/v1/shipment?limit=3&page=1`
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate request results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/shipment?page=2`
+          required: false
+          type: string
       responses:
         "200":
           description: Success
