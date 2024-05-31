@@ -43,6 +43,11 @@ export class ShipmentController {
     const origin = `${originLat},${originLong}`;
     const destination = `${destinationLat},${destinationLong}`;
 
+    if (origin == destination)
+      sendError.BadRequestError(
+        "That shipment covers zero distance. Adjust your location, or try again!"
+      );
+
     const { text, value } = await getTravelTime(origin, destination);
 
     const shipment_cost = getCostFactor(value);

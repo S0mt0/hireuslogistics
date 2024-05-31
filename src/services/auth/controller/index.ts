@@ -176,7 +176,7 @@ class AuthController {
         const u_doc = await this.services.userService.authenticate(payload);
 
         const accessTokenExpiresIn =
-          u_doc.account_type === accounts.ADMIN ? timeIn.minutes[5] : undefined;
+          u_doc.account_type === accounts.ADMIN ? timeIn.minutes[5] : null;
 
         this.token = u_doc.createAccessToken(accessTokenExpiresIn);
         this.session = u_doc;

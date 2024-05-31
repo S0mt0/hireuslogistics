@@ -304,24 +304,24 @@ export const getTravelTime = async (
           value,
         };
       } else {
-        sendError.badGatewayError(`Google API Error: ${data.status}`, data);
+        sendError.BadRequestError(data?.error_message, data);
       }
-    } else {
-      sendError.badGatewayError(
-        `Google API Error: ${response.status}`,
-        response
-      );
     }
   } catch (error) {
-    console.log("GOOGLE MAPS API ERROR: ", error);
+    const status = error?.data?.status;
 
-    sendError.badGatewayError("Network Error. Try again later.");
+    if (status === "ZERO_RESULTS")
+      sendError.BadRequestError(
+        "Unsupported geo-coordinates. Please enter a valid location."
+      );
+
+    if (status === "REQUEST_DENIED")
+      sendError.unauthorizationError(error?.message);
   }
 };
 
 /** Returns shipment cost factor based on the travel time
- * @param travelTime in seconds
- */
+ * @param travelTime in seconds */
 export const getCostFactor = (travelTime: number) => {
   const timeInMinutes = travelTime / 60;
 

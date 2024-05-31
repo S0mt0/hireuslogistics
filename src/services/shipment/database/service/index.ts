@@ -1,6 +1,7 @@
 import { IShipmentModel } from "../interface";
-import { allowedShipmentStati, sendError } from "../../../../library";
 import { Shipment } from "../model";
+
+import { allowedShipmentStati, sendError } from "../../../../library";
 
 /**
  * Shipment Service Class.
@@ -19,6 +20,8 @@ export class ShipmentService {
    */
   public async addShipment(data: any) {
     const shipmentExists = await this.shipmentModel.findOne(data);
+
+    console.log("shipment :>>", shipmentExists);
 
     if (shipmentExists) sendError.duplicateRequestError(`Duplicate shipment`);
 
