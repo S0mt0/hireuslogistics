@@ -68,7 +68,7 @@ export const NewShipmentDataSchema = Joi.object({
 export const UpdateShipmentDataSchema = Joi.object({
   payment: Joi.object({
     payer: Joi.string().valid("sender", "receiver"),
-    method: Joi.string().valid(...allowedPaymentMethods),
+    method: Joi.string(),
   }),
 
   description: Joi.string().trim().min(10),
@@ -132,4 +132,6 @@ export const UpdateShipmentDataSchema = Joi.object({
   currency: Joi.string().default("NGN"),
 
   status: Joi.string().valid(...allowedShipmentStati),
-}).required();
+})
+  .unknown(true)
+  .required();
