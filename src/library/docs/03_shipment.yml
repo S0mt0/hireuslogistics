@@ -27,7 +27,7 @@ paths:
           type: string
         - name: limit
           in: query
-          description: Paginate response by specifying the number of documents to be returned. E.g. `/api/v1/shipment?limit=3&page=1`
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/shipment?limit=3&page=1`
           required: false
           type: string
         - name: page
