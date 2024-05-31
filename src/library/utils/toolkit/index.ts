@@ -320,6 +320,8 @@ export const getTravelTime = async (
 
     if (status === "REQUEST_DENIED")
       sendError.unauthorizationError(error?.message);
+
+    sendError.serverError(error?.message);
   }
 };
 
@@ -399,10 +401,18 @@ export const selectivelyUpdateShipment = async (
     if (data.pickup_location.longitude) {
       shipment.pickup_location.longitude = data.pickup_location.longitude;
     }
+
     if (data.pickup_location.latitude && data.pickup_location.longitude) {
       shipment.pickup_location.location.coordinates = [
         data.pickup_location.latitude,
         data.pickup_location.longitude,
+      ];
+    }
+
+    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
+      shipment.dropoff_location.location.coordinates = [
+        data.dropoff_location.latitude,
+        data.dropoff_location.longitude,
       ];
     }
   }

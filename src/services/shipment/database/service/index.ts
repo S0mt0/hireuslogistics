@@ -6,11 +6,8 @@ import {
   selectivelyUpdateShipment,
   sendError,
 } from "../../../../library";
-import { isDataURI } from "validator";
 
-/**
- * Shipment Service Class.
- */
+/** Shipment Service Class. */
 export class ShipmentService {
   public db = "Shipment";
   protected shipmentModel: IShipmentModel;
@@ -34,7 +31,8 @@ export class ShipmentService {
       "pickup_location.longitude": data.pickup_location.longitude,
     });
 
-    if (shipmentExists) sendError.duplicateRequestError(`Duplicate shipment`);
+    if (shipmentExists)
+      sendError.duplicateRequestError(`Duplicate request. Try again.`);
 
     const shipment = await this.shipmentModel.create(data);
 
@@ -56,7 +54,7 @@ export class ShipmentService {
       })
       .exec();
 
-    if (!data) sendError.serverError("Error deleting document");
+    if (!data) sendError.serverError("Error deleting shipment");
   }
 
   /**
@@ -155,10 +153,9 @@ export class ShipmentService {
       createdBy: userId,
     });
 
-    const updated_shipment = await selectivelyUpdateShipment(shipment, data);
+    if (!shipment) sendError.notfoundError("That shipment was not found");
 
-    if (!updated_shipment)
-      sendError.notfoundError("That shipment was not found");
+    const updated_shipment = await selectivelyUpdateShipment(shipment, data);
 
     return updated_shipment;
   }
