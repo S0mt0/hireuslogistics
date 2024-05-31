@@ -22,7 +22,7 @@ export class UserService {
 
     if (accountExists)
       sendError.duplicateRequestError(
-        "An account already exists for that email. Please log in, or try again."
+        "Email already in use. Please log in, or try again."
       );
 
     if (data.account_type === accounts.ADMIN) {

@@ -27,12 +27,12 @@ paths:
           type: string
         - name: limit
           in: query
-          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/shipment?limit=3&page=1`
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/shipment?limit=3&page=1`. By default, 10 shipment documents are returned.
           required: false
           type: string
         - name: page
           in: query
-          description: Used to paginate request results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/shipment?page=2`
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/shipment?page=2`. By default, the first page of 10 shipment documents will be returned
           required: false
           type: string
       responses:

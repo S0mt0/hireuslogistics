@@ -86,6 +86,11 @@ export class ShipmentService {
   ) {
     const { sort, fields, status } = query;
 
+    if (query?.page < 1 || query?.limit < 1)
+      sendError.BadRequestError(
+        "'limit' or 'page' query params must be positive numbers"
+      );
+
     let result = this.shipmentModel.find();
 
     // filtering
