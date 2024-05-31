@@ -129,8 +129,6 @@ export const UpdateShipmentDataSchema = Joi.object({
     email: Joi.string().email({ minDomainSegments: 2 }),
   }),
 
-  currency: Joi.string().default("NGN"),
-
   status: Joi.string().valid(...allowedShipmentStati),
 })
   .unknown(true)

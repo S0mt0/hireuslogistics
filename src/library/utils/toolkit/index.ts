@@ -1,7 +1,7 @@
 import ShortUniqueId from "short-unique-id";
-import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import axios from "axios";
+import mongoose from "mongoose";
 
 import { accounts, envs, shipmentCosts } from "../../../config";
 import {
@@ -12,6 +12,9 @@ import {
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
+import { IShipment, ShipmentDoc } from "../../../services/shipment/database";
+import { Document } from "mongoose";
+import { Types } from "mongoose";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -332,4 +335,118 @@ export const getCostFactor = (travelTime: number) => {
   } else if (timeInMinutes > 5) {
     return shipmentCosts.COST_ABOVE_5_MINUTES;
   }
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user i.e shipment owner E.g `dropoff_location` ,`dropoff_location`, `sender`, `receiver`, properties, etc.
+ * @param shipment
+ * @param data
+ * @returns updated shipment document
+ */
+export const selectivelyUpdateShipment = async (
+  shipment: Document<unknown, {}, IShipment> &
+    IShipment & {
+      _id: Types.ObjectId;
+    },
+  data: Partial<IShipment>
+) => {
+  if (data.description) {
+    shipment.description = data.description;
+  }
+
+  if (data.package_category) {
+    shipment.package_category = data.package_category;
+  }
+
+  if (data.dropoff_location) {
+    if (data.dropoff_location.address_text) {
+      shipment.dropoff_location.address_text =
+        data.dropoff_location.address_text;
+    }
+
+    if (data.dropoff_location.country) {
+      shipment.dropoff_location.country = data.dropoff_location.country;
+    }
+
+    if (data.dropoff_location.latitude) {
+      shipment.dropoff_location.latitude = data.dropoff_location.latitude;
+    }
+
+    if (data.dropoff_location.longitude) {
+      shipment.dropoff_location.longitude = data.dropoff_location.longitude;
+    }
+    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
+      shipment.dropoff_location.location.coordinates = [
+        data.dropoff_location.latitude,
+        data.dropoff_location.longitude,
+      ];
+    }
+  }
+
+  if (data.pickup_location) {
+    if (data.pickup_location.address_text) {
+      shipment.pickup_location.address_text = data.pickup_location.address_text;
+    }
+
+    if (data.pickup_location.country) {
+      shipment.pickup_location.country = data.pickup_location.country;
+    }
+
+    if (data.pickup_location.latitude) {
+      shipment.pickup_location.latitude = data.pickup_location.latitude;
+    }
+
+    if (data.pickup_location.longitude) {
+      shipment.pickup_location.longitude = data.pickup_location.longitude;
+    }
+    if (data.pickup_location.latitude && data.pickup_location.longitude) {
+      shipment.pickup_location.location.coordinates = [
+        data.pickup_location.latitude,
+        data.pickup_location.longitude,
+      ];
+    }
+  }
+
+  if (data.payment) {
+    if (data.payment.method) {
+      shipment.payment.method = data.payment.method;
+    }
+
+    if (data.payment.payer) {
+      shipment.payment.payer = data.payment.payer;
+    }
+  }
+
+  if (data.sender) {
+    if (data.sender.email) {
+      shipment.sender.email = data.sender.email;
+    }
+
+    if (data.sender.name) {
+      shipment.sender.name = data.sender.name;
+    }
+
+    if (data.sender.phone) {
+      shipment.sender.phone = data.sender.phone;
+    }
+  }
+
+  if (data.receiver) {
+    if (data.receiver.email) {
+      shipment.receiver.email = data.receiver.email;
+    }
+
+    if (data.receiver.name) {
+      shipment.receiver.name = data.receiver.name;
+    }
+
+    if (data.receiver.phone) {
+      shipment.receiver.phone = data.receiver.phone;
+    }
+  }
+
+  // update shipment
+  await shipment.save({ validateBeforeSave: true });
+
+  return shipment;
 };

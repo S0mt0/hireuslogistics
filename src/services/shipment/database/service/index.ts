@@ -1,7 +1,12 @@
 import { IShipmentModel } from "../interface";
 import { Shipment } from "../model";
 
-import { allowedShipmentStati, sendError } from "../../../../library";
+import {
+  allowedShipmentStati,
+  selectivelyUpdateShipment,
+  sendError,
+} from "../../../../library";
+import { isDataURI } from "validator";
 
 /**
  * Shipment Service Class.
@@ -145,14 +150,12 @@ export class ShipmentService {
     data: any;
     userId?: string;
   }) {
-    const updated_shipment = await this.shipmentModel.findOneAndUpdate(
-      { _id: shipmentId, createdBy: userId },
-      data,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const shipment = await this.shipmentModel.findOne({
+      _id: shipmentId,
+      createdBy: userId,
+    });
+
+    const updated_shipment = await selectivelyUpdateShipment(shipment, data);
 
     if (!updated_shipment)
       sendError.notfoundError("That shipment was not found");
