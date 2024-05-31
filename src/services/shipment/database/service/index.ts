@@ -16,8 +16,7 @@ export class ShipmentService {
 
   /**
    * Creates a new shipment in the database
-   * @returns Shipment Document
-   */
+   * @returns Shipment Document */
   public async addShipment(data: any) {
     const shipmentExists = await this.shipmentModel.findOne({
       description: data.description,
@@ -45,18 +44,19 @@ export class ShipmentService {
     shipmentId: string;
     userId?: string;
   }) {
-    const data = await this.shipmentModel.findOneAndDelete({
-      _id: shipmentId,
-      createdBy: userId,
-    });
+    const data = await this.shipmentModel
+      .findOneAndDelete({
+        createdBy: userId,
+        _id: shipmentId,
+      })
+      .exec();
 
-    if (!data.ok) sendError.serverError("Error deleting document");
+    if (!data) sendError.serverError("Error deleting document");
   }
 
   /**
    * Finds a shipment in the database
-   * @returns Shipment Document
-   */
+   * @returns Shipment Document */
   public async findShipment({
     shipmentId,
     userId,
