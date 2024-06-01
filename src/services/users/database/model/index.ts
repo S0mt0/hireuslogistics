@@ -162,7 +162,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       },
     ],
 
-    bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
+    bio: { type: String, trim: true, minlength: 5, maxlength: 400 },
 
     refresh_token: String,
   },

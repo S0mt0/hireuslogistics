@@ -57,7 +57,7 @@ export interface IUser {
   /** Category of business */
   business_category: Business;
 
-  /** Other business categories*/
+  /** Other business categories */
   other_category: string;
 
   /** Refresh token - for admins */

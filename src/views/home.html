@@ -34,14 +34,20 @@
       }
 
       function updateTime() {
-        timeSpan.textContent = getCurrentTime();
+        if (timeSpan) timeSpan.textContent = getCurrentTime();
       }
 
       updateTime();
 
       setInterval(updateTime, 1000);
 
-      portSpan.textContent = window.location.port || "UNKNOWN";
+      console.log("time :>> ", getCurrentTime());
+
+      if (portSpan)
+        portSpan.textContent =
+          typeof window !== "undefined" && window.location.port
+            ? window.location.port
+            : "UNKNOWN";
     </script>
   </body>
 </html>

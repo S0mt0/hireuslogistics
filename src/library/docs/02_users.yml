@@ -1,0 +1,101 @@
+paths:
+  /api/v1/u/profile:
+    get:
+      tags:
+        - Users
+      description: Handles profile lookup for `admin`, `personal`, and `vendor` accounts.
+      summary: Returns user document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "403":
+          description: Unauthorized - unknown user in session
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/u/update-password:
+    patch:
+      tags:
+        - Users
+      description: Handles password update for `admin`, `personal`, and `vendor` accounts.
+      summary: Updates Password
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updatePassword"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation or current password is incorrect
+        "403":
+          description: Unauthorized - unknown user in session
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  # signUp:
+  #   type: object
+  #   properties:
+  #     account_type:
+  #       type: string
+  #       default: personal
+  #       required: true
+  #       enum:
+  #         - company
+  #         - admin
+  #         - personal
+  #         - vendor
+  #     first_name:
+  #       type: string
+  #       default: John
+  #       required: true
+  #     last_name:
+  #       type: string
+  #       default: Doe
+  #       required: true
+  #     state_of_residence:
+  #       type: string
+  #       default: Imo
+  #       required: true
+  #     email:
+  #       type: string
+  #       required: true
+  #       format: email
+  #       default: example@email.com
+  #     phone:
+  #       type: array
+  #       items:
+  #         type: string
+  #       default: ["08148696119"]
+  #     terms_of_service:
+  #       type: boolean
+  #       default: true
+  #       required: true
+  #     password:
+  #       type: string
+  #       default: Password123!
+  #       required: true
+
+  updatePassword:
+    type: object
+    properties:
+      old_password:
+        type: string
+        required: true
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true

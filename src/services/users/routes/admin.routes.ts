@@ -8,8 +8,8 @@ import { controller } from "../controller";
 export default (router: Router) => {
   /* ************* ADMIN ROUTES ************* */
   // Log out route
-  router.post("/admin/sign-out", controller.logout);
+  router.post("/a/sign-out", controller.logout);
 
   // refresh token route
-  router.get("/admin/refresh-token", controller.refreshToken);
+  router.get("/a/refresh-token", controller.refreshToken);
 };

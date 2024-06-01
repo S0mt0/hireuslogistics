@@ -130,7 +130,7 @@ export class UserService {
     );
 
     if (!oldPasswordIsValid)
-      sendError.unauthorizationError("Current password is incorrect");
+      sendError.BadRequestError("Current password is incorrect");
 
     foundUser.password = data.new_password;
     await foundUser.save();

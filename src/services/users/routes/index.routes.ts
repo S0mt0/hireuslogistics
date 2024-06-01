@@ -1,15 +1,27 @@
 import { Router } from "express";
 
 import { authenticator, validate } from "../../../library";
-// import * as _ from "../validation-schema";
+import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
 /**  Auth Services */
 export default (router: Router) => {
   /* ************* USERS ROUTES ************* */
-  // Get profile
-  router.get("/user/profile", authenticator, controller.getProfile);
+  // profile
+  router
+    .route("/u/profile")
+    .get(authenticator, controller.getProfile)
+    .patch(
+      authenticator,
+      validate(_.ProfileUpDateDataSchema),
+      controller.changePassword
+    );
 
   // Update Password
-  router.get("/user/update-password", authenticator, controller.changePassword);
+  router.patch(
+    "/u/update-password",
+    authenticator,
+    validate(_.UpdatePasswordSchema),
+    controller.changePassword
+  );
 };

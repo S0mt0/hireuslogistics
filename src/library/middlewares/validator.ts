@@ -11,7 +11,7 @@ import { sendError } from "../../library/errors";
  */
 export const validate =
   (fieldsSchema: ObjectSchema, fileSchema?: ObjectSchema) =>
-  (req: CustomRequest, res: Response, next: NextFunction) => {
+  (req: CustomRequest, _: Response, next: NextFunction) => {
     const { error, value } = fieldsSchema.validate(req.body);
 
     if (error) sendError.BadRequestError(error.message);
@@ -23,7 +23,7 @@ export const validate =
 
       if (error) sendError.BadRequestError(error.message);
 
-      req.files = { ...req.files, ...files };
+      req.files = { ...req.files, avatar: { ...files.avatar } };
     }
 
     next();

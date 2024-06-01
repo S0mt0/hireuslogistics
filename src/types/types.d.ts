@@ -14,7 +14,26 @@ interface CustomRequest extends Request {
     account_type: AccountTypes;
     roles: TUserRoles[];
   };
-  files: File;
+  files: { avatar: Avatar; [key: string]: any };
+}
+
+interface Avatar {
+  filename?: string;
+  fieldName?: string;
+  originalFilename?: string;
+  path: string;
+  headers?: {
+    "content-disposition": string;
+    "content-type": "image/jpeg" | "image/jpg" | "image/gif" | "image/png";
+  };
+  size?: number;
+  name?: string;
+  type: "image/jpeg" | "image/jpg" | "image/gif" | "image/png";
+  bytes?: number;
+}
+
+interface ProfileAvatar {
+  avatar: Avatar;
 }
 
 type ErrorData = Record<string, any>;

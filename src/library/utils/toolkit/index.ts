@@ -1,20 +1,19 @@
 import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-import mongoose from "mongoose";
+import mongoose, { Document, Types } from "mongoose";
 
-import { accounts, envs, shipmentCosts } from "../../../config";
+import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import {
   CustomRequest,
   Days,
   Hours,
   Minutes,
+  ProfileAvatar,
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
-import { IShipment, ShipmentDoc } from "../../../services/shipment/database";
-import { Document } from "mongoose";
-import { Types } from "mongoose";
+import { IShipment } from "../../../services/shipment/database";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -336,6 +335,48 @@ export const getCostFactor = (travelTime: number) => {
     return shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
   } else if (timeInMinutes > 5) {
     return shipmentCosts.COST_ABOVE_5_MINUTES;
+  }
+};
+
+export const uploadImageToCloudinary = async (
+  file: ProfileAvatar,
+  u_preset: string = "hireus-logistics"
+) => {
+  const { size } = file.avatar;
+  const id = Date.now();
+  const public_id = `IMG_${id}_${size}`;
+
+  try {
+    const uploadResponse = await cloudinary.uploader.upload(file.avatar.path, {
+      upload_preset: u_preset,
+      public_id,
+      resource_type: "image",
+    });
+
+    const avatar_url = uploadResponse.secure_url;
+
+    return avatar_url;
+  } catch (error) {
+    console.log("Error uploading image to cloudinary :>> ", error);
+
+    sendError.badGatewayError(
+      "Failed to upload image. Please try again later."
+    );
+  }
+};
+
+export const deleteImageFromCloudinary = async (imgUrl: string) => {
+  const parts = imgUrl.split("/");
+  const fileName = parts[parts?.length - 1].split(".")[0];
+  const old_public_id = `hireus-logistics/${fileName}`;
+
+  try {
+    await cloudinary.uploader.destroy(old_public_id, {
+      invalidate: true,
+      resource_type: "image",
+    });
+  } catch (error) {
+    console.log("Error deleting image from cloudinary :>> ", error);
   }
 };
 
