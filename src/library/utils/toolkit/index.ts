@@ -14,6 +14,7 @@ import {
 } from "../../../types";
 import { sendError } from "../../../library/errors";
 import { IShipment } from "../../../services/shipment/database";
+import { IUser } from "../../../services/users/database";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -348,7 +349,6 @@ export const uploadImageToCloudinary = async (
   try {
     const uploadResponse = await cloudinary.uploader.upload(file.path, {
       upload_preset: u_preset,
-      public_id,
       resource_type: "image",
     });
 
@@ -499,4 +499,76 @@ export const selectivelyUpdateShipment = async (
   await shipment.save({ validateBeforeSave: true });
 
   return shipment;
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param user
+ * @param data
+ * @returns updated user document
+ */
+export const selectivelyUpdateProfile = async (
+  user: Document<unknown, {}, IUser> &
+    IUser & {
+      _id: Types.ObjectId;
+    },
+  data: Partial<IUser>
+) => {
+  console.log("data :>> ", data);
+
+  if (data.avatarUrl) {
+    user.avatarUrl = data.avatarUrl;
+  }
+
+  if (data.bio) {
+    user.bio = data.bio;
+  }
+
+  if (data.business_category) {
+    user.business_category = data.business_category;
+  }
+
+  if (data.business_name) {
+    user.business_name = data.business_name;
+  }
+
+  if (data.email) {
+    user.email = data.email;
+  }
+
+  if (data.first_name) {
+    user.first_name = data.first_name;
+  }
+
+  if (data.last_name) {
+    user.last_name = data.last_name;
+  }
+
+  if (data.gender) {
+    user.gender = data.gender;
+  }
+
+  if (data.state_of_residence) {
+    user.state_of_residence = data.state_of_residence;
+  }
+
+  if (data.other_category) {
+    user.other_category = data.other_category;
+  }
+
+  if (data.phone && data.phone.length) {
+    const oldPhoneNumbers = user.phone;
+    const newPhoneNumbers = new Set([...oldPhoneNumbers, ...data.phone]);
+
+    user.phone = [...newPhoneNumbers];
+  }
+
+  if (data.referrer) {
+    user.referrer = data.referrer;
+  }
+
+  // update user profile
+  await user.save({ validateBeforeSave: true });
+
+  return user;
 };

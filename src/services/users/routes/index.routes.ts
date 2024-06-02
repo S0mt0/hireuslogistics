@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { authenticator, validate, validateProfileData } from "../../../library";
+import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
@@ -13,7 +13,7 @@ export default (router: Router) => {
     .get(authenticator, controller.getProfile)
     .patch(
       authenticator,
-      validateProfileData(_.ProfileUpdateDataSchema),
+      validate(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
       controller.updateProfile
     );
 

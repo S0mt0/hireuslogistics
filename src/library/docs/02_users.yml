@@ -21,7 +21,7 @@ paths:
       tags:
         - Users
       summary: Updates user profile
-      description: Allows the user to update their profile information and upload an avatar image.
+      description: Allows the user to update their profile information and upload an avatar image. This endpoint consumes `mulitpart/form-data`. This is to enable easy upload of file for profile image when updating user profile.
       consumes:
         - multipart/form-data
       produces:
@@ -31,14 +31,68 @@ paths:
       parameters:
         - name: avatar
           in: formData
-          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `10mb` file size.
+          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
           required: false
           type: file
 
-        - name: profileData
+        - name: first_name
           in: formData
-          description: JSON stringified profile data. You should stringify the JSON object and send it as a string. E.g Client-side implementation - `formData.append('profileData', JSON.stringify(profileData));`. `Hint` - see the `profileUpdate` schema below for more details about profile properties--asides avatar as a file--that can be updated by a user. `Warning` - Please do not stringify the JSON oject here on the docs while testing!
-          required: true
+          required: false
+          type: string
+
+        - name: last_name
+          in: formData
+          required: false
+          type: string
+
+        - name: avatarUrl
+          in: formData
+          description: User's current avatar URL
+          required: false
+          type: string
+
+        - name: state_of_residence
+          in: formData
+          required: false
+          type: string
+
+        - name: email
+          in: formData
+          required: false
+          type: string
+
+        - name: phone
+          in: formData
+          description: Stringified array of phone numbers. E.g Client-side implimentation using javascript - `formData.append('phone', JSON.stringify(user.phone))`
+          required: false
+          type: string
+
+        - name: gender
+          in: formData
+          required: false
+          type: string
+
+        - name: bio
+          in: formData
+          required: false
+          type: string
+
+        - name: business_name
+          description: Strictly for `vendor` accounts
+          in: formData
+          required: false
+          type: string
+
+        - name: business_category
+          description: Strictly for `vendor` accounts
+          in: formData
+          required: false
+          type: string
+
+        - name: other_category
+          description: Strictly for `vendor` accounts
+          in: formData
+          required: false
           type: string
 
       responses:

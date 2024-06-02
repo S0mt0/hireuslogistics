@@ -14,7 +14,7 @@ interface CustomRequest extends Request {
     account_type: AccountTypes;
     roles: TUserRoles[];
   };
-  files: { [key: string]: any };
+  files: { avatar?: Avatar; [key: string]: any };
 }
 
 interface Avatar {

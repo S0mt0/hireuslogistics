@@ -4,6 +4,7 @@ import { StatusCodes as status } from "http-status-codes";
 import { Avatar, CustomRequest } from "../../../types";
 import {
   deleteImageFromCloudinary,
+  selectivelyUpdateProfile,
   sendError,
   uploadImageToCloudinary,
 } from "./../../../library";
@@ -41,8 +42,10 @@ class UserController extends AdminController {
 
   public updateProfile = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
-    let payload = req.body.profileData as Partial<IUser>;
-    const file = req.body.avatar as Avatar;
+    let payload = req.body as Partial<IUser>;
+    const file = req.files;
+
+    console.log("payload :>> ", payload);
 
     const user = await this.service.findByUserId(userId);
 
@@ -51,32 +54,24 @@ class UserController extends AdminController {
         "Sorry, we could not find that user in our database."
       );
 
-    let avatar = user.avatar;
+    const oldAvatarUrl = user.avatarUrl;
 
-    if (file && Object.keys(file)?.length && Object.values(file)?.length) {
-      avatar = await uploadImageToCloudinary(file);
+    let avatar = user.avatarUrl;
+
+    if (
+      Object.keys(file?.avatar)?.length &&
+      Object.values(file?.avatar)?.length
+    ) {
+      avatar = await uploadImageToCloudinary(file.avatar);
     }
 
-    if (payload.phone && payload.phone.length) {
-      const oldPhoneNumbers = user.phone;
-      const newPhoneNumbers = new Set([...oldPhoneNumbers, ...payload.phone]);
-      payload = { ...payload, phone: [...newPhoneNumbers] };
-    }
-
-    const updated_profile = await this.service.updateUser(userId, {
+    const updated_profile = await selectivelyUpdateProfile(user, {
       ...payload,
-      avatar,
+      avatarUrl: avatar,
     });
 
-    if (!updated_profile) {
-      // If profile fails to update, then delete the recently uploaded image to save cloud storage
-      await deleteImageFromCloudinary(avatar);
-
-      sendError.serverError("Something went wrong. Please try again.");
-    } else {
-      // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
-      await deleteImageFromCloudinary(user.avatar);
-    }
+    // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
+    await deleteImageFromCloudinary(oldAvatarUrl);
 
     return res.status(status.OK).json({
       success: true,

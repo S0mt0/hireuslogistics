@@ -12,7 +12,7 @@ export interface ICompany {
   contact: Contact;
 
   /** Url to company's logo */
-  logo: string;
+  logoUrl: string;
 
   /** Brief overview/highlight of company */
   about: string;

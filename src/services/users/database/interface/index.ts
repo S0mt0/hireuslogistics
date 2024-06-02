@@ -16,7 +16,7 @@ export interface IUser {
   last_name: string;
 
   /** Url to avatar of user */
-  avatar: string;
+  avatarUrl: string;
 
   /** User's state of residence */
   state_of_residence: string;
