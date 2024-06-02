@@ -5,11 +5,11 @@ import mongoose, { Document, Types } from "mongoose";
 
 import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import {
+  Avatar,
   CustomRequest,
   Days,
   Hours,
   Minutes,
-  ProfileAvatar,
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
@@ -339,15 +339,14 @@ export const getCostFactor = (travelTime: number) => {
 };
 
 export const uploadImageToCloudinary = async (
-  file: ProfileAvatar,
+  file: Avatar,
   u_preset: string = "hireus-logistics"
 ) => {
-  const { size } = file.avatar;
-  const id = Date.now();
-  const public_id = `IMG_${id}_${size}`;
+  const { size } = file;
+  const public_id = `IMG_${size}`;
 
   try {
-    const uploadResponse = await cloudinary.uploader.upload(file.avatar.path, {
+    const uploadResponse = await cloudinary.uploader.upload(file.path, {
       upload_preset: u_preset,
       public_id,
       resource_type: "image",

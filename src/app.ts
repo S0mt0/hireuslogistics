@@ -11,6 +11,7 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
+import os from "os";
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
@@ -22,10 +23,27 @@ initializeCloudinary();
 const app = express();
 const PORT = envs.port || 5000;
 
+const options = {
+  uploadDir: os.tmpdir(),
+  autoClean: true,
+};
+
 app.use(cors(corsOptions));
-app.use(formData.parse());
-app.use(express.urlencoded({ extended: true, limit: "100kb" }));
-app.use(express.json({ limit: "10mb", type: "application/json" }));
+
+// parse data with connect-multiparty.
+app.use(formData.parse(options));
+// delete from the request all empty files (size == 0)
+app.use(formData.format());
+// union the body and the files
+app.use(formData.union());
+
+/* The above formData setup results to something the following:
+req.files = {...} all files ==> creates a `files` property on the request object
+req.body = {...} all data including files because of the `formData.union()` method
+*/
+
+app.use(express.urlencoded({ extended: true, limit: "20kb" }));
+app.use(express.json({ limit: "15mb", type: "application/json" }));
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());

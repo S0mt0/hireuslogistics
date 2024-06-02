@@ -23,7 +23,7 @@ export const validate =
 
       if (error) sendError.BadRequestError(error.message);
 
-      req.files = { ...req.files, avatar: { ...files.avatar } };
+      req.files = { ...req.files, ...files };
     }
 
     next();

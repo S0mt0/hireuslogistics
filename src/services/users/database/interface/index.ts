@@ -27,7 +27,7 @@ export interface IUser {
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
 
-  /** User's phone number */
+  /** User's phone numbers */
   phone: string[];
 
   /** Gender */

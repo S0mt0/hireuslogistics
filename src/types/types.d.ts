@@ -14,7 +14,7 @@ interface CustomRequest extends Request {
     account_type: AccountTypes;
     roles: TUserRoles[];
   };
-  files: { avatar: Avatar; [key: string]: any };
+  files: { [key: string]: any };
 }
 
 interface Avatar {
@@ -30,10 +30,8 @@ interface Avatar {
   name?: string;
   type: "image/jpeg" | "image/jpg" | "image/gif" | "image/png";
   bytes?: number;
-}
 
-interface ProfileAvatar {
-  avatar: Avatar;
+  [key: string]: any;
 }
 
 type ErrorData = Record<string, any>;

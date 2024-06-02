@@ -1,6 +1,6 @@
 import { accounts } from "../../../../config";
 import { sendError } from "../../../../library";
-import { IUserModel } from "../interface";
+import { IUser, IUserModel } from "../interface";
 import { User } from "../model";
 
 /** User service class. */
@@ -85,6 +85,11 @@ export class UserService {
     return foundUser;
   }
 
+  /** Finds a user OR account by their id */
+  public async findByUserId(id: string) {
+    return await this.userModel.findById(id);
+  }
+
   /** Verifies code for request to reset forgotten password
    * @returns access token
    */
@@ -136,6 +141,18 @@ export class UserService {
     await foundUser.save();
 
     return foundUser;
+  };
+
+  /** Updates user profile
+   * @returns User Document
+   */
+  public updateUser = async (userId: string, data: Partial<IUser>) => {
+    const updated_user = await this.userModel.findByIdAndUpdate(userId, data, {
+      runValidators: true,
+      new: true,
+    });
+
+    return updated_user;
   };
 }
 

@@ -22,34 +22,37 @@ export const UpdatePasswordSchema = Joi.object({
 }).with("new_password", "confirm_password");
 
 /** Joi Validation Schema for profile update data */
-export const ProfileUpDateDataSchema = Joi.object({
-  first_name: Joi.string(),
+export const ProfileUpdateDataSchema = Joi.object({
+  profileData: Joi.object({
+    first_name: Joi.string(),
 
-  last_name: Joi.string(),
+    last_name: Joi.string(),
 
-  email: Joi.string().email({ minDomainSegments: 2 }),
+    email: Joi.string().email({ minDomainSegments: 2 }),
 
-  phone: Joi.array().items(Joi.string().trim().min(10).max(15)),
+    phone: Joi.array().items(Joi.string().trim().min(10).max(15)),
 
-  business_name: Joi.string(),
+    business_name: Joi.string(),
 
-  business_category: Joi.string().trim(),
+    business_category: Joi.string().trim(),
 
-  other_category: Joi.string().when("business_category", {
-    is: "others",
-    then: Joi.required(),
-  }),
+    other_category: Joi.string().when("business_category", {
+      is: "others",
+      then: Joi.required(),
+    }),
 
-  state_of_residence: Joi.string(),
+    state_of_residence: Joi.string(),
 
-  bio: Joi.string().min(5).max(400),
+    bio: Joi.string().min(5).max(400),
 
-  gender: Joi.string().trim().valid("male", "female"),
+    gender: Joi.string().trim().valid("male", "female"),
 
-  referrer: Joi.string(),
-}).unknown(true);
+    referrer: Joi.string(),
+  })
+    .unknown(true)
+    .required(),
 
-export const ProfileAvatarSchema = {
+  // For profile image file validation
   avatar: Joi.object({
     filename: Joi.string(),
 
@@ -69,7 +72,7 @@ export const ProfileAvatarSchema = {
       ),
     }),
 
-    size: Joi.number().max(5000000), // Max of 5 megabytes(MB) per profile image
+    size: Joi.number().max(10000000), // Max of 10 megabytes(MB) per profile image
 
     name: Joi.string().required(),
 
@@ -78,5 +81,5 @@ export const ProfileAvatarSchema = {
       .required(),
 
     bytes: Joi.number(),
-  }),
-};
+  }).unknown(true),
+}).required();
