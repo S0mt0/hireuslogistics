@@ -87,7 +87,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
     about: { type: String, trim: true, minlength: 10, maxlength: 400 },
 
-    logo: String,
+    logoUrl: String,
   },
 
   {

@@ -55,7 +55,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       },
     },
 
-    avatar: {
+    avatarUrl: {
       type: String,
       trim: true,
     },

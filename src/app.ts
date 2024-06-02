@@ -23,9 +23,21 @@ const app = express();
 const PORT = envs.port || 5000;
 
 app.use(cors(corsOptions));
+
+// parse data with connect-multiparty.
 app.use(formData.parse());
-app.use(express.urlencoded({ extended: true, limit: "100kb" }));
-app.use(express.json({ limit: "10mb", type: "application/json" }));
+// delete from the request all empty files (size == 0)
+app.use(formData.format());
+
+// union the body and the files
+// app.use(formData.union());
+/* The above formData setup results to something the following:
+req.files = {...} all files ==> creates a `files` property on the request object
+req.body = {...} all data including files because of the `formData.union()` method
+*/
+
+app.use(express.urlencoded({ extended: true, limit: "50kb" }));
+app.use(express.json({ limit: "15mb", type: "application/json" }));
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());

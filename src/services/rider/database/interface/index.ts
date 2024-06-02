@@ -48,7 +48,7 @@ export interface IRider {
   contact: RiderContact;
 
   /** Image/avatar url */
-  avatar: string;
+  avatarUrl: string;
 
   /** Brief description of a rider */
   bio: string;

@@ -41,7 +41,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     phone: [String],
 
-    avatar: {
+    avatarUrl: {
       type: String,
       default:
         "https://cdn.pixabay.com/photo/2018/11/13/22/01/avatar-3814081_960_720.png",
@@ -162,7 +162,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       },
     ],
 
-    bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
+    bio: { type: String, trim: true, minlength: 5, maxlength: 400 },
 
     refresh_token: String,
   },

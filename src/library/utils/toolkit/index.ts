@@ -1,10 +1,11 @@
 import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-import mongoose from "mongoose";
+import mongoose, { Document, Types } from "mongoose";
 
-import { accounts, envs, shipmentCosts } from "../../../config";
+import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import {
+  Avatar,
   CustomRequest,
   Days,
   Hours,
@@ -12,9 +13,8 @@ import {
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
-import { IShipment, ShipmentDoc } from "../../../services/shipment/database";
-import { Document } from "mongoose";
-import { Types } from "mongoose";
+import { IShipment } from "../../../services/shipment/database";
+import { IUser } from "../../../services/users/database";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -339,6 +339,46 @@ export const getCostFactor = (travelTime: number) => {
   }
 };
 
+export const uploadImageToCloudinary = async (
+  file: Avatar,
+  u_preset: string = "hireus-logistics"
+) => {
+  const { size } = file;
+  const public_id = `IMG_${size}`;
+
+  try {
+    const uploadResponse = await cloudinary.uploader.upload(file.path, {
+      upload_preset: u_preset,
+      resource_type: "image",
+    });
+
+    const avatar_url = uploadResponse.secure_url;
+
+    return avatar_url;
+  } catch (error) {
+    console.log("Error uploading image to cloudinary :>> ", error);
+
+    sendError.badGatewayError(
+      "Failed to upload image. Please try again later."
+    );
+  }
+};
+
+export const deleteImageFromCloudinary = async (imgUrl: string) => {
+  const parts = imgUrl.split("/");
+  const fileName = parts[parts?.length - 1].split(".")[0];
+  const old_public_id = `hireus-logistics/${fileName}`;
+
+  try {
+    await cloudinary.uploader.destroy(old_public_id, {
+      invalidate: true,
+      resource_type: "image",
+    });
+  } catch (error) {
+    console.log("Error deleting image from cloudinary :>> ", error);
+  }
+};
+
 /**
  * Selectively updates properties that are allowed to be updated by the end user i.e shipment owner E.g `dropoff_location` ,`dropoff_location`, `sender`, `receiver`, properties, etc.
  * @param shipment
@@ -459,4 +499,76 @@ export const selectivelyUpdateShipment = async (
   await shipment.save({ validateBeforeSave: true });
 
   return shipment;
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param user
+ * @param data
+ * @returns updated user document
+ */
+export const selectivelyUpdateProfile = async (
+  user: Document<unknown, {}, IUser> &
+    IUser & {
+      _id: Types.ObjectId;
+    },
+  data: Partial<IUser>
+) => {
+  console.log("data :>> ", data);
+
+  if (data.avatarUrl) {
+    user.avatarUrl = data.avatarUrl;
+  }
+
+  if (data.bio) {
+    user.bio = data.bio;
+  }
+
+  if (data.business_category) {
+    user.business_category = data.business_category;
+  }
+
+  if (data.business_name) {
+    user.business_name = data.business_name;
+  }
+
+  if (data.email) {
+    user.email = data.email;
+  }
+
+  if (data.first_name) {
+    user.first_name = data.first_name;
+  }
+
+  if (data.last_name) {
+    user.last_name = data.last_name;
+  }
+
+  if (data.gender) {
+    user.gender = data.gender;
+  }
+
+  if (data.state_of_residence) {
+    user.state_of_residence = data.state_of_residence;
+  }
+
+  if (data.other_category) {
+    user.other_category = data.other_category;
+  }
+
+  if (data.phone && data.phone.length) {
+    const oldPhoneNumbers = user.phone;
+    const newPhoneNumbers = new Set([...oldPhoneNumbers, ...data.phone]);
+
+    user.phone = [...newPhoneNumbers];
+  }
+
+  if (data.referrer) {
+    user.referrer = data.referrer;
+  }
+
+  // update user profile
+  await user.save({ validateBeforeSave: true });
+
+  return user;
 };

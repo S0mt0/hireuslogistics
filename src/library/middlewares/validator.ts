@@ -11,12 +11,18 @@ import { sendError } from "../../library/errors";
  */
 export const validate =
   (fieldsSchema: ObjectSchema, fileSchema?: ObjectSchema) =>
-  (req: CustomRequest, res: Response, next: NextFunction) => {
-    const { error, value } = fieldsSchema.validate(req.body);
+  (req: CustomRequest, _: Response, next: NextFunction) => {
+    let payload = req.body;
+
+    if (payload?.phone) {
+      payload = { ...payload, phone: JSON.parse(payload.phone) };
+    }
+
+    const { error, value } = fieldsSchema.validate(payload);
 
     if (error) sendError.BadRequestError(error.message);
 
-    req.body = { ...req.body, ...value };
+    req.body = { ...payload, ...value };
 
     if (fileSchema) {
       const { error, value: files } = fileSchema.validate(req.files);

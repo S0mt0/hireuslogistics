@@ -16,7 +16,7 @@ export interface IUser {
   last_name: string;
 
   /** Url to avatar of user */
-  avatar: string;
+  avatarUrl: string;
 
   /** User's state of residence */
   state_of_residence: string;
@@ -27,7 +27,7 @@ export interface IUser {
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
 
-  /** User's phone number */
+  /** User's phone numbers */
   phone: string[];
 
   /** Gender */
@@ -57,7 +57,7 @@ export interface IUser {
   /** Category of business */
   business_category: Business;
 
-  /** Other business categories*/
+  /** Other business categories */
   other_category: string;
 
   /** Refresh token - for admins */

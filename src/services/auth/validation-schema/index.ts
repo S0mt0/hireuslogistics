@@ -166,24 +166,6 @@ export const NewPasswordSchema = Joi.object({
   confirm_password: Joi.ref("new_password"),
 }).with("new_password", "confirm_password");
 
-/** Joi Validation Schema for new password reset */
-export const UpdatePasswordSchema = Joi.object({
-  old_password: Joi.string().required(),
-  new_password: joiPassword
-    .string()
-    .min(6)
-    .minOfSpecialCharacters(1)
-    .minOfLowercase(1)
-    .minOfUppercase(1)
-    .minOfNumeric(1)
-    .noWhiteSpaces()
-    .onlyLatinCharacters()
-    .max(30)
-    .required(),
-
-  confirm_password: Joi.ref("new_password"),
-}).with("new_password", "confirm_password");
-
 /** Joi Validation Schema to create a new or update a user's address */
 export const UserAddressDataSchema = Joi.object({
   location: Joi.object({
