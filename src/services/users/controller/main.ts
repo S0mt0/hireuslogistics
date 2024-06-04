@@ -222,7 +222,8 @@ class UserController extends AdminController {
         "Sorry, we could not find that user in our database."
       );
 
-    const addressIndex = user.addresses.findIndex(
+    const userAddresses = user.addresses;
+    const addressIndex = userAddresses.findIndex(
       (address) => address.addressId === addressId
     );
 
@@ -236,7 +237,7 @@ class UserController extends AdminController {
 
     return res.status(status.OK).json({
       success: true,
-      message: "Address deleted successfully",
+      message: "Your address has been deleted successfully",
       data: { user },
     });
   };
