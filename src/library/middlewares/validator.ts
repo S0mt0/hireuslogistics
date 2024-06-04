@@ -14,10 +14,6 @@ export const validate =
   (req: CustomRequest, _: Response, next: NextFunction) => {
     let payload = req.body;
 
-    if (payload?.phone) {
-      payload = { ...payload, phone: JSON.parse(payload.phone) };
-    }
-
     const { error, value } = fieldsSchema.validate(payload);
 
     if (error) sendError.BadRequestError(error.message);

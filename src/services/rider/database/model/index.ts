@@ -189,9 +189,6 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 // plugin
 riderSchema.plugin(require("mongoose-autopopulate"));
 
-// Indexing the doc for quick fetch
-riderSchema.index({ rider_name: 1 }, { unique: true });
-
 // virtuals
 riderSchema.virtual("fullName").get(function () {
   return `${this.first_name} ${this.last_name}`;
