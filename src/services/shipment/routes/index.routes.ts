@@ -20,4 +20,11 @@ export default (router: Router) => {
     .patch(authenticator, controller.updateShipment)
     .get(authenticator, controller.getSingleShipment)
     .delete(authenticator, controller.deleteShipment);
+
+  router.post(
+    "/shipment/:shipmentId/review",
+    authenticator,
+    validate(_.ReviewShipmentSchema),
+    controller.reviewShipment
+  );
 };

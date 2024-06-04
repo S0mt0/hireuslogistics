@@ -133,3 +133,9 @@ export const UpdateShipmentDataSchema = Joi.object({
 })
   .unknown(true)
   .required();
+
+/** Joi Validation Schema for review data */
+export const ReviewShipmentSchema = Joi.object({
+  rating: Joi.number().min(0).max(5).required(),
+  description: Joi.string().required(),
+}).required();

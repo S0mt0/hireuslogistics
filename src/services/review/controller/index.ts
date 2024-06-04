@@ -25,7 +25,7 @@ export class ReviewController {
 
     return res.status(status.CREATED).json({
       success: true,
-      message: "Review submitted",
+      message: "Your review has been submitted",
     });
   };
 }

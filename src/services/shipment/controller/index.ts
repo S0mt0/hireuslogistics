@@ -1,6 +1,5 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
-import { ObjectId } from "mongoose";
 
 import { ShipmentService, shipmentService } from "../database/service";
 
@@ -10,15 +9,9 @@ import {
   getCostFactor,
   getRandomNumbers,
   getTravelTime,
-  multiply,
   sendError,
 } from "../../../library";
-import { shipmentCosts } from "../../../config";
 
-/**
- * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
- * @description Shipment Controller Class containing several shipment route controllers/handlers
- */
 export class ShipmentController {
   private service: ShipmentService;
 
@@ -45,7 +38,7 @@ export class ShipmentController {
 
     if (origin == destination)
       sendError.BadRequestError(
-        "That shipment covers zero distance. Adjust your location, or try again!"
+        "That shipment covers zero distance. Adjust your location, and try again!"
       );
 
     const { text, value } = await getTravelTime(origin, destination);
@@ -165,6 +158,37 @@ export class ShipmentController {
     return res.status(status.OK).json({
       success: true,
       data: { nbHits: all_shipment.length, all_shipment },
+    });
+  };
+
+  public reviewShipment = async (req: CustomRequest, res: Response) => {
+    const { shipmentId } = req.params;
+    const { userId } = req.user;
+    const payload = req.body;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+
+    const foundShipment = await this.service.findShipment({
+      shipmentId,
+      userId,
+    });
+
+    if (foundShipment.status !== "delivered")
+      sendError.BadRequestError(
+        "Sorry, you can only review a completed shipment. Try again later."
+      );
+
+    const data = { reviewedBy: userId, shipmentId, ...payload };
+
+    const review = await this.service.addReview(data);
+
+    foundShipment.reviewed = true;
+    await foundShipment.save();
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Review submission was successful",
+      data: { review },
     });
   };
 }

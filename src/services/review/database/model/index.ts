@@ -21,10 +21,12 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
     reviewedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      autopopulate: { select: "fullName email phone avatar" },
+      autopopulate: {
+        select: "first_name last_name email phone avatarUrl -_id",
+      },
     },
 
-    shipment: {
+    shipmentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Shipment",
     },
@@ -32,8 +34,8 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(["belongsTo"]),
-    toJSON: transformSchema(["belongsTo"]),
+    toObject: transformSchema(["shipmentId"]),
+    toJSON: transformSchema(["shipmentId"]),
   }
 );
 
@@ -41,9 +43,9 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
 reviewSchema.plugin(require("mongoose-autopopulate"));
 
 // Apply autopopulate plugin only if "user" model is registered
-if (isModelRegistered("User")) {
-  reviewSchema.plugin(require("mongoose-autopopulate"));
-}
+// if (isModelRegistered("User")) {
+//   reviewSchema.plugin(require("mongoose-autopopulate"));
+// }
 
 // Schema statics
 reviewSchema.statics.findAllByRating = async function (rating) {

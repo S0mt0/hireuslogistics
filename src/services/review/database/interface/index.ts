@@ -12,7 +12,7 @@ export interface IReview {
   reviewedBy: ObjectId;
 
   /** shipment that was reviewed */
-  shipment: ObjectId;
+  shipmentId: ObjectId;
 }
 
 /** Interface describing the `Review` model

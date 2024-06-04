@@ -4,9 +4,7 @@ import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
-/**
- * Report Routes
- */
+/** Review Routes */
 export default (router: Router) => {
   // create report
   router.post(

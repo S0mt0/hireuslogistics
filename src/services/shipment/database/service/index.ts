@@ -6,13 +6,15 @@ import {
   selectivelyUpdateShipment,
   sendError,
 } from "../../../../library";
+import { ReviewService } from "../../../review/database";
 
 /** Shipment Service Class. */
-export class ShipmentService {
+export class ShipmentService extends ReviewService {
   public db = "Shipment";
   protected shipmentModel: IShipmentModel;
 
   constructor() {
+    super();
     this.shipmentModel = Shipment;
   }
 

@@ -222,8 +222,7 @@ class UserController extends AdminController {
         "Sorry, we could not find that user in our database."
       );
 
-    const userAddresses = user.addresses;
-    const addressIndex = userAddresses.findIndex(
+    const addressIndex = user.addresses.findIndex(
       (address) => address.addressId === addressId
     );
 

@@ -145,6 +145,36 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/shipment/{id}/review:
+    post:
+      tags:
+        - Shipment
+      summary: Reviews a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be reviewed
+          required: true
+          type: string
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/review"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   newShipment:
     type: object
@@ -307,3 +337,14 @@ definitions:
         type: string
       other_category:
         type: string
+  review:
+    type: object
+    properties:
+      description:
+        type: string
+        required: true
+      rating:
+        type: number
+        maximum: 5
+        minimum: 0
+        required: true
