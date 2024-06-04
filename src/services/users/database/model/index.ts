@@ -115,9 +115,10 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     addresses: [
       {
-        id: {
+        addressId: {
           type: String,
           required: true,
+          unique: true,
         },
 
         location: {

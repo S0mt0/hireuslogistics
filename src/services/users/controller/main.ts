@@ -1,17 +1,16 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import { Avatar, CustomRequest } from "../../../types";
+import { CustomRequest, IAddress } from "../../../types";
 import {
   deleteImageFromCloudinary,
+  generateId,
   selectivelyUpdateProfile,
   sendError,
   uploadImageToCloudinary,
 } from "./../../../library";
 
-import { envs, timeIn } from "../../../config";
 import { AdminController } from "./admin";
-import { IUser } from "../database";
 
 class UserController extends AdminController {
   constructor() {
@@ -20,12 +19,14 @@ class UserController extends AdminController {
 
   public getProfile = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
+
     const user = await this.service.findByUserId(userId);
 
     if (!user)
       sendError.notfoundError(
         "Sorry, we could not find that user in our database."
       );
+
     return res.status(status.OK).json({ success: true, data: { user } });
   };
 
@@ -42,10 +43,8 @@ class UserController extends AdminController {
 
   public updateProfile = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
-    let payload = req.body as Partial<IUser>;
+    let payload = req.body;
     const file = req.files;
-
-    console.log("payload :>> ", payload);
 
     const user = await this.service.findByUserId(userId);
 
@@ -55,19 +54,18 @@ class UserController extends AdminController {
       );
 
     const oldAvatarUrl = user.avatarUrl;
-
-    let avatar = user.avatarUrl;
+    let avatarUrl = user.avatarUrl;
 
     if (
       Object.keys(file?.avatar)?.length &&
       Object.values(file?.avatar)?.length
     ) {
-      avatar = await uploadImageToCloudinary(file.avatar);
+      avatarUrl = await uploadImageToCloudinary(file.avatar);
     }
 
     const updated_profile = await selectivelyUpdateProfile(user, {
       ...payload,
-      avatarUrl: avatar,
+      avatarUrl,
     });
 
     // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
@@ -77,6 +75,170 @@ class UserController extends AdminController {
       success: true,
       message: "Profile updated successfully",
       data: { user: updated_profile },
+    });
+  };
+
+  public addAddress = async (req: CustomRequest, res: Response) => {
+    const payload = req.body;
+    const { userId } = req.user;
+
+    const user = await this.service.findByUserId(userId);
+
+    if (!user)
+      sendError.notfoundError(
+        "Sorry, we could not find that user in our database."
+      );
+
+    const addresses = user.addresses;
+    const foundAddress = addresses.find(
+      (address) =>
+        address.address_text === payload?.address_text &&
+        address.latitude === payload?.latitude &&
+        address.longitude === payload?.longitude
+    );
+
+    if (foundAddress)
+      sendError.duplicateRequestError(
+        "That address already exists, try again."
+      );
+
+    const latitude = payload.latitude;
+    const longitude = payload.longitude;
+    const location = { type: "Point", coordinates: [latitude, longitude] };
+
+    const data: IAddress = {
+      addressId: generateId(15),
+      ...payload,
+      location,
+    };
+
+    user.addresses.push(data);
+
+    await user.save();
+
+    return res.status(status.CREATED).json({
+      success: true,
+      message: "Your address has been added successfully",
+      data: { user },
+    });
+  };
+
+  public updateAddress = async (req: CustomRequest, res: Response) => {
+    const payload = req.body as Partial<IAddress>;
+    const userId = req.user.userId;
+    const { id } = req.params;
+
+    if (!id) return sendError.BadRequestError("Missing address id");
+
+    const user = await this.service.findByUserId(userId);
+
+    if (!user)
+      return sendError.notfoundError(
+        "Sorry, we could not find that user in our database."
+      );
+
+    const userAddresses = user.addresses;
+    const addressIndex = userAddresses.findIndex(
+      (address) => address.addressId === id
+    );
+
+    if (addressIndex === -1)
+      return sendError.notfoundError("That address was not found.");
+
+    const foundAddress = userAddresses[addressIndex];
+
+    if (!foundAddress)
+      return sendError.notfoundError("That address was not found.");
+
+    const {
+      addressId,
+      address_text,
+      country,
+      latitude,
+      location,
+      longitude,
+      state,
+    } = foundAddress;
+
+    let updateData: IAddress = {
+      addressId,
+      address_text,
+      country,
+      latitude,
+      location,
+      longitude,
+      state,
+    };
+
+    if (payload.state) {
+      updateData.state = payload.state;
+    }
+
+    if (payload.country) {
+      updateData.country = payload.country;
+    }
+
+    if (payload.address_text) {
+      updateData.address_text = payload.address_text;
+    }
+
+    if (payload.latitude) {
+      updateData.latitude = payload.latitude;
+      updateData.location.coordinates = [
+        payload.latitude,
+        updateData.longitude,
+      ];
+    }
+
+    if (payload.longitude) {
+      updateData.longitude = payload.longitude;
+      updateData.location.coordinates = [
+        updateData.latitude,
+        payload.longitude,
+      ];
+    }
+
+    user.addresses[addressIndex] = updateData;
+
+    await user.save();
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Your address has been updated successfully",
+      data: { user },
+    });
+  };
+
+  public removeAddress = async (req: CustomRequest, res: Response) => {
+    const userId = req.user.userId;
+    const { id } = req.params;
+
+    if (!id) return sendError.BadRequestError("Missing address id");
+
+    const user = await this.service.findByUserId(userId);
+
+    if (!user)
+      return sendError.notfoundError(
+        "Sorry, we could not find that user in our database."
+      );
+
+    const userAddresses = user.addresses;
+    const addressIndex = userAddresses.findIndex(
+      (address) => address.addressId === id
+    );
+
+    if (addressIndex === -1)
+      return sendError.notfoundError("That address was not found.");
+
+    // Remove the specific address
+    user.addresses.splice(addressIndex, 1);
+
+    await user.save();
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Address deleted successfully",
+      data: { user },
     });
   };
 }

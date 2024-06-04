@@ -242,5 +242,5 @@ interface IAddress {
   longitude: number;
 
   /** Unique Id of address */
-  id: string;
+  addressId: string;
 }

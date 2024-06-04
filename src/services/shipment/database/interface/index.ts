@@ -66,10 +66,10 @@ export interface IShipment {
   rider: ObjectId;
 
   /** Shipment's pickup location */
-  pickup_location: Omit<IAddress, "id">;
+  pickup_location: Omit<IAddress, "addressId">;
 
   /** Shipment's dropoff location */
-  dropoff_location: Omit<IAddress, "id">;
+  dropoff_location: Omit<IAddress, "addressId">;
 
   /** Agreement to terms of service of shipment */
   terms_of_service: boolean;

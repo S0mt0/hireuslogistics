@@ -1,6 +1,10 @@
 import { Router } from "express";
 
-import { authenticator, validate } from "../../../library";
+import {
+  authenticator,
+  validate,
+  validateProfilePayload,
+} from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
@@ -13,7 +17,7 @@ export default (router: Router) => {
     .get(authenticator, controller.getProfile)
     .patch(
       authenticator,
-      validate(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
+      validateProfilePayload(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
       controller.updateProfile
     );
 
@@ -24,4 +28,20 @@ export default (router: Router) => {
     validate(_.UpdatePasswordSchema),
     controller.changePassword
   );
+
+  router.put(
+    "/u/addresses",
+    authenticator,
+    validate(_.UserAddressSchema),
+    controller.addAddress
+  );
+
+  router
+    .route("/u/addresses/:id")
+    .patch(
+      authenticator,
+      validate(_.UserAddressUpdateSchema),
+      controller.updateAddress
+    )
+    .delete(authenticator, controller.removeAddress);
 };
