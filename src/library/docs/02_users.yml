@@ -157,7 +157,7 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/u/addresses/{id}:
+  /api/v1/u/addresses/{addressId}:
     patch:
       tags:
         - Users
@@ -169,7 +169,7 @@ paths:
         - application/json
       parameters:
         - in: path
-          name: id
+          name: addressId
           required: true
         - in: body
           name: request
@@ -196,7 +196,7 @@ paths:
         - application/json
       parameters:
         - in: path
-          name: id
+          name: addressId
           required: true
 
       responses:

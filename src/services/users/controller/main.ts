@@ -126,7 +126,7 @@ class UserController extends AdminController {
   public updateAddress = async (req: CustomRequest, res: Response) => {
     const payload = req.body as Partial<IAddress>;
     const userId = req.user.userId;
-    const { id } = req.params;
+    const { addressId: id } = req.params;
 
     if (!id) return sendError.BadRequestError("Missing address id");
 
@@ -211,9 +211,9 @@ class UserController extends AdminController {
 
   public removeAddress = async (req: CustomRequest, res: Response) => {
     const userId = req.user.userId;
-    const { id } = req.params;
+    const { addressId } = req.params;
 
-    if (!id) return sendError.BadRequestError("Missing address id");
+    if (!addressId) return sendError.BadRequestError("Missing address id");
 
     const user = await this.service.findByUserId(userId);
 
@@ -224,7 +224,7 @@ class UserController extends AdminController {
 
     const userAddresses = user.addresses;
     const addressIndex = userAddresses.findIndex(
-      (address) => address.addressId === id
+      (address) => address.addressId === addressId
     );
 
     if (addressIndex === -1)

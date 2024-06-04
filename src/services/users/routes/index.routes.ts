@@ -37,7 +37,7 @@ export default (router: Router) => {
   );
 
   router
-    .route("/u/addresses/:id")
+    .route("/u/addresses/:addressId")
     .patch(
       authenticator,
       validate(_.UserAddressUpdateSchema),
