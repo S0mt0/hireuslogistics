@@ -3,7 +3,7 @@ paths:
     post:
       tags:
         - Authentication
-      description: Handles signup requests for "admin", "company", "personal", and "vendor" accounts, hence payload schema varies accross these account types. NOTE - below is an example signup schema for a 'personal' account.
+      description: Handles signup requests for `admin`, `company`, `personal`, and `vendor` accounts, hence payload schema varies accross these account types. NOTE - below is an example signup schema for a 'personal' account.
       summary: Register new account
       produces:
         - application/json
@@ -35,14 +35,8 @@ paths:
         - Authentication
       description: Verifies email after sign up.
       summary: Email Verification
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -71,14 +65,8 @@ paths:
       tags:
         - Authentication
       summary: Resends email verification code
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       responses:
@@ -156,14 +144,8 @@ paths:
         - Authentication
       description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
       summary: Resends password reset code
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       responses:
@@ -187,14 +169,8 @@ paths:
         - Authentication
       description: Handles verification of password reset code
       summary: Verifies password reset code
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -224,14 +200,8 @@ paths:
         - Authentication
       description: Handles resetting password after is was forgotten
       summary: Resets forgotten password
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:

@@ -1,9 +1,11 @@
 import ShortUniqueId from "short-unique-id";
-import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
+import axios from "axios";
+import mongoose, { Document, Types } from "mongoose";
 
-import { accounts, envs } from "../../../config";
+import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import {
+  Avatar,
   CustomRequest,
   Days,
   Hours,
@@ -11,6 +13,8 @@ import {
   TimeInMilliseconds,
 } from "../../../types";
 import { sendError } from "../../../library/errors";
+import { IShipment } from "../../../services/shipment/database";
+import { IUser } from "../../../services/users/database";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -68,7 +72,7 @@ export const verifyJwtToken = (
     let message = "Invalid Token.";
 
     if (err.message?.toLowerCase()?.includes("expired")) {
-      message = "Token Expired.";
+      message = "Hey champ! Your session expired, please login again.";
     }
 
     console.log("JWT ERROR: ", err);
@@ -222,7 +226,7 @@ export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
   const minutes: TimeInMilliseconds<Minutes> =
     {} as TimeInMilliseconds<Minutes>;
   for (let i = 1; i <= 24; i++) {
-    minutes[i as keyof typeof minutes] = i * 24 * 60 * 60 * 1000; // Convert minutes to milliseconds
+    minutes[i as keyof typeof minutes] = i * 60 * 1000; // Convert minutes to milliseconds
   }
   return minutes;
 };
@@ -273,4 +277,298 @@ export const getInterval = (
   }
 
   return { days, hours, minutes };
+};
+
+/** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
+ * @param origin strings of origin coordinates
+ * @param destination strings of destination coordinates
+ */
+export const getTravelTime = async (
+  origin: string,
+  destination: string,
+  departureTime: string = "now",
+  mode: string = "driving"
+) => {
+  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&mode=${mode}&departure_time=${departureTime}&key=${envs.googleMapsApiKey}`;
+
+  try {
+    const response = await axios.get(url);
+
+    if (response.status === 200) {
+      const data = response.data;
+
+      if (data.status === "OK") {
+        // Extract travel time from response
+        const text = data.routes[0].legs[0].duration.text as string;
+        const value = data.routes[0].legs[0].duration.value as number;
+
+        return {
+          text,
+          value,
+        };
+      } else {
+        sendError.BadRequestError(data?.error_message, data);
+      }
+    }
+  } catch (error) {
+    const status = error?.data?.status;
+
+    if (status === "ZERO_RESULTS")
+      sendError.BadRequestError(
+        "Unsupported geo-coordinates. Please enter a valid location."
+      );
+
+    if (status === "REQUEST_DENIED")
+      sendError.unauthorizationError(error?.message);
+
+    sendError.serverError(error?.message);
+  }
+};
+
+/** Returns shipment cost factor based on the travel time
+ * @param travelTime in seconds */
+export const getCostFactor = (travelTime: number) => {
+  const timeInMinutes = travelTime / 60;
+
+  if (timeInMinutes <= 1) {
+    return shipmentCosts.COST_PER_MINUTE;
+  } else if (timeInMinutes > 1 && timeInMinutes <= 5) {
+    return shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
+  } else if (timeInMinutes > 5) {
+    return shipmentCosts.COST_ABOVE_5_MINUTES;
+  }
+};
+
+export const uploadImageToCloudinary = async (
+  file: Avatar,
+  u_preset: string = "hireus-logistics"
+) => {
+  const { size } = file;
+  const public_id = `IMG_${size}`;
+
+  try {
+    const uploadResponse = await cloudinary.uploader.upload(file.path, {
+      upload_preset: u_preset,
+      resource_type: "image",
+    });
+
+    const avatar_url = uploadResponse.secure_url;
+
+    return avatar_url;
+  } catch (error) {
+    console.log("Error uploading image to cloudinary :>> ", error);
+
+    sendError.badGatewayError(
+      "Failed to upload image. Please try again later."
+    );
+  }
+};
+
+export const deleteImageFromCloudinary = async (imgUrl: string) => {
+  const parts = imgUrl.split("/");
+  const fileName = parts[parts?.length - 1].split(".")[0];
+  const old_public_id = `hireus-logistics/${fileName}`;
+
+  try {
+    await cloudinary.uploader.destroy(old_public_id, {
+      invalidate: true,
+      resource_type: "image",
+    });
+  } catch (error) {
+    console.log("Error deleting image from cloudinary :>> ", error);
+  }
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user i.e shipment owner E.g `dropoff_location` ,`dropoff_location`, `sender`, `receiver`, properties, etc.
+ * @param shipment
+ * @param data
+ * @returns updated shipment document
+ */
+export const selectivelyUpdateShipment = async (
+  shipment: Document<unknown, {}, IShipment> &
+    IShipment & {
+      _id: Types.ObjectId;
+    },
+  data: Partial<IShipment>
+) => {
+  if (data.description) {
+    shipment.description = data.description;
+  }
+
+  if (data.package_category) {
+    shipment.package_category = data.package_category;
+  }
+
+  if (data.dropoff_location) {
+    if (data.dropoff_location.address_text) {
+      shipment.dropoff_location.address_text =
+        data.dropoff_location.address_text;
+    }
+
+    if (data.dropoff_location.country) {
+      shipment.dropoff_location.country = data.dropoff_location.country;
+    }
+
+    if (data.dropoff_location.latitude) {
+      shipment.dropoff_location.latitude = data.dropoff_location.latitude;
+    }
+
+    if (data.dropoff_location.longitude) {
+      shipment.dropoff_location.longitude = data.dropoff_location.longitude;
+    }
+    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
+      shipment.dropoff_location.location.coordinates = [
+        data.dropoff_location.latitude,
+        data.dropoff_location.longitude,
+      ];
+    }
+  }
+
+  if (data.pickup_location) {
+    if (data.pickup_location.address_text) {
+      shipment.pickup_location.address_text = data.pickup_location.address_text;
+    }
+
+    if (data.pickup_location.country) {
+      shipment.pickup_location.country = data.pickup_location.country;
+    }
+
+    if (data.pickup_location.latitude) {
+      shipment.pickup_location.latitude = data.pickup_location.latitude;
+    }
+
+    if (data.pickup_location.longitude) {
+      shipment.pickup_location.longitude = data.pickup_location.longitude;
+    }
+
+    if (data.pickup_location.latitude && data.pickup_location.longitude) {
+      shipment.pickup_location.location.coordinates = [
+        data.pickup_location.latitude,
+        data.pickup_location.longitude,
+      ];
+    }
+
+    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
+      shipment.dropoff_location.location.coordinates = [
+        data.dropoff_location.latitude,
+        data.dropoff_location.longitude,
+      ];
+    }
+  }
+
+  if (data.payment) {
+    if (data.payment.method) {
+      shipment.payment.method = data.payment.method;
+    }
+
+    if (data.payment.payer) {
+      shipment.payment.payer = data.payment.payer;
+    }
+  }
+
+  if (data.sender) {
+    if (data.sender.email) {
+      shipment.sender.email = data.sender.email;
+    }
+
+    if (data.sender.name) {
+      shipment.sender.name = data.sender.name;
+    }
+
+    if (data.sender.phone) {
+      shipment.sender.phone = data.sender.phone;
+    }
+  }
+
+  if (data.receiver) {
+    if (data.receiver.email) {
+      shipment.receiver.email = data.receiver.email;
+    }
+
+    if (data.receiver.name) {
+      shipment.receiver.name = data.receiver.name;
+    }
+
+    if (data.receiver.phone) {
+      shipment.receiver.phone = data.receiver.phone;
+    }
+  }
+
+  // update shipment
+  await shipment.save({ validateBeforeSave: true });
+
+  return shipment;
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param user
+ * @param data
+ * @returns updated user document
+ */
+export const selectivelyUpdateProfile = async (
+  user: Document<unknown, {}, IUser> &
+    IUser & {
+      _id: Types.ObjectId;
+    },
+  data: Partial<IUser>
+) => {
+  console.log("data :>> ", data);
+
+  if (data.avatarUrl) {
+    user.avatarUrl = data.avatarUrl;
+  }
+
+  if (data.bio) {
+    user.bio = data.bio;
+  }
+
+  if (data.business_category) {
+    user.business_category = data.business_category;
+  }
+
+  if (data.business_name) {
+    user.business_name = data.business_name;
+  }
+
+  if (data.email) {
+    user.email = data.email;
+  }
+
+  if (data.first_name) {
+    user.first_name = data.first_name;
+  }
+
+  if (data.last_name) {
+    user.last_name = data.last_name;
+  }
+
+  if (data.gender) {
+    user.gender = data.gender;
+  }
+
+  if (data.state_of_residence) {
+    user.state_of_residence = data.state_of_residence;
+  }
+
+  if (data.other_category) {
+    user.other_category = data.other_category;
+  }
+
+  if (data.phone && data.phone.length) {
+    const oldPhoneNumbers = user.phone;
+    const newPhoneNumbers = new Set([...oldPhoneNumbers, ...data.phone]);
+
+    user.phone = [...newPhoneNumbers];
+  }
+
+  if (data.referrer) {
+    user.referrer = data.referrer;
+  }
+
+  // update user profile
+  await user.save({ validateBeforeSave: true });
+
+  return user;
 };

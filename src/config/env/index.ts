@@ -5,6 +5,8 @@ export const envs = {
   googleAuthUser: process.env?.GOOGLE_AUTH_USER as string,
   googleAuthPassword: process.env?.GOOGLE_AUTH_PASSWORD as string,
 
+  googleMapsApiKey: process.env?.GOOGLE_MAPS_API_KEY as string,
+
   dbURL: process.env.DB_URL as string,
 
   jwtSecret: process.env.JWT_SECRET as string,

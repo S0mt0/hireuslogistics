@@ -8,19 +8,36 @@ import { IAddress } from "../services/user/address/interface";
 import { IReport } from "../services/report/database/interface";
 
 // request
-export interface CustomRequest extends Request {
+interface CustomRequest extends Request {
   user: {
     userId: string;
     account_type: AccountTypes;
-    roles?: TUserRoles[];
+    roles: TUserRoles[];
   };
-  files: File;
+  files: { avatar?: Avatar; [key: string]: any };
 }
 
-export type ErrorData = Record<string, any>;
+interface Avatar {
+  filename?: string;
+  fieldName?: string;
+  originalFilename?: string;
+  path: string;
+  headers?: {
+    "content-disposition": string;
+    "content-type": "image/jpeg" | "image/jpg" | "image/gif" | "image/png";
+  };
+  size?: number;
+  name?: string;
+  type: "image/jpeg" | "image/jpg" | "image/gif" | "image/png";
+  bytes?: number;
+
+  [key: string]: any;
+}
+
+type ErrorData = Record<string, any>;
 
 // mail options
-export interface MailOptions {
+interface MailOptions {
   to: string;
   html: string;
   subject: string;
@@ -30,7 +47,7 @@ export interface MailOptions {
   attachments?: any;
 }
 
-export type Business =
+type Business =
   | "food & beverage"
   | "retail"
   | "health & beauty"
@@ -53,7 +70,7 @@ export type Business =
   | "nonprofit & community services"
   | "others";
 
-export type Package =
+type Package =
   | "document"
   | "clothing"
   | "grocery"
@@ -68,7 +85,7 @@ export type Package =
   | "beauty & cosmetics"
   | "others";
 
-export interface Contact {
+interface Contact {
   /** Contact email */
   email: string;
 
@@ -92,20 +109,15 @@ export interface Contact {
     /** Plain text name or label of address
      * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
      */
-    name: string;
+    address_text: string;
   };
 }
 
-export type AllowedIds = "driver_license" | "nin" | "voter_card";
+type AllowedIds = "driver_license" | "nin" | "voter_card";
 
-export type AccountTypes =
-  | "admin"
-  | "personal"
-  | "vendor"
-  | "company"
-  | "rider";
+type AccountTypes = "admin" | "personal" | "vendor" | "company" | "rider";
 
-export type TUserRoles =
+type TUserRoles =
   | "super admin"
   | "admin"
   | "editor"
@@ -208,7 +220,7 @@ type TimeInMilliseconds<T extends string | number | symbol> = {
   [key in T]: number;
 };
 
-export interface IAddress {
+interface IAddress {
   /** Country located */
   country: string;
 
@@ -218,7 +230,7 @@ export interface IAddress {
   /** Plain text name or label of address
    * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
    */
-  name: string;
+  address_text: string;
 
   /** Location with coordinates */
   location: { type: string; coordinates: [number, number] };
@@ -230,5 +242,5 @@ export interface IAddress {
   longitude: number;
 
   /** Unique Id of address */
-  id: string;
+  addressId: string;
 }

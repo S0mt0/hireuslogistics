@@ -4,9 +4,7 @@ import { authenticator, validate } from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
-/**
- * Shipment Routes
- */
+/** Shipment Routes */
 export default (router: Router) => {
   router
     .route("/shipment")
@@ -20,5 +18,13 @@ export default (router: Router) => {
   router
     .route("/shipment/:shipmentId")
     .patch(authenticator, controller.updateShipment)
-    .get(authenticator, controller.getSingleShipment);
+    .get(authenticator, controller.getSingleShipment)
+    .delete(authenticator, controller.deleteShipment);
+
+  router.post(
+    "/shipment/:shipmentId/review",
+    authenticator,
+    validate(_.ReviewShipmentSchema),
+    controller.reviewShipment
+  );
 };

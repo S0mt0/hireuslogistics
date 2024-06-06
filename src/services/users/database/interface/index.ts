@@ -16,7 +16,7 @@ export interface IUser {
   last_name: string;
 
   /** Url to avatar of user */
-  avatar: string;
+  avatarUrl: string;
 
   /** User's state of residence */
   state_of_residence: string;
@@ -27,7 +27,7 @@ export interface IUser {
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
 
-  /** User's phone number */
+  /** User's phone numbers */
   phone: string[];
 
   /** Gender */
@@ -57,8 +57,11 @@ export interface IUser {
   /** Category of business */
   business_category: Business;
 
-  /** Other business categories*/
+  /** Other business categories */
   other_category: string;
+
+  /** Refresh token - for admins */
+  refresh_token: string;
 
   /** Array of products sold by user */
   products: ProductDoc[];
@@ -78,7 +81,7 @@ export interface IUserMethods {
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
   /** Creates and returns a `jwt` access token encoded with the `userId`, `roles` and `account_type` property */
-  createAccessToken: (expiresAt?: number) => string;
+  createAccessToken: (expiresAt?: number | string | undefined) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, `token` `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
    * @param maxLength The maximum length of the code generated. Defaults to 4

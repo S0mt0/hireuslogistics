@@ -125,6 +125,27 @@ export class CompanyAccService {
 
     return foundAccount;
   };
+
+  /** Updates user password
+   * @returns User Document
+   */
+  public updatePassword = async (userId: string, data: any) => {
+    const foundUser = await this.companyAccModel.findById(userId);
+
+    if (!foundUser) sendError.unauthorizationError();
+
+    const oldPasswordIsValid = await foundUser.verifyPassword(
+      data.old_password
+    );
+
+    if (!oldPasswordIsValid)
+      sendError.unauthorizationError("Current password is incorrect");
+
+    foundUser.password = data.new_password;
+    await foundUser.save();
+
+    return foundUser;
+  };
 }
 
 /**

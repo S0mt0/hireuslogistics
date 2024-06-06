@@ -1,14 +1,6 @@
 import Joi from "joi";
 
-import {
-  allowedPaymentMethods,
-  allowedShipmentStati,
-  ng_states,
-  package_category,
-  supportedCurrencies,
-  supportedDistanceUnits,
-  supported_countries,
-} from "../../library";
+import { allowedPaymentMethods, allowedShipmentStati } from "../../../library";
 
 /** Joi Validation Schema for a new shipment request */
 export const NewShipmentDataSchema = Joi.object({
@@ -19,11 +11,9 @@ export const NewShipmentDataSchema = Joi.object({
       .default("cash"),
   }),
 
-  description: Joi.string().trim().min(10).required(),
+  description: Joi.string().trim().min(5).required(),
 
-  package_category: Joi.string()
-    .valid(...package_category)
-    .required(),
+  package_category: Joi.string().required(),
 
   other_category: Joi.when("package_category", {
     is: "others",
@@ -32,20 +22,11 @@ export const NewShipmentDataSchema = Joi.object({
   }),
 
   dropoff_location: Joi.object({
-    location: Joi.object({
-      type: Joi.string().default("Point"),
-      coordinates: Joi.array<number>().required(),
-    }).required(),
+    country: Joi.string().default("Nigeria"),
 
-    country: Joi.string()
-      .valid(...supported_countries)
-      .default("Nigeria"),
+    state: Joi.string().required(),
 
-    state: Joi.string()
-      .valid(...ng_states)
-      .required(),
-
-    label: Joi.string().trim(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number().required(),
 
@@ -53,40 +34,15 @@ export const NewShipmentDataSchema = Joi.object({
   }).required(),
 
   pickup_location: Joi.object({
-    location: Joi.object({
-      type: Joi.string().default("Point"),
-      coordinates: Joi.array<number>().required(),
-    }).required(),
+    country: Joi.string().default("Nigeria"),
 
-    country: Joi.string()
-      .valid(...supported_countries)
-      .default("Nigeria"),
+    state: Joi.string().required(),
 
-    state: Joi.string()
-      .valid(...ng_states)
-      .required(),
-
-    label: Joi.string().trim(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number().required(),
 
     longitude: Joi.number().required(),
-  }).required(),
-
-  metadata: Joi.object({
-    distance: Joi.object({
-      unit: Joi.string()
-        .valid(...supportedDistanceUnits)
-        .default("km"),
-
-      value: Joi.number().required(),
-    }).required(),
-
-    duration: Joi.object({
-      hour: Joi.number().required(),
-      minute: Joi.number().required(),
-      second: Joi.number().required(),
-    }).required(),
   }).required(),
 
   sender: Joi.object({
@@ -104,10 +60,6 @@ export const NewShipmentDataSchema = Joi.object({
 
     email: Joi.string().email({ minDomainSegments: 2 }).optional(),
   }).required(),
-
-  currency: Joi.string()
-    .valid(...supportedCurrencies)
-    .default("NGN"),
 
   terms_of_service: Joi.boolean().valid(true).required(),
 }).required();
@@ -116,12 +68,12 @@ export const NewShipmentDataSchema = Joi.object({
 export const UpdateShipmentDataSchema = Joi.object({
   payment: Joi.object({
     payer: Joi.string().valid("sender", "receiver"),
-    method: Joi.string().valid(...allowedPaymentMethods),
+    method: Joi.string(),
   }),
 
   description: Joi.string().trim().min(10),
 
-  package_category: Joi.string().valid(...package_category),
+  package_category: Joi.string(),
 
   other_category: Joi.when("package_category", {
     is: "others",
@@ -135,12 +87,10 @@ export const UpdateShipmentDataSchema = Joi.object({
       coordinates: Joi.array<number>().required(),
     }),
 
-    country: Joi.string()
-      .valid(...supported_countries)
-      .default("Nigeria"),
+    country: Joi.string().default("Nigeria"),
 
-    state: Joi.string().valid(...ng_states),
-    label: Joi.string().trim(),
+    state: Joi.string(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number(),
 
@@ -153,32 +103,14 @@ export const UpdateShipmentDataSchema = Joi.object({
       coordinates: Joi.array<number>().required(),
     }),
 
-    country: Joi.string()
-      .valid(...supported_countries)
-      .default("Nigeria"),
+    country: Joi.string().default("Nigeria"),
 
-    state: Joi.string().valid(...ng_states),
-    label: Joi.string().trim(),
+    state: Joi.string(),
+    address_text: Joi.string().trim(),
 
     latitude: Joi.number(),
 
     longitude: Joi.number(),
-  }),
-
-  metadata: Joi.object({
-    distance: Joi.object({
-      unit: Joi.string()
-        .valid(...supportedDistanceUnits)
-        .default("km"),
-
-      value: Joi.number(),
-    }),
-
-    duration: Joi.object({
-      hour: Joi.number(),
-      minute: Joi.number(),
-      second: Joi.number(),
-    }),
   }),
 
   sender: Joi.object({
@@ -197,13 +129,13 @@ export const UpdateShipmentDataSchema = Joi.object({
     email: Joi.string().email({ minDomainSegments: 2 }),
   }),
 
-  currency: Joi.string()
-    .valid(...supportedCurrencies)
-    .default("NGN"),
-
   status: Joi.string().valid(...allowedShipmentStati),
+})
+  .unknown(true)
+  .required();
 
-  success: Joi.boolean(),
-
-  terms_of_service: Joi.boolean().valid(true),
+/** Joi Validation Schema for review data */
+export const ReviewShipmentSchema = Joi.object({
+  rating: Joi.number().min(0).max(5).required(),
+  description: Joi.string().required(),
 }).required();

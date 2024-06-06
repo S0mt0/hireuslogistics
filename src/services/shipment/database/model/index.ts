@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 
 import { IShipment, IShipmentModel } from "..";
 import {
   allowedPaymentMethods,
   allowedShipmentStati,
+  isModelRegistered,
   ng_states,
   package_category,
   supportedCurrencies,
@@ -20,25 +21,9 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "User",
     },
 
-    metadata: {
-      distance: {
-        unit: {
-          type: String,
-          enum: supportedDistanceUnits,
-          default: "km",
-        },
+    arrivesIn: String,
 
-        value: Number,
-      },
-
-      duration: {
-        hour: Number,
-        minute: { type: Number, required: true },
-        second: Number,
-      },
-    },
-
-    success: {
+    reviewed: {
       type: Boolean,
       default: false,
     },
@@ -49,6 +34,11 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         values: allowedShipmentStati,
       },
       default: "pending",
+    },
+
+    currency: {
+      type: String,
+      default: "Naira",
     },
 
     payment: {
@@ -121,23 +111,29 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       maxlength: 10,
     },
 
-    currency: {
-      type: String,
-      enum: supportedCurrencies,
-      default: "NGN",
+    shipment_cost: Number,
+
+    acceptedAt: {
+      type: Number,
+      validate: [isDate, "Invalid Date"],
     },
 
-    price: Number,
+    deliveredAt: {
+      type: Number,
+      validate: [isDate, "Invalid Date"],
+    },
 
-    active: {
-      type: Boolean,
-      default: false,
+    cancelledAt: {
+      type: Number,
+      validate: [isDate, "Invalid Date"],
     },
 
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
-      autopopulate: true,
+      autopopulate: {
+        select: "first_name last_name contact avatar bike_brand plate_number",
+      },
     },
 
     dropoff_location: {
@@ -156,7 +152,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "Latitude is required"],
       },
 
-      label: {
+      address_text: {
         type: String,
         trim: true,
       },
@@ -190,7 +186,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "Latitude is required"],
       },
 
-      label: {
+      address_text: {
         type: String,
         trim: true,
       },
@@ -208,13 +204,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       },
     },
 
-    package_category: {
-      type: String,
-      enum: {
-        values: package_category,
-        message: "Select a supported category for your package",
-      },
-    },
+    package_category: String,
 
     other_category: {
       type: String,
@@ -229,18 +219,25 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(),
-    toJSON: transformSchema(),
+    toObject: transformSchema(["terms_of_service", "createdBy"]),
+    toJSON: transformSchema(["terms_of_service", "createdBy"]),
   }
 );
 
+// Apply autopopulate plugin only if "user" model is registered
+if (isModelRegistered("Rider")) {
+  shipmentSchema.plugin(require("mongoose-autopopulate"));
+}
+
 // Indexing the doc for quick fetch
+shipmentSchema.index({ "pickup_location.location": "2dsphere" });
+shipmentSchema.index({ "dropoff_location.location": "2dsphere" });
 shipmentSchema.index({ tracking_number: 1 });
 shipmentSchema.index({ createdBy: 1 });
 
 // Schema statics
-shipmentSchema.statics.findByCreator = async function (owner) {
-  return await this.find({ owner });
+shipmentSchema.statics.findByCreator = async function (createdBy) {
+  return await this.find({ createdBy });
 };
 
 export const Shipment = mongoose.model<IShipment, IShipmentModel>(

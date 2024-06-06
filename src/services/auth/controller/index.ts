@@ -1,8 +1,8 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import { CompanyAccService, companyAccService } from "../../company";
-import { userService, UserService } from "../../users";
+import { CompanyAccService, companyAccService } from "../../company/database";
+import { userService, UserService } from "../../users/database";
 
 import {
   Email,
@@ -12,7 +12,7 @@ import {
   template,
 } from "../../../library";
 
-import { accounts } from "../../../config";
+import { accounts, timeIn } from "../../../config";
 
 import { CustomRequest } from "../../../types";
 
@@ -175,8 +175,12 @@ class AuthController {
       case accounts.ADMIN:
         const u_doc = await this.services.userService.authenticate(payload);
 
-        this.token = u_doc.createAccessToken();
+        const accessTokenExpiresIn =
+          u_doc.account_type === accounts.ADMIN ? timeIn.minutes[5] : null;
+
+        this.token = u_doc.createAccessToken(accessTokenExpiresIn);
         this.session = u_doc;
+
         break;
 
       case accounts.COMPANY:
@@ -226,6 +230,25 @@ class AuthController {
       });
     }
 
+    // set cookies, for web-based admin accounts
+    if (this.session?.account_type === accounts.ADMIN) {
+      const refreshTokenExpiresIn = timeIn.hours[1];
+
+      const refresh_token = this.session.createAccessToken(
+        refreshTokenExpiresIn
+      );
+
+      this.session.refresh_token = refresh_token;
+      await this.session.save();
+
+      res.cookie("refresh_token", refresh_token, {
+        secure: true,
+        httpOnly: true,
+        sameSite: "none",
+        maxAge: refreshTokenExpiresIn,
+      });
+    }
+
     res.setHeader("Authorization", this.token);
     return res.status(status.OK).json({
       success: true,
@@ -233,6 +256,7 @@ class AuthController {
       data: { user: this.session },
     });
   };
+
   /**
    * Handles initialization of request to reset password for `personal`, `company`, `admin`, and `vendor` account types
    * @route {POST} /api/v1/auth/forgot-password

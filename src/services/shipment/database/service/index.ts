@@ -1,40 +1,67 @@
-import { IShipment, IShipmentModel } from "../interface";
-import { allowedShipmentStati, sendError } from "../../../../library";
+import { IShipmentModel } from "../interface";
 import { Shipment } from "../model";
 
-/**
- * Shipment Service Class.
- */
-export class ShipmentService {
+import {
+  allowedShipmentStati,
+  selectivelyUpdateShipment,
+  sendError,
+} from "../../../../library";
+import { ReviewService } from "../../../review/database";
+
+/** Shipment Service Class. */
+export class ShipmentService extends ReviewService {
   public db = "Shipment";
   protected shipmentModel: IShipmentModel;
 
   constructor() {
+    super();
     this.shipmentModel = Shipment;
   }
 
   /**
    * Creates a new shipment in the database
-   * @returns Shipment Document
-   */
-  public async addShipment(data: Partial<IShipment>) {
+   * @returns Shipment Document */
+  public async addShipment(data: any) {
     const shipmentExists = await this.shipmentModel.findOne({
       description: data.description,
       package_category: data.package_category,
-      price: data.price,
+      "receiver.name": data.receiver.name,
+      "sender.name": data.sender.name,
+      "dropoff_location.latitude": data.dropoff_location.latitude,
+      "pickup_location.latitude": data.pickup_location.latitude,
+      "dropoff_location.longitude": data.dropoff_location.longitude,
+      "pickup_location.longitude": data.pickup_location.longitude,
     });
 
-    if (shipmentExists) sendError.BadRequestError(`Duplicate shipment`);
+    if (shipmentExists)
+      sendError.duplicateRequestError(`Duplicate request. Try again.`);
 
     const shipment = await this.shipmentModel.create(data);
 
     return shipment;
   }
 
+  /** deletes a shipment in the database */
+  public async deleteShipment({
+    shipmentId,
+    userId,
+  }: {
+    shipmentId: string;
+    userId?: string;
+  }) {
+    const data = await this.shipmentModel
+      .findOneAndDelete({
+        createdBy: userId,
+        _id: shipmentId,
+      })
+      .exec();
+
+    if (!data) sendError.serverError("Error deleting shipment");
+  }
+
   /**
    * Finds a shipment in the database
-   * @returns Shipment Document
-   */
+   * @returns Shipment Document */
   public async findShipment({
     shipmentId,
     userId,
@@ -69,25 +96,18 @@ export class ShipmentService {
     createdBy?: string,
     query?: Record<string, any>
   ) {
-    const { sort, fields, status, success, active, category } = query;
+    const { sort, fields, status } = query;
+
+    if (query?.page < 1 || query?.limit < 1)
+      sendError.BadRequestError(
+        "'limit' or 'page' query params must be positive numbers"
+      );
 
     let result = this.shipmentModel.find();
 
     // filtering
     if (createdBy) {
       result = result.where("createdBy").equals(createdBy);
-    }
-
-    if (success) {
-      result = result.where("success").equals(success === "true");
-    }
-
-    if (active) {
-      result = result.where("active").equals(active === "true");
-    }
-
-    if (category) {
-      result = result.where("package_category").equals(category);
     }
 
     if (status && allowedShipmentStati.includes(status.toLowerCase())) {
@@ -127,20 +147,17 @@ export class ShipmentService {
     userId,
   }: {
     shipmentId: string;
-    data: Partial<IShipment>;
+    data: any;
     userId?: string;
   }) {
-    const updated_shipment = await this.shipmentModel.findOneAndUpdate(
-      { _id: shipmentId, createdBy: userId },
-      data,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const shipment = await this.shipmentModel.findOne({
+      _id: shipmentId,
+      createdBy: userId,
+    });
 
-    if (!updated_shipment)
-      sendError.notfoundError("That shipment was not found");
+    if (!shipment) sendError.notfoundError("That shipment was not found");
+
+    const updated_shipment = await selectivelyUpdateShipment(shipment, data);
 
     return updated_shipment;
   }

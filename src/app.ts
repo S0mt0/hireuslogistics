@@ -22,15 +22,22 @@ initializeCloudinary();
 const app = express();
 const PORT = envs.port || 5000;
 
-if (envs.env === "production") {
-  app.use(cors(corsOptions));
-} else {
-  app.use(cors());
-}
+app.use(cors(corsOptions));
 
+// parse data with connect-multiparty.
 app.use(formData.parse());
-app.use(express.urlencoded({ extended: true, limit: "100kb" }));
-app.use(express.json({ limit: "10mb", type: "application/json" }));
+// delete from the request all empty files (size == 0)
+app.use(formData.format());
+
+// union the body and the files
+// app.use(formData.union());
+/* The above formData setup results to something the following:
+req.files = {...} all files ==> creates a `files` property on the request object
+req.body = {...} all data including files because of the `formData.union()` method
+*/
+
+app.use(express.urlencoded({ extended: true, limit: "50kb" }));
+app.use(express.json({ limit: "15mb", type: "application/json" }));
 app.use(helmet());
 app.use(compression());
 app.use(cookieParser());
@@ -71,10 +78,14 @@ process.on("uncaughtException", (err) => {
     );
 });
 
+// Asynchronous error handler
+app.use(errorHandler);
+
 /** Start Server only after successful connection to database */
 const startServer = async () => {
   try {
-    await connect(process.env.DB_URL!, { autoIndex: false });
+    // {  autoIndex: false;  }
+    await connect(process.env.DB_URL!);
     console.log("Connection to database established successfully...");
 
     app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
@@ -82,9 +93,6 @@ const startServer = async () => {
     console.log("Something went wrong, please try again: ", error);
   }
 };
-
-// Asynchronous error handler
-app.use(errorHandler);
 
 startServer();
 

@@ -1,0 +1,255 @@
+paths:
+  /api/v1/u/profile:
+    get:
+      tags:
+        - Users
+      description: Handles profile lookup for `admin`, `personal`, and `vendor` accounts.
+      summary: Returns user document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+
+    patch:
+      tags:
+        - Users
+      summary: Updates user profile
+      description: Allows the user to update their profile information and upload an avatar image. This endpoint consumes `mulitpart/form-data`. This is to enable easy upload of file for profile image when updating user profile.
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: avatar
+          in: formData
+          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
+          required: false
+          type: file
+
+        - name: first_name
+          in: formData
+          required: false
+          type: string
+
+        - name: last_name
+          in: formData
+          required: false
+          type: string
+
+        - name: avatarUrl
+          in: formData
+          description: User's current avatar URL
+          required: false
+          type: string
+
+        - name: state_of_residence
+          in: formData
+          required: false
+          type: string
+
+        - name: email
+          in: formData
+          required: false
+          type: string
+
+        - name: phone
+          in: formData
+          description: Stringified array of phone numbers. E.g Client-side implimentation using javascript - `formData.append('phone', JSON.stringify(user.phone))`
+          required: false
+          type: string
+
+        - name: gender
+          in: formData
+          required: false
+          type: string
+
+        - name: bio
+          in: formData
+          required: false
+          type: string
+
+        - name: business_name
+          description: Strictly for `vendor` accounts
+          in: formData
+          required: false
+          type: string
+
+        - name: business_category
+          description: Strictly for `vendor` accounts
+          in: formData
+          required: false
+          type: string
+
+        - name: other_category
+          description: Strictly for `vendor` accounts
+          in: formData
+          required: false
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+        "502":
+          description: Error while uploading to cloudinary
+
+  /api/v1/u/update-password:
+    patch:
+      tags:
+        - Users
+      description: Handles password update for `admin`, `personal`, and `vendor` accounts.
+      summary: Updates Password
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updatePassword"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation or current password is incorrect
+        "403":
+          description: Unauthorized - unknown user in session
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/u/addresses:
+    put:
+      tags:
+        - Users
+      description: Handles adding new addresses for `admin`, `personal`, and `vendor` accounts.
+      summary: Adds new addresses
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/newAddress"
+      responses:
+        "201":
+          description: Success
+        "400":
+          description: Failed schema validation
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/u/addresses/{addressId}:
+    patch:
+      tags:
+        - Users
+      description: Handles updating an address for `admin`, `personal`, and `vendor` accounts.
+      summary: Updates address
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: addressId
+          required: true
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updateAddress"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation
+        "404":
+          description: User or address was not found
+        "500":
+          description: An unexpected error occurred
+
+    delete:
+      tags:
+        - Users
+      summary: deletes an address
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: addressId
+          required: true
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Address or user was not found
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  updatePassword:
+    type: object
+    properties:
+      old_password:
+        type: string
+        required: true
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  newAddress:
+    type: object
+    properties:
+      country:
+        type: string
+        required: true
+      state:
+        type: string
+        required: true
+      address_text:
+        type: string
+        required: true
+      latitude:
+        type: number
+        required: true
+      longitude:
+        type: number
+        required: true
+
+  updateAddress:
+    type: object
+    properties:
+      country:
+        type: string
+      state:
+        type: string
+      address_text:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number

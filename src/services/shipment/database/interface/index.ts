@@ -10,48 +10,74 @@ type Person = {
 
 export type Payment = {
   payer: "sender" | "receiver";
-  method: "cash" | "bank transfer" | "card";
+  method: "cash" | "bank transfer";
 };
 
-interface ShipmentMetadata {
-  distance: {
-    unit: "km" | "mi" | "kilometer" | "miles";
-    value: number;
-  };
-
-  duration: {
-    hour?: number;
-    minute: number;
-    second?: number;
-  };
-}
-
 export interface IShipment {
+  /** Shipment's tracking nmuber */
   tracking_number: string;
+
+  /** Sender of the shipment */
   sender: Person;
+
+  /** Shipment's recipient */
   receiver: Person;
+
+  /** id of user that created the shipment */
   createdBy: ObjectId;
+
+  /** Shipment package category */
   package_category: Package;
+
+  /** Other categories */
   other_category: string;
+
+  /** Description of shipment */
   description: string;
+
+  /** Shipment payment method */
   payment: Payment;
+
+  /** Shipment status */
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
-  success: boolean;
-  price: number;
-  currency: "Naira" | "NGN" | "NAIRA";
-  active: boolean;
+  /** Time at which shipment was accepted by a rider */
+  acceptedAt: number;
+
+  /** Time of shipment delivery */
+  deliveredAt: number;
+
+  /** Time of shipment cancellation */
+  cancelledAt: number;
+
+  /** Estimated time of shipment delivery */
+  arrivesIn: string;
+
+  /** Currency of payment */
+  currency: string;
+
+  /** State indicating if the rider responsible for the shipment delivery has been reviewed, or if the shipment delivery process entirely has been reviewed */
+  reviewed: boolean;
+
+  /** Cost of shipment */
+  shipment_cost: number;
+
+  /** Shipment's dispatch rider*/
   rider: ObjectId;
-  pickup_location: Omit<IAddress, "id">;
-  dropoff_location: Omit<IAddress, "id">;
-  metadata: ShipmentMetadata;
+
+  /** Shipment's pickup location */
+  pickup_location: Omit<IAddress, "addressId">;
+
+  /** Shipment's dropoff location */
+  dropoff_location: Omit<IAddress, "addressId">;
+
+  /** Agreement to terms of service of shipment */
   terms_of_service: boolean;
 }
 
 export interface IShipmentModel extends Model<IShipment> {
   /**
-   * Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated
-   */
+   * Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated */
   findByOwner(createdBy: string): Promise<HydratedDocument<IShipment>>[];
 }
 

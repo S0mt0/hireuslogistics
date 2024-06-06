@@ -33,7 +33,10 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
         validate: [isEmail, "`{VALUE}` is not a valid email"],
       },
 
-      phone: [String],
+      phone: {
+        type: String,
+        required: true,
+      },
 
       address: {
         country: {
@@ -52,7 +55,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       },
     },
 
-    avatar: {
+    avatarUrl: {
       type: String,
       trim: true,
     },
@@ -186,9 +189,6 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 // plugin
 riderSchema.plugin(require("mongoose-autopopulate"));
 
-// Indexing the doc for quick fetch
-riderSchema.index({ rider_name: 1 }, { unique: true });
-
 // virtuals
 riderSchema.virtual("fullName").get(function () {
   return `${this.first_name} ${this.last_name}`;
@@ -215,7 +215,9 @@ riderSchema.methods.verifyPassword = async function (password: string) {
   return await bcrypt.compare(password, this.password);
 };
 
-riderSchema.methods.createAccessToken = function (expiresAt?: number | string) {
+riderSchema.methods.createAccessToken = function (
+  expiresAt?: number | string | undefined
+) {
   return jwt.sign(
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
