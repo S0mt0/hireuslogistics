@@ -57,6 +57,8 @@ class UserController extends AdminController {
     let avatarUrl = user.avatarUrl;
 
     if (
+      file &&
+      file.avatar &&
       Object.keys(file?.avatar)?.length &&
       Object.values(file?.avatar)?.length
     ) {

@@ -514,8 +514,6 @@ export const selectivelyUpdateProfile = async (
     },
   data: Partial<IUser>
 ) => {
-  console.log("data :>> ", data);
-
   if (data.avatarUrl) {
     user.avatarUrl = data.avatarUrl;
   }

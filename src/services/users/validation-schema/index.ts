@@ -80,10 +80,8 @@ export const ProfileAvatarSchema = Joi.object({
       .required(),
 
     bytes: Joi.number(),
-  })
-    .required()
-    .unknown(true),
-}).required();
+  }).unknown(true),
+});
 
 /** Joi Validation Schema to create a new or update a user's address */
 export const UserAddressSchema = Joi.object({
