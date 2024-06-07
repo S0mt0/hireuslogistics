@@ -91,7 +91,7 @@ export const SignUpDataSchema = Joi.object({
 
       postal_code: Joi.string().required(),
       state: Joi.string().required(),
-      name: Joi.string(),
+      address_text: Joi.string().required(),
     }).required(),
   }).when(account_type, {
     is: accounts.COMPANY,
@@ -151,24 +151,6 @@ export const ResetPasswordSchema = Joi.object({
 
 /** Joi Validation Schema for new password after reset */
 export const NewPasswordSchema = Joi.object({
-  new_password: joiPassword
-    .string()
-    .min(6)
-    .minOfSpecialCharacters(1)
-    .minOfLowercase(1)
-    .minOfUppercase(1)
-    .minOfNumeric(1)
-    .noWhiteSpaces()
-    .onlyLatinCharacters()
-    .max(30)
-    .required(),
-
-  confirm_password: Joi.ref("new_password"),
-}).with("new_password", "confirm_password");
-
-/** Joi Validation Schema for new password reset */
-export const UpdatePasswordSchema = Joi.object({
-  old_password: Joi.string().required(),
   new_password: joiPassword
     .string()
     .min(6)

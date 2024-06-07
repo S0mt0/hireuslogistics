@@ -12,7 +12,7 @@ export interface ICompany {
   contact: Contact;
 
   /** Url to company's logo */
-  logo: string;
+  logoUrl: string;
 
   /** Brief overview/highlight of company */
   about: string;
@@ -45,7 +45,7 @@ export interface ICompanyMethods {
   verifyPassword: (candidatePassword: string) => Promise<boolean>;
 
   /** Creates and returns a `jwt` access token encoded with `userId`, `roles` and `account_type` properties */
-  createAccessToken: (expiresAt?: number | string) => string;
+  createAccessToken: (expiresAt?: number | string | undefined) => string;
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, `account_type`, and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
    * @param maxLength The maximum length of the code generated (i.e. number of digits)
@@ -63,7 +63,10 @@ export interface ICompanyMethods {
   };
 
   /** Creates and returns a `jwt` token encoded with the `email`, `code`, and `account_type` properties which is required to be sent along when there's a request to verify a company's email */
-  createEmailVerificationToken: (maxLength?: number) => {
+  createEmailVerificationToken: (
+    maxLength?: number,
+    exp?: string | number
+  ) => {
     code: number;
     token: string;
     email: string;

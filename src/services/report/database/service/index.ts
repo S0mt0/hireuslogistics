@@ -1,4 +1,4 @@
-import { IReport, IReportModel } from "../interface";
+import { IReportModel } from "../interface";
 import { sendError } from "../../../../library";
 import { Report } from "../model";
 
@@ -13,21 +13,19 @@ export class ReportService {
     this.reportModel = Report;
   }
 
-  public async addReport(data: IReport) {
+  public async addReport(data: any) {
     const reportExists = await this.reportModel.findOne(data);
 
     if (reportExists)
-      sendError.BadRequestError(
+      sendError.duplicateRequestError(
         "We have already received this exact report from you. We will look into it shortly."
       );
 
-    const report = this.reportModel.create(data);
+    const report = await this.reportModel.create(data);
 
     return report;
   }
 }
 
-/**
- * Instance of the ReportService class used to handle report-related database queries
- */
+/** Instance of the ReportService class used to handle report-related database queries */
 export const reportService = new ReportService();

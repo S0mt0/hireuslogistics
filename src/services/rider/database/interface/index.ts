@@ -32,6 +32,10 @@ interface Analytics {
   total_shipments: number;
 }
 
+interface RiderContact extends Omit<Contact, "phone"> {
+  phone: string;
+}
+
 /** Interface describing the `Rider` schema. */
 export interface IRider {
   /** Rider's first name */
@@ -41,10 +45,10 @@ export interface IRider {
   last_name: string;
 
   /** Rider's contact info */
-  contact: Contact;
+  contact: RiderContact;
 
   /** Image/avatar url */
-  avatar: string;
+  avatarUrl: string;
 
   /** Brief description of a rider */
   bio: string;

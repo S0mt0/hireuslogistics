@@ -46,8 +46,7 @@
     "slack-notify": "^2.0.7",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.0",
-    "validator": "^13.11.0",
-    "gulp": "^5.0.0"
+    "validator": "^13.11.0"
   },
   "devDependencies": {
     "@types/axios": "^0.14.0",
@@ -69,8 +68,10 @@
     "@types/validator": "^13.11.9",
     "@typescript-eslint/eslint-plugin": "^6.13.2",
     "@typescript-eslint/parser": "^6.13.2",
+    "migrate": "^2.1.0",
     "cross-env": "^7.0.3",
     "eslint": "^8.55.0",
+    "gulp": "^5.0.0",
     "nodemon": "^2.0.22",
     "prettier": "^3.0.3",
     "ts-node": "^10.9.1",

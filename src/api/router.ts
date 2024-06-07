@@ -2,10 +2,13 @@ import { Router } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
 import shipmentService from "../services/shipment/routes/index.routes";
-import cancelShipmentService from "../services/cancellation-reason/routes/index.routes";
+import cancelShipmentService from "../services/cancel-shipment/routes/index.routes";
 import reportRiderService from "../services/report/routes/index.routes";
 
 import authService from "../services/auth/routes/index.routes";
+import userService from "../services/users/routes/index.routes";
+import adminService from "../services/users/routes/admin.routes";
+import appListService from "../services/app-lists/routes/admin.routes";
 
 const router = Router();
 
@@ -15,6 +18,9 @@ export default () => {
   /** auth routes */
   authService(router);
 
+  /** user routes */
+  userService(router);
+
   /** shipment routes */
   shipmentService(router);
 
@@ -23,6 +29,10 @@ export default () => {
 
   /** report rider routes */
   reportRiderService(router);
+
+  /** admin routes */
+  adminService(router);
+  appListService(router);
 
   /** Catch all route handler */
   router.use((_, res) => {

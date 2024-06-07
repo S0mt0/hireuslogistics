@@ -71,15 +71,11 @@ export const duplicateRequestError = (message?: string, data?: ErrorData) => {
 };
 
 /**
- * This error means that server could not understand the request due to invalid syntax
+ * This error response means that the server, while working as a gateway to get a response needed to handle the request, got an invalid response.
  * @param message
  * @param data
  * @statusCode 502 Bad gateway
  */
-export const badGatewayError = (
-  message?: string,
-  code?: string | number,
-  data?: ErrorData
-) => {
-  throw new error.BadGatewayError(message, data, code);
+export const badGatewayError = (message?: string, data?: ErrorData) => {
+  throw new error.BadGatewayError(message, data);
 };

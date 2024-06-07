@@ -1,33 +1,34 @@
-import { IReport, IReportModel } from "../../../report/database/interface";
-import { sendError } from "../../../../library";
-import { Report } from "../../../report/database/model";
+import { IReviewModel } from "../interface";
+import { Review } from "../model";
 
-/**
- * Report Service Class.
- */
-export class ReportService {
-  public libName = "Report";
-  private reportModel: IReportModel;
+import { sendError } from "../../../../library";
+import { IShipmentModel } from "../../../shipment/database/interface";
+import { Shipment } from "../../../shipment/database/model";
+
+/** Review Service Class. */
+export class ReviewService {
+  public libName = "Review";
+  protected reviewModel: IReviewModel;
+  protected shipmentModel: IShipmentModel;
 
   constructor() {
-    this.reportModel = Report;
+    this.reviewModel = Review;
+    this.shipmentModel = Shipment;
   }
 
-  public async addReport(data: IReport) {
-    const reportExists = await this.reportModel.findOne(data);
+  public async addReview(data: any) {
+    const reviewExists = await this.reviewModel.findOne({
+      shipmentId: data?.shipmentId,
+    });
 
-    if (reportExists)
-      sendError.BadRequestError(
-        "We have already received this exact report from you. We will look into it shortly."
-      );
+    if (reviewExists)
+      sendError.duplicateRequestError("Review already submitted");
 
-    const report = this.reportModel.create(data);
+    const review = await this.reviewModel.create(data);
 
-    return report;
+    return review;
   }
 }
 
-/**
- * Instance of the ReportService class used to handle report-related database queries
- */
-export const reportService = new ReportService();
+/** Instance of the ReviewService class used to handle review-related database queries */
+export const reviewService = new ReviewService();

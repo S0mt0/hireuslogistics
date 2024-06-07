@@ -1,18 +1,17 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
-import { ObjectId } from "mongoose";
 
 import { ShipmentService, shipmentService } from "../database/service";
 
 import { CustomRequest } from "../../../types";
 
-import { getRandomNumbers, multiply, sendError } from "../../../library";
-import { shipmentCosts } from "../../../config";
+import {
+  getCostFactor,
+  getRandomNumbers,
+  getTravelTime,
+  sendError,
+} from "../../../library";
 
-/**
- * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
- * @description Shipment Controller Class containing several shipment route controllers/handlers
- */
 export class ShipmentController {
   private service: ShipmentService;
 
@@ -28,18 +27,42 @@ export class ShipmentController {
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
 
-    const price = multiply(
-      shipmentCosts.COST_PER_KM,
-      req.body.metadata.distance.value
-    );
+    const originLat = req.body.pickup_location.latitude;
+    const originLong = req.body.pickup_location.longitude;
+
+    const destinationLat = req.body.dropoff_location.latitude;
+    const destinationLong = req.body.dropoff_location.longitude;
+
+    const origin = `${originLat},${originLong}`;
+    const destination = `${destinationLat},${destinationLong}`;
+
+    if (origin == destination)
+      sendError.BadRequestError(
+        "That shipment covers zero distance. Adjust your location, and try again!"
+      );
+
+    const { text, value } = await getTravelTime(origin, destination);
+
+    const shipment_cost = getCostFactor(value);
 
     // update shipment's intrinsic properties
     const data = {
       ...req.body,
-      active: true,
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
-      price,
+      shipment_cost,
+      // arrivesIn: text,
+      pickup_location: {
+        ...req.body.pickup_location,
+        location: { type: "Point", coordinates: [originLat, originLong] },
+      },
+      dropoff_location: {
+        ...req.body.dropoff_location,
+        location: {
+          type: "Point",
+          coordinates: [destinationLat, destinationLong],
+        },
+      },
     };
 
     const shipment = await this.service.addShipment(data);
@@ -85,7 +108,7 @@ export class ShipmentController {
     const { shipmentId } = req.params;
     const query = req.query;
 
-    if (!shipmentId) sendError.notfoundError("Missing shipment id");
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
     const shipment = await this.service.findShipment({
       shipmentId,
@@ -96,6 +119,28 @@ export class ShipmentController {
     return res.status(status.OK).json({
       success: true,
       data: { shipment },
+    });
+  };
+
+  /**
+   * deletes a shipment
+   * @route {DELETE} /api/v1/shipment/:shipmentId
+   * @access protected
+   */
+  public deleteShipment = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    const { shipmentId } = req.params;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+
+    await this.service.deleteShipment({
+      shipmentId,
+      userId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Shipment deleted successfully",
     });
   };
 
@@ -113,6 +158,37 @@ export class ShipmentController {
     return res.status(status.OK).json({
       success: true,
       data: { nbHits: all_shipment.length, all_shipment },
+    });
+  };
+
+  public reviewShipment = async (req: CustomRequest, res: Response) => {
+    const { shipmentId } = req.params;
+    const { userId } = req.user;
+    const payload = req.body;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+
+    const foundShipment = await this.service.findShipment({
+      shipmentId,
+      userId,
+    });
+
+    if (foundShipment.status !== "delivered")
+      sendError.BadRequestError(
+        "Sorry, you can only review a completed shipment. Try again later."
+      );
+
+    const data = { reviewedBy: userId, shipmentId, ...payload };
+
+    const review = await this.service.addReview(data);
+
+    foundShipment.reviewed = true;
+    await foundShipment.save();
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Review submission was successful",
+      data: { review },
     });
   };
 }

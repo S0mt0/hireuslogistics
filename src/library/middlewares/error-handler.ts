@@ -9,8 +9,7 @@ import { envs } from "../../config";
  *
  * Note that throughout the app, there was no need to wrap most asynchronous function calls within a try-catch block due to the presence of 'express-async-error' module declared at the top of the app entry -- This module is equivalent to wrapping the entire app within a try-catch block as it automatically throws any error arising from all asynchronous actions which then gets caught up and handled by this errorHandler.
  *
- * @returns Server Response
- */
+ * @returns Server Response */
 export const errorHandler = (
   err: Error,
   req: Request,
@@ -42,15 +41,14 @@ export const errorHandler = (
   if (err instanceof CustomError && err?.code === "EAUTH")
     return res.status(status.BAD_GATEWAY).json({
       success: false,
-      message: "Something went wrong, please try again.",
+      message: err.message,
+      data: err.data,
     });
 
-  return res
-    .status(status.INTERNAL_SERVER_ERROR)
-    .json({
-      success: false,
-      message: Object.keys(err).length
-        ? err
-        : "Something unexpected happened, try again.",
-    });
+  return res.status(status.INTERNAL_SERVER_ERROR).json({
+    success: false,
+    message: Object.keys(err).length
+      ? err
+      : err.message || "Something unexpected happened, try again.",
+  });
 };

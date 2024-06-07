@@ -9,10 +9,10 @@ export interface IReview {
   description: string;
 
   /** user who made the review */
-  reviewedBy: { display_name: string; email: string };
+  reviewedBy: ObjectId;
 
-  /** Rider that was reviewed */
-  belongsTo: ObjectId;
+  /** shipment that was reviewed */
+  shipmentId: ObjectId;
 }
 
 /** Interface describing the `Review` model

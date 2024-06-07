@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
 
 import { IReview, IReviewModel } from "..";
-import { transformSchema } from "../../../../library";
+import { isModelRegistered, transformSchema } from "../../../../library";
 
 const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
   {
@@ -20,25 +19,33 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
     },
 
     reviewedBy: {
-      display_name: { type: String, trim: true, required: true },
-      email: {
-        type: String,
-        validate: [isEmail, "`{VALUE}` is not a valid email!"],
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      autopopulate: {
+        select: "first_name last_name email phone avatarUrl -_id",
       },
     },
 
-    belongsTo: {
+    shipmentId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Rider",
+      ref: "Shipment",
     },
   },
 
   {
     timestamps: true,
-    toObject: transformSchema(["belongsTo"]),
-    toJSON: transformSchema(["belongsTo"]),
+    toObject: transformSchema(["shipmentId"]),
+    toJSON: transformSchema(["shipmentId"]),
   }
 );
+
+// plugin
+reviewSchema.plugin(require("mongoose-autopopulate"));
+
+// Apply autopopulate plugin only if "user" model is registered
+// if (isModelRegistered("User")) {
+//   reviewSchema.plugin(require("mongoose-autopopulate"));
+// }
 
 // Schema statics
 reviewSchema.statics.findAllByRating = async function (rating) {

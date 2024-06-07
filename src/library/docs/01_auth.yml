@@ -3,11 +3,7 @@ paths:
     post:
       tags:
         - Authentication
-      description: Handles signup requests for "admin", "company", "personal", and "vendor" accounts, hence payload schema varies accross these account types. NOTE - below is just an object representation of all properties for ALL accounts.
-      externalDocs:
-        name: View Schemas
-        description: Learn more about specific required properties for the different account types
-        url: https://hireus-logistics-be0a8c34296c.herokuapp.com/api/v1/doc/auth-schema
+      description: Handles signup requests for `admin`, `company`, `personal`, and `vendor` accounts, hence payload schema varies accross these account types. NOTE - below is an example signup schema for a 'personal' account.
       summary: Register new account
       produces:
         - application/json
@@ -19,31 +15,28 @@ paths:
             $ref: "#/definitions/signUp"
       responses:
         "201":
-          description: Created - Registration successful
+          description: Registration successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "409":
-          description: Conflict - Account with provided detail already exists
+          description: Account with provided detail already exists
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
+      externalDocs:
+        description: Follow the link to learn more about specific required properties for the different account types -
+        url: /api/v1/doc/auth-schema
   /api/v1/auth/verify-email:
     post:
       tags:
         - Authentication
       description: Verifies email after sign up.
       summary: Email Verification
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -54,51 +47,43 @@ paths:
             $ref: "#/definitions/verifyEmail"
       responses:
         "200":
-          description: Ok - Email verified  successfully
+          description: Email verified  successfully
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
-        "403":
-          description: Forbidden  - Unauthorized
+          description: Failed schema validation or code was not a match
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/email/resend-code:
     get:
       tags:
         - Authentication
       summary: Resends email verification code
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       responses:
         "200":
-          description: Ok - Email verification code sent
+          description: Email verification code sent
           headers:
             Authorization:
               schema:
                 type: string
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/login:
     post:
       tags:
@@ -115,17 +100,17 @@ paths:
             $ref: "#/definitions/logIn"
       responses:
         "200":
-          description: Ok - Login successful
+          description: Login successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "403":
-          description: Forbidden  - Unauthorized access [invalid email or password]
+          description: Unauthorized access [invalid email or password]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/forgot-password:
     post:
       tags:
@@ -142,62 +127,50 @@ paths:
             $ref: "#/definitions/forgotPassword"
       responses:
         "200":
-          description: Ok - Password reset code sent
+          description: Password reset code sent
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/password/resend-code:
     get:
       tags:
         - Authentication
       description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
       summary: Resends password reset code
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       responses:
         "200":
-          description: Ok - Password reset code sent
+          description: Password reset code sent
           headers:
             Authorization:
               schema:
                 type: string
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/verify-password-reset-code:
     post:
       tags:
         - Authentication
       description: Handles verification of password reset code
       summary: Verifies password reset code
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -208,35 +181,27 @@ paths:
             $ref: "#/definitions/verifyPasswordResetCode"
       responses:
         "200":
-          description: Ok - Verification successful
+          description: Verification successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation or code was not a match
         "404":
-          description: NotFound  - User was not found
-        "403":
-          description: Forbidden  - Unauthorized
+          description: User was not found
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
   /api/v1/auth/reset-password:
     put:
       tags:
         - Authentication
       description: Handles resetting password after is was forgotten
       summary: Resets forgotten password
-      securityDefinitions:
-        bearerAuth:
-          type: apiKey
-          name: Authorization
-          in: header
-          description: Enter your bearer token in the format 'Bearer [token]'
       security:
-        - Bearer: []
+        - jwtAuth: []
       produces:
         - application/json
       parameters:
@@ -247,21 +212,21 @@ paths:
             $ref: "#/definitions/resetPassword"
       responses:
         "200":
-          description: Ok - Password reset successful
+          description: Password reset successful
           headers:
             Authorization:
               schema:
                 type: string
         "400":
-          description: BadRequest - Failed schema validation
+          description: Failed schema validation
         "404":
-          description: NotFound  - User was not found
+          description: User was not found
         "403":
-          description: Forbidden  - Unauthorized
+          description: Unauthorized
         "401":
-          description: Unauthorized  - Unauthenticated [missing valid authorization header]
+          description: Unauthenticated [missing valid authorization header]
         "500":
-          description: Internal Server Error
+          description: An unexpected error occurred
 
 definitions:
   signUp:
@@ -269,60 +234,43 @@ definitions:
     properties:
       account_type:
         type: string
+        default: personal
         required: true
         enum:
           - company
           - admin
           - personal
           - vendor
-      company_name:
-        type: string
-      business_name:
-        type: string
-      business_category:
-        type: string
-      other_category:
-        type: string
-      state_of_residence:
-        type: string
-      gender:
-        type: string
       first_name:
         type: string
+        default: John
+        required: true
       last_name:
         type: string
+        default: Doe
+        required: true
+      state_of_residence:
+        type: string
+        default: Imo
+        required: true
       email:
         type: string
+        required: true
+        format: email
+        default: example@email.com
       phone:
         type: array
         items:
           type: string
+        default: ["08148696119"]
       terms_of_service:
         type: boolean
+        default: true
+        required: true
       password:
         type: string
-      contact:
-        type: object
-        properties:
-          email:
-            type: string
-          phone:
-            type: array
-            items:
-              type: string
-          address:
-            type: object
-            properties:
-              country:
-                type: string
-              city:
-                type: string
-              state:
-                type: string
-              postal_code:
-                type: string
-              name:
-                type: string
+        default: Password123!
+        required: true
   logIn:
     type: object
     properties:

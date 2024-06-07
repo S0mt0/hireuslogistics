@@ -1,14 +1,20 @@
 import { CorsOptions } from "cors";
 
 /** Production origins */
-const prodOrigin = ["https://placeholder.origin.prod"];
+const prodOrigin = [
+  "https://hireus-logistics-be0a8c34296c.herokuapp.com",
+  "https://www.hireus-logistics-be0a8c34296c.herokuapp.com",
+];
 
 /** Development origins */
 const devOrigin = [
   "http://localhost:3000",
+  `http://localhost:${process.env.PORT}`,
   "http://localhost:4173",
   "http://localhost:5173",
   "[::1]:3000",
+  "[::1]:4173",
+  "[::1]:5173",
 ];
 
 const allowedOrigins =
@@ -27,6 +33,7 @@ export const corsOptions: CorsOptions = {
 
   credentials: true,
   optionsSuccessStatus: 200,
+  exposedHeaders: ["Authorization"],
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   origin: (origin, callback) => {
     if (allowedOrigins.indexOf(origin!) !== -1 || !origin) {

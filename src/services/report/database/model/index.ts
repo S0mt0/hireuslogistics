@@ -36,7 +36,7 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
   }
 );
 
-// Apply autopopulate plugin only if "Vendor" model is registered
+// Apply autopopulate plugin only if "Rider" model is registered
 if (isModelRegistered("Rider")) {
   reportSchema.plugin(require("mongoose-autopopulate"));
 }

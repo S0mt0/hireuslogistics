@@ -11,7 +11,7 @@ export const ngStatesAndLgaData = [
       "Ikwuano",
       "Isiala-Ngwa North",
       "Isiala-Ngwa South",
-      "Isuikwuato",
+      "Isiukwuato",
       "Umu Nneochi",
       "Obi Ngwa",
       "Obioma Ngwa",

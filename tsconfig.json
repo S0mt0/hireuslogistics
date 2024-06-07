@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es2017",
-    "lib": ["es2017", "esnext.asynciterable"],
+    "target": "es6",
     "typeRoots": ["./node_modules/@types"],
     "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,
@@ -24,6 +23,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*", "src/app.ts", "public/**/*", "views/**/*"],
+  "include": ["src/**/*", "src/app.ts"],
   "exclude": ["node_modules", "tests"]
 }
