@@ -63,6 +63,9 @@ class UserController extends AdminController {
       Object.values(file?.avatar)?.length
     ) {
       avatarUrl = await uploadImageToCloudinary(file.avatar);
+
+      // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
+      await deleteImageFromCloudinary(oldAvatarUrl);
     }
 
     const updated_profile = await selectivelyUpdateProfile(user, {
@@ -70,8 +73,6 @@ class UserController extends AdminController {
       avatarUrl,
     });
 
-    // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
-    await deleteImageFromCloudinary(oldAvatarUrl);
 
     return res.status(status.OK).json({
       success: true,
