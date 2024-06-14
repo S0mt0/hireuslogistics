@@ -175,6 +175,63 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/shipment/{id}/cancel:
+    post:
+      tags:
+        - Shipment
+      summary: Cancels a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be cancelled
+          required: true
+          type: string
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/cancel"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "409":
+          description: Duplicate cancellation request
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/{id}/resume:
+    get:
+      tags:
+        - Shipment
+      summary: Resumes a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be resumed
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   newShipment:
     type: object
@@ -348,3 +405,11 @@ definitions:
         maximum: 5
         minimum: 0
         required: true
+  cancel:
+    type: object
+    properties:
+      reason:
+        type: string
+        required: true
+      other_reasons:
+        type: string

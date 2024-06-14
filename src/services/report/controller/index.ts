@@ -5,10 +5,6 @@ import { ReportService, reportService } from "../database/service";
 
 import { CustomRequest } from "../../../types";
 
-/**
- * After `request` has gone through validation middleware, all the validated values would be spread into the `req.body` property (hence, no further need to validate data in the controllers) which contains all the ***required payload*** needed for further operations by respective controllers
- * @description Report Controller Class containing several report route controllers/handlers
- */
 export class ReportController {
   private service: ReportService;
 

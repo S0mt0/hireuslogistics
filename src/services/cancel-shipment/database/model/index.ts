@@ -10,7 +10,7 @@ const cancellationReasonSchema = new mongoose.Schema<
   {
     reason: {
       type: String,
-      enum: cancellationReasons,
+      // enum: cancellationReasons,
       required: true,
     },
 
@@ -18,7 +18,7 @@ const cancellationReasonSchema = new mongoose.Schema<
       type: String,
     },
 
-    shipment: {
+    shipmentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Shipment",
     },

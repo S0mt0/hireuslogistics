@@ -2,9 +2,7 @@ import { IReportModel } from "../interface";
 import { sendError } from "../../../../library";
 import { Report } from "../model";
 
-/**
- * Report Service Class.
- */
+/** Report Service Class. */
 export class ReportService {
   public libName = "Report";
   private reportModel: IReportModel;
@@ -18,7 +16,7 @@ export class ReportService {
 
     if (reportExists)
       sendError.duplicateRequestError(
-        "We have already received this exact report from you. We will look into it shortly."
+        "We already received this exact report from you. We will look into it shortly."
       );
 
     const report = await this.reportModel.create(data);

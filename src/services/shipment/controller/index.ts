@@ -11,6 +11,7 @@ import {
   getTravelTime,
   sendError,
 } from "../../../library";
+import { getCountryData, getCountryDataList } from "countries-list";
 
 export class ShipmentController {
   private service: ShipmentService;
@@ -26,6 +27,8 @@ export class ShipmentController {
    */
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
+
+    console.log("country data: ", getCountryData("NG"));
 
     const originLat = req.body.pickup_location.latitude;
     const originLong = req.body.pickup_location.longitude;
@@ -54,13 +57,13 @@ export class ShipmentController {
       // arrivesIn: text,
       pickup_location: {
         ...req.body.pickup_location,
-        location: { type: "Point", coordinates: [originLat, originLong] },
+        location: { type: "Point", coordinates: [originLong, originLat] },
       },
       dropoff_location: {
         ...req.body.dropoff_location,
         location: {
           type: "Point",
-          coordinates: [destinationLat, destinationLong],
+          coordinates: [destinationLong, destinationLat],
         },
       },
     };
@@ -173,6 +176,8 @@ export class ShipmentController {
       userId,
     });
 
+    if (!foundShipment) sendError.notfoundError("Shipment not found");
+
     if (foundShipment.status !== "delivered")
       sendError.BadRequestError(
         "Sorry, you can only review a completed shipment. Try again later."
@@ -180,7 +185,7 @@ export class ShipmentController {
 
     const data = { reviewedBy: userId, shipmentId, ...payload };
 
-    const review = await this.service.addReview(data);
+    const review = await this.service.reviewService.addReview(data);
 
     foundShipment.reviewed = true;
     await foundShipment.save();
@@ -189,6 +194,61 @@ export class ShipmentController {
       success: true,
       message: "Review submission was successful",
       data: { review },
+    });
+  };
+
+  /**
+   * Handles request to cancel a shipment and also cancellation reasons
+   * @route {POST} /api/v1/shipment/:shipmentId/cancel
+   * @access protected
+   */
+  public cancelShipment = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    const { shipmentId } = req.params;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+
+    const { shipment } = await this.service.cancellationService.addReason({
+      data: { ...req.body, shipmentId },
+      userId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Your shipment has been cancelled",
+      data: { shipment },
+    });
+  };
+
+  /**
+   * Handles request to resume a shipment after it was previously cancelled
+   * @route {GET} /api/v1/shipment/:shipmentId/resume
+   * @access protected
+   */
+  public resumeShipment = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    const { shipmentId } = req.params;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+
+    const shipment = await this.service.findShipment({ shipmentId, userId });
+
+    if (!shipment) sendError.notfoundError("Shipment not found");
+
+    if (shipment.status !== "cancelled" && shipment.status !== "delivered")
+      sendError.BadRequestError(
+        "This shipment is active. Only cancelled shipments can be resumed."
+      );
+
+    shipment.status = "pending";
+    shipment.cancelledAt = null;
+
+    await shipment.save({ validateBeforeSave: false });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Your shipment is active again",
+      data: { shipment },
     });
   };
 }
