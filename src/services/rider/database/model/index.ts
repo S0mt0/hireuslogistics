@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { faker } from "@faker-js/faker";
 
 import { IRider, IRiderModel } from "..";
 
@@ -89,8 +90,8 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     username: {
       type: String,
-      required: [true, "Username is required"],
       unique: true,
+      default: faker.internet.displayName(),
     },
 
     plate_number: {
@@ -128,31 +129,13 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       required: [true, "Bike brand is required"],
     },
 
-    company_id_number: {
-      type: String,
-      required: [true, "Company ID number is required"],
-    },
-
     presence: {
       type: String,
+      enum: ["offline", "online"],
       default: "offline",
     },
 
     company: { type: mongoose.Schema.Types.ObjectId, ref: "Company" },
-
-    reviews: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Review",
-      },
-    ],
-
-    reports: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Report",
-      },
-    ],
 
     account_type: {
       type: String,
@@ -166,6 +149,11 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     company_id: String,
 
+    rider_id: {
+      type: String,
+      default: generateId(6),
+    },
+
     engaged: {
       type: Boolean,
       default: false,
@@ -178,20 +166,20 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     status: {
       type: String,
+      enum: ["active", "suspended"],
       default: "active",
-    },
-
-    rider_id: {
-      type: String,
-      default: generateId(8),
     },
 
     bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
 
-    analytics: {
-      total_income: Number,
-      total_shipments: Number,
+    last_notified: {
+      type: Date,
+      default: null,
     },
+
+    notification_count: { type: Number, default: 0 },
+
+    outstanding_commision: { type: Number, default: 0 },
   },
 
   {
@@ -220,7 +208,7 @@ riderSchema.pre("save", async function (next) {
 
 // Schema statics
 riderSchema.statics.findByEmail = async function (email) {
-  return await this.findOne({ contact: { email } });
+  return await this.findOne({ email });
 };
 
 riderSchema.statics.findAllByStatus = async function (status) {

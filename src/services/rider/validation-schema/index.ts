@@ -70,22 +70,19 @@ export const ProfileUpdateDataSchema = Joi.object({
 
   phone: Joi.array().items(Joi.string().trim().min(10).max(15)),
 
-  business_name: Joi.string(),
-
-  business_category: Joi.string().trim(),
-
-  other_category: Joi.string().when("business_category", {
-    is: "others",
-    then: Joi.required(),
-  }),
-
   state_of_residence: Joi.string(),
+
+  plate_number: Joi.string(),
+
+  bike_brand: Joi.string(),
 
   bio: Joi.string().min(5).max(400),
 
   gender: Joi.string().trim().valid("male", "female"),
 
-  referrer: Joi.string(),
+  username: Joi.string(),
+
+  presence: Joi.string().valid("offline", "online"),
 })
   .required()
   .unknown(true);

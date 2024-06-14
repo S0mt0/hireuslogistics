@@ -171,6 +171,11 @@ export interface IRiderModel
     username: string
   ): Promise<HydratedDocument<IRider, IRiderMethods>>;
 
+  /** Finds a rider by their `email` */
+  findByEmail(
+    username: string
+  ): Promise<HydratedDocument<IRider, IRiderMethods>>;
+
   /** Finds a rider by their `company_id_number` property */
   findByCompanyIdNo(
     company_id_number: string

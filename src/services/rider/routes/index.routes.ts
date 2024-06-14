@@ -2,12 +2,11 @@ import { Router } from "express";
 
 import { authenticator, validate, validateRoles } from "../../../library";
 import * as _ from "../validation-schema";
-// import { controller } from "../controller";
+import { controller } from "../controller";
 
-/**  Auth Services */
+/**  Rider Services */
 export default (router: Router) => {
-  /* ************* ADMIN ROUTES ************* */
-  // Log out route
+  /* ************* RIDER ROUTES ************* */
   router.post(
     "/r/sign-up",
     authenticator,
@@ -15,10 +14,8 @@ export default (router: Router) => {
       ["company", "super admin"],
       "Riders can only be registered under a company and by the company (user)"
     ),
-
-    validate(_.SignUpDataSchema)
-
-    // controller.logout
+    validate(_.SignUpDataSchema),
+    controller.register
   );
 
   // refresh token route

@@ -2,9 +2,7 @@ import { sendError } from "../../../../library";
 import { ICompanyModel } from "../interface";
 import { CompanyAccount } from "../model";
 
-/**
- * Company account service.
- */
+/** Company account service. */
 export class CompanyAccService {
   public db = "Company";
 
@@ -60,8 +58,7 @@ export class CompanyAccService {
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns Company account Document
-   */
+   * @returns Company account Document */
   public async authenticate({
     email,
     password,

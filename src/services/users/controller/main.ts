@@ -65,7 +65,7 @@ class UserController extends AdminController {
       avatarUrl = await uploadImageToCloudinary(file.avatar);
 
       // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
-      if(avatarUrl !== oldAvatarUrl)
+      if (avatarUrl !== oldAvatarUrl)
         await deleteImageFromCloudinary(oldAvatarUrl);
     }
 
@@ -73,7 +73,6 @@ class UserController extends AdminController {
       ...payload,
       avatarUrl,
     });
-
 
     return res.status(status.OK).json({
       success: true,

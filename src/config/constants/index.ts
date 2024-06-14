@@ -1,3 +1,4 @@
+import { TUserRoles } from "types";
 import { generateDays, generateHours, generateMinutes } from "../../library";
 
 /** Shipment price rates */
@@ -13,11 +14,12 @@ export const shipmentCosts = {
 };
 
 /** User roles object */
-export const UserRoles = {
+export const userRoles = {
   SUPER_ADMIN: "super admin",
   ADMIN: "admin",
   EDITOR: "editor",
   MANAGER: "manager",
+  COMPANY: "company",
   MARKETER: "marketer",
   /** (CRO) Customer Relations Officer */
   CRO: "cro",

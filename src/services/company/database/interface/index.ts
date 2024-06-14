@@ -8,6 +8,9 @@ export interface ICompany {
   /** Name of company */
   company_name: string;
 
+  /** company id*/
+  company_id: string;
+
   /** Company's contact info */
   contact: Contact;
 
@@ -25,9 +28,6 @@ export interface ICompany {
 
   /** Activity status of company account */
   status: "suspended" | "active";
-
-  /** Array of `riders` registered under this company */
-  riders: RiderDoc[];
 
   /** Status checking agreement to terms of service */
   terms_of_service: boolean;

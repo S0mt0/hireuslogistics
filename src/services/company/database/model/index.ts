@@ -6,8 +6,8 @@ import jwt from "jsonwebtoken";
 import { ICompany, ICompanyModel } from "..";
 
 import {
+  generateId,
   getRandomNumbers,
-  isModelRegistered,
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
@@ -60,17 +60,14 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       default: false,
     },
 
-    riders: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Rider",
-        autopopulate: isModelRegistered("Rider"),
-      },
-    ],
-
     status: {
       type: String,
       default: "active",
+    },
+
+    company_id: {
+      type: String,
+      default: generateId(6),
     },
 
     roles: {
@@ -101,11 +98,8 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
   }
 );
 
-// plugin
-companySchema.plugin(require("mongoose-autopopulate"));
-
 // Indexing the doc for quick fetch
-companySchema.index({ company_name: 1 }, { unique: true });
+companySchema.index({ company_id: 1 }, { unique: true });
 
 // Schema pre-save middlewares
 companySchema.pre("save", async function (next) {
