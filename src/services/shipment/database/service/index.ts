@@ -6,16 +6,26 @@ import {
   selectivelyUpdateShipment,
   sendError,
 } from "../../../../library";
-import { ReviewService } from "../../../review/database";
+import { ReviewService, reviewService } from "../../../review/database";
+import { ReportService, reportService } from "../../../report/database";
+import {
+  CancellationReasonService,
+  cancellationReasonService,
+} from "../../../cancel-shipment/database";
 
 /** Shipment Service Class. */
-export class ShipmentService extends ReviewService {
+export class ShipmentService {
   public db = "Shipment";
   protected shipmentModel: IShipmentModel;
+  public reportService: ReportService;
+  public reviewService: ReviewService;
+  public cancellationService: CancellationReasonService;
 
   constructor() {
-    super();
     this.shipmentModel = Shipment;
+    this.reportService = reportService;
+    this.reviewService = reviewService;
+    this.cancellationService = cancellationReasonService;
   }
 
   /**
@@ -33,8 +43,7 @@ export class ShipmentService extends ReviewService {
       "pickup_location.longitude": data.pickup_location.longitude,
     });
 
-    if (shipmentExists)
-      sendError.duplicateRequestError(`Duplicate request. Try again.`);
+    if (shipmentExists) sendError.duplicateRequestError();
 
     const shipment = await this.shipmentModel.create(data);
 

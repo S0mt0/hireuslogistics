@@ -42,13 +42,13 @@ export interface IShipment {
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
   /** Time at which shipment was accepted by a rider */
-  acceptedAt: number;
+  acceptedAt: Date;
 
   /** Time of shipment delivery */
-  deliveredAt: number;
+  deliveredAt: Date;
 
   /** Time of shipment cancellation */
-  cancelledAt: number;
+  cancelledAt: Date;
 
   /** Estimated time of shipment delivery */
   arrivesIn: string;
@@ -76,8 +76,7 @@ export interface IShipment {
 }
 
 export interface IShipmentModel extends Model<IShipment> {
-  /**
-   * Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated */
+  /** Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated */
   findByOwner(createdBy: string): Promise<HydratedDocument<IShipment>>[];
 }
 

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { isDate, isEmail } from "validator";
+import { getCountryData } from "countries-list";
 
 import { IShipment, IShipmentModel } from "..";
 import {
@@ -38,7 +39,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
     currency: {
       type: String,
-      default: "Naira",
+      default: getCountryData("NG").currency[0],
     },
 
     payment: {
@@ -114,17 +115,17 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     shipment_cost: Number,
 
     acceptedAt: {
-      type: Number,
+      type: Date,
       validate: [isDate, "Invalid Date"],
     },
 
     deliveredAt: {
-      type: Number,
+      type: Date,
       validate: [isDate, "Invalid Date"],
     },
 
     cancelledAt: {
-      type: Number,
+      type: Date,
       validate: [isDate, "Invalid Date"],
     },
 
@@ -132,7 +133,8 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
       autopopulate: {
-        select: "first_name last_name contact avatar bike_brand plate_number",
+        select:
+          "first_name last_name contact avatarUrl bike_brand plate_number",
       },
     },
 
