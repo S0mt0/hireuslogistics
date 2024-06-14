@@ -106,7 +106,7 @@ class UserController extends AdminController {
 
     const latitude = payload.latitude;
     const longitude = payload.longitude;
-    const location = { type: "Point", coordinates: [latitude, longitude] };
+    const location = { type: "Point", coordinates: [longitude, latitude] };
 
     const data: IAddress = {
       addressId: generateId(15),
@@ -187,16 +187,16 @@ class UserController extends AdminController {
     if (payload.latitude) {
       updateData.latitude = payload.latitude;
       updateData.location.coordinates = [
-        payload.latitude,
         updateData.longitude,
+        payload.latitude,
       ];
     }
 
     if (payload.longitude) {
       updateData.longitude = payload.longitude;
       updateData.location.coordinates = [
-        updateData.latitude,
         payload.longitude,
+        updateData.latitude,
       ];
     }
 

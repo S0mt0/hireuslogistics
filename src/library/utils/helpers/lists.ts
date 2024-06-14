@@ -71,6 +71,13 @@ export const cancellationReasons: CancellationReasons[] = [
   "others",
 ];
 
-export const identityTypes = ["driver_license", "nin", "voter_card"];
+export const identityTypes = ["driving_license", "national_id", "passport"];
 
-export const roles = ["admin", "company", "rider", "vendor", "personal"];
+export const roles = [
+  "admin",
+  "company",
+  "rider",
+  "vendor",
+  "personal",
+  "company",
+];

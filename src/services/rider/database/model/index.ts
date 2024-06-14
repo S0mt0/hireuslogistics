@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import { IRider, IRiderModel } from "..";
 
 import {
+  generateId,
   getRandomNumbers,
   identityTypes,
   transformSchema,
@@ -24,34 +25,50 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       required: [true, "Last name is required"],
     },
 
-    contact: {
-      email: {
+    email: {
+      type: String,
+      required: [true, "Email address is required"],
+      trim: true,
+      unique: true,
+      validate: [isEmail, "`{VALUE}` is not a valid email"],
+    },
+
+    phone: {
+      type: String,
+      required: true,
+    },
+
+    address: {
+      location: {
+        type: { type: String, default: "Point" },
+        coordinates: { type: [Number], required: true },
+      },
+
+      longitude: {
+        type: Number,
+        required: [true, "Longitude is required"],
+      },
+
+      latitude: {
+        type: Number,
+        required: [true, "Latitude is required"],
+      },
+
+      address_text: {
         type: String,
-        required: [true, "Email address is required"],
         trim: true,
-        unique: true,
-        validate: [isEmail, "`{VALUE}` is not a valid email"],
       },
 
-      phone: {
+      country: {
         type: String,
-        required: true,
+        trim: true,
+        required: [true, "Country is required"],
       },
 
-      address: {
-        country: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-
-        state: { type: String, required: true, trim: true },
-
-        city: { type: String, required: true, trim: true },
-
-        postal_code: { type: String, required: true, trim: true },
-
-        name: String,
+      state: {
+        type: String,
+        required: [true, "State of residence is required"],
+        trim: true,
       },
     },
 
@@ -85,7 +102,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       {
         type: { type: String, required: true, enum: identityTypes },
 
-        url: {
+        idUrl: {
           type: String,
           required: true,
         },
@@ -102,7 +119,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
           type: String,
           required: [true, "Phone number of guarantor is required"],
         },
-        address: String,
+        address_text: String,
       },
     ],
 
@@ -122,13 +139,6 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     },
 
     company: { type: mongoose.Schema.Types.ObjectId, ref: "Company" },
-
-    shipment_history: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Shipment",
-      },
-    ],
 
     reviews: [
       {
@@ -171,6 +181,11 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       default: "active",
     },
 
+    rider_id: {
+      type: String,
+      default: generateId(8),
+    },
+
     bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
 
     analytics: {
@@ -188,6 +203,8 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
 // plugin
 riderSchema.plugin(require("mongoose-autopopulate"));
+
+riderSchema.index({ "address.location": "2dsphere", presence: 1 });
 
 // virtuals
 riderSchema.virtual("fullName").get(function () {

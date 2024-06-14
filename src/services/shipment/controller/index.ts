@@ -54,13 +54,13 @@ export class ShipmentController {
       // arrivesIn: text,
       pickup_location: {
         ...req.body.pickup_location,
-        location: { type: "Point", coordinates: [originLat, originLong] },
+        location: { type: "Point", coordinates: [originLong, originLat] },
       },
       dropoff_location: {
         ...req.body.dropoff_location,
         location: {
           type: "Point",
-          coordinates: [destinationLat, destinationLong],
+          coordinates: [destinationLong, destinationLat],
         },
       },
     };

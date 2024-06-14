@@ -5,15 +5,15 @@ import {
   Contact,
   AccountTypes,
   TUserRoles,
+  IAddress,
 } from "../../../../types";
 import { ReportDoc } from "../../../report/database/interface";
-import { ShipmentDoc } from "../../../shipment/database/interface";
 import { ReviewDoc } from "../../../review/database/interface";
 
 interface Guarantor {
   name: string;
   phone: string;
-  address: string;
+  address_text: string;
 }
 
 interface Identity {
@@ -21,7 +21,7 @@ interface Identity {
   type: AllowedIds;
 
   /** Image url of Identification document */
-  url: string;
+  idUrl: string;
 }
 
 interface Analytics {
@@ -32,20 +32,25 @@ interface Analytics {
   total_shipments: number;
 }
 
-interface RiderContact extends Omit<Contact, "phone"> {
-  phone: string;
-}
-
 /** Interface describing the `Rider` schema. */
 export interface IRider {
+  /** Account type */
+  account_type: "rider";
+
   /** Rider's first name */
   first_name: string;
 
   /** Rider's last name */
   last_name: string;
 
-  /** Rider's contact info */
-  contact: RiderContact;
+  /** Rider's email address */
+  email: string;
+
+  /** Rider's phone numnber */
+  phone: string;
+
+  /** Rider's address info */
+  address: Omit<IAddress, "addressId">;
 
   /** Image/avatar url */
   avatarUrl: string;
@@ -55,6 +60,12 @@ export interface IRider {
 
   /** A rider's login username */
   username: string;
+
+  /** Unique id */
+  rider_id: string;
+
+  /** Unique company id */
+  company_id: string;
 
   /** A rider's login password */
   password: string;
@@ -74,16 +85,7 @@ export interface IRider {
   /** Details of a rider's guarantor */
   guarantor: Guarantor;
 
-  /** Url to photo of rider's company Id */
-  company_id: string;
-
-  /** A rider's company identity number */
-  company_id_number: string;
-
-  /** This is an array of all reports that were sent against a rider */
-  reports: ReportDoc[];
-
-  /** Refers to the Id of the company which a rider represents (or is employed with) */
+  /** Company under which rider is registered. Mostly for the purpose of population. */
   company: ObjectId;
 
   /** Activity status of a rider */
@@ -95,23 +97,20 @@ export interface IRider {
   /** Tells if a rider is currently engaged with an active shipment (i.e. if they accepted any shipments). If true, they can't accept another one unless that shipment is marked as completed/delivered or cancelled. */
   engaged: boolean;
 
-  /** All shipment history for a single rider */
-  shipment_history: ShipmentDoc[];
-
-  /** Account type */
-  account_type: "rider";
-
   /** Roles */
   roles: TUserRoles[];
 
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
 
-  /** Brief summary of a rider's total income and total completed shipment deliveries */
-  analytics: Analytics;
+  /** Outstanding commission from completed shipment */
+  outstanding_commision: number;
 
-  /** List of reviews associated with a rider */
-  reviews: ReviewDoc[];
+  /** Last time of notification */
+  last_notified: Date | null;
+
+  /** Number of notifications sent so far */
+  notification_count: number;
 }
 
 export interface Virtuals {

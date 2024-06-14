@@ -419,8 +419,8 @@ export const selectivelyUpdateShipment = async (
     }
     if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
       shipment.dropoff_location.location.coordinates = [
-        data.dropoff_location.latitude,
         data.dropoff_location.longitude,
+        data.dropoff_location.latitude,
       ];
     }
   }
@@ -451,8 +451,8 @@ export const selectivelyUpdateShipment = async (
 
     if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
       shipment.dropoff_location.location.coordinates = [
-        data.dropoff_location.latitude,
         data.dropoff_location.longitude,
+        data.dropoff_location.latitude,
       ];
     }
   }

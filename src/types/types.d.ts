@@ -3,8 +3,6 @@ import { ObjectId } from "mongoose";
 
 import { IUser } from "../services/user/database/interface";
 import { IShipment } from "../services/shipment/database/interface";
-import { IEvent } from "../services/shipment/shipment-event/interface";
-import { IAddress } from "../services/user/address/interface";
 import { IReport } from "../services/report/database/interface";
 
 // request
@@ -113,7 +111,7 @@ interface Contact {
   };
 }
 
-type AllowedIds = "driver_license" | "nin" | "voter_card";
+type AllowedIds = "driving_license" | "national_id" | "passport";
 
 type AccountTypes = "admin" | "personal" | "vendor" | "company" | "rider";
 
@@ -122,6 +120,7 @@ type TUserRoles =
   | "admin"
   | "editor"
   | "manager"
+  | "company"
   | "marketer"
   | "cro"
   | "user";

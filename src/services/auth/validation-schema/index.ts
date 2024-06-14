@@ -165,17 +165,3 @@ export const NewPasswordSchema = Joi.object({
 
   confirm_password: Joi.ref("new_password"),
 }).with("new_password", "confirm_password");
-
-/** Joi Validation Schema to create a new or update a user's address */
-export const UserAddressDataSchema = Joi.object({
-  location: Joi.object({
-    coordinates: Joi.array<number>().required(),
-  })
-    .unknown(true)
-    .required(),
-  country: Joi.string().required(),
-  state: Joi.string().required(),
-  name: Joi.string().trim(),
-  latitude: Joi.number().required(),
-  longitude: Joi.number().required(),
-}).required();
