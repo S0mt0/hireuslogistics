@@ -79,8 +79,6 @@ export const verifyJwtToken = (
         "Hey champ! Your session expired, please login again.";
     }
 
-    console.log("JWT ERROR: ", err);
-
     return {
       error: message,
     };

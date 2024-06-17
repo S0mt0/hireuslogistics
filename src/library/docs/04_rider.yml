@@ -251,6 +251,43 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/r/get-shipments-within:
+    get:
+      tags:
+        - Riders
+      description: Returns all shipments `5 kilometers`(`5000 meters`) within/near a rider's current location. `Note` - if a rider hasn't updated their address to a valid address, they get bounced back.
+      summary: Returns all nearby shipment
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: radius
+          in: query
+          description: Specify the maximum range within which available shipments returned are limited. If this value is specified, the `unit` must be provided, otherwise it defaults to `5Km`, i.e `5000m`
+          required: false
+          type: string
+        - name: unit
+          in: query
+          description: Specify what units `radius` should be used with. Supported units include `m` or `meters`, and `km` or `kilometers` respectively.
+          required: false
+          type: string
+        - name: lat
+          in: query
+          description: Specify custom `lat`, ie `latitude` value which would be used to mark a region. If this value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
+        - name: lng
+          in: query
+          description: Specify custom `lng`, ie `longitude` value which would be used to mark a region. If this value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
+          required: false
+          type: string
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
     patch:
       tags:
         - Riders
@@ -446,7 +483,7 @@ definitions:
 
   logInRider:
     type: object
-    description: Rider can log in using either their email or ridername
+    description: Rider can log in using either their `email` or `rider Id`
     properties:
       login:
         type: string

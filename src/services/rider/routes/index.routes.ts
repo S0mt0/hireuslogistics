@@ -89,7 +89,7 @@ export default (router: Router) => {
     "/r/address",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to 'riders' only.",
+      message: "This route is exclusive to 'riders'",
     }),
     validate(_.UserAddressSchema),
     controller.setAddress
@@ -101,5 +101,14 @@ export default (router: Router) => {
     validateRoles(["user"]),
     validate(_.ReportRiderDataSchema),
     controller.reportRider
+  );
+
+  router.get(
+    "/r/get-shipments-within",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to 'riders'",
+    }),
+    controller.getNearbyPendingShipments
   );
 };

@@ -9,6 +9,7 @@ import { Report } from "../../../report/database/model";
 import { IReportModel } from "../../../report/database/interface";
 import { Shipment } from "../../../shipment/database/model";
 import { IShipmentModel } from "../../../shipment/database/interface";
+import { PipelineStage } from "mongoose";
 
 /** Rider service class. */
 export class RiderService {
@@ -204,6 +205,83 @@ export class RiderService {
     );
 
     return updated_rider;
+  };
+
+  /** Finds all shipment close to a rider
+   * @returns Shipment Documents
+   */
+  public getShipmentsWithin = async ({
+    query,
+    riderId,
+  }: {
+    query?: { [key: string]: any };
+    riderId?: string;
+  }) => {
+    const rider = await this.findByRiderId(riderId);
+    if (!rider)
+      sendError.notfoundError("That rider was not found in our records.");
+
+    if (!rider.address || !Object.values(rider.address).length)
+      sendError.BadRequestError("Please update your address first");
+
+    let radiusInMeters = 5000; // 5km radius
+    let coordinates = rider.address.location.coordinates;
+
+    const { radius, unit, lng, lat } = query;
+
+    if (radius && unit && (unit.toLowerCase() === "m" || "meters")) {
+      radiusInMeters = radius;
+    }
+
+    if (radius && unit && (unit.toLowerCase() === "km" || "kilometers")) {
+      radiusInMeters = radius / 1000;
+    }
+
+    if (lng && lat) {
+      if (isNaN(parseInt(lat) || parseInt(lng)))
+        sendError.BadRequestError("`lng` or `lat` must be a number");
+
+      coordinates = [parseInt(lng), parseInt(lat)];
+    }
+
+    // Aggregate pipeline
+    const pipeline: PipelineStage[] = [
+      {
+        $match: { status: "pending" },
+        $geoNear: {
+          near: {
+            type: "Point",
+            coordinates,
+          },
+          distanceField: "distance",
+          maxDistance: radiusInMeters,
+          spherical: true,
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          tracking_number: 1,
+          sender: 1,
+          receiver: 1,
+          package_category: 1,
+          other_category: 1,
+          description: 1,
+          payment: 1,
+          status: 1,
+          currency: 1,
+          shipment_cost: 1,
+          commission: 1,
+          pickup_location: 1,
+          dropoff_location: 1,
+        },
+      },
+    ];
+
+    // Execute the aggregation
+    const shipments = await this.shipmentModel.aggregate(pipeline);
+
+    return shipments;
   };
 }
 

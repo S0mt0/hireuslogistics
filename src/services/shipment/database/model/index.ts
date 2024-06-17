@@ -132,9 +132,15 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
-      autopopulate: {
-        select:
-          "first_name last_name email phone avatarUrl bike_brand plate_number",
+      autopopulate: function () {
+        if (isModelRegistered("Rider")) {
+          return {
+            select:
+              "first_name last_name email phone avatarUrl bike_brand plate_number",
+          };
+        } else {
+          return false;
+        }
       },
     },
 
@@ -247,9 +253,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 );
 
 // Apply autopopulate plugin only if "user" model is registered
-if (isModelRegistered("Rider")) {
-  shipmentSchema.plugin(require("mongoose-autopopulate"));
-}
+shipmentSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ "pickup_location.location": "2dsphere", status: 1 });

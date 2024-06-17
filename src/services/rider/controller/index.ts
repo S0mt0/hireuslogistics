@@ -389,7 +389,7 @@ export class RiderController {
 
     if (!shipments.length)
       sendError.BadRequestError(
-        "You are not allowed to report a rider who hasn't been assigned to any of your created shipments."
+        "You can only report a rider that was assigned to your shipment."
       );
 
     await this.service.addReport({ ...req.body, reportedBy: userId });
@@ -397,6 +397,30 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: "Success",
+    });
+  };
+
+  /**
+   * Handles request tofetch all shipment (5-6 km) within a rider's location
+   * @route {POST} /api/v1/r/get-shipments-within
+   * @access protected
+   */
+  public getNearbyPendingShipments = async (req: CustomRequest, res: Response) => {
+    const query = req.query;
+
+    const shipments = await this.service.getShipmentsWithin(query);
+
+    let message =
+      "Here are all the shipments 5 Kilometers (Km) within your current location.";
+
+    if (!shipments.length)
+      message =
+        "There are currently no shipments within your area. Please wait a while.";
+
+    return res.status(status.OK).json({
+      success: true,
+      message,
+      data: { nbHits: shipments.length, shipments },
     });
   };
 }
