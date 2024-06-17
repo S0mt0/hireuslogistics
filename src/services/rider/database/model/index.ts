@@ -93,7 +93,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       type: String,
       trim: true,
       default:
-        "https://media.istockphoto.com/id/1824077027/photo/at-street-food-in-night-city-thailand-delivery-drivers-are-making-deliveries-to-consumers-who.jpg?s=612x612&w=0&k=20&c=FrIaXi5nrzIzAELY94PL-FF_MKxaFulQkUg5y_pv05U=",
+        "https://media.istockphoto.com/id/1367110430/photo/delivery-man-backpack-using-motorcycles-copy-space-for-text.jpg?s=612x612&w=0&k=20&c=MFCH3i8p1UixPJq_LxUqnSi2bUdlPiqbZXuym92b8tI=",
     },
 
     verified_email: {
@@ -160,7 +160,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     roles: {
       type: [String],
-      default: ["user"],
+      default: ["user", "rider"],
     },
 
     company_id: String,

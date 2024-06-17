@@ -153,7 +153,8 @@ type TUserRoles =
   | "company"
   | "marketer"
   | "cro"
-  | "user";
+  | "user"
+  | "rider";
 
 type Minutes =
   | 1

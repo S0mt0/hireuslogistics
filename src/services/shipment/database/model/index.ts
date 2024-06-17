@@ -134,7 +134,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "Rider",
       autopopulate: {
         select:
-          "first_name last_name contact avatarUrl bike_brand plate_number",
+          "first_name last_name email phone avatarUrl bike_brand plate_number",
       },
     },
 

@@ -375,6 +375,31 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/r/report-rider:
+    post:
+      tags:
+        - Riders
+      summary: Reports a rider
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/reportRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed payload validation or Not allowed to report rider
+        "409":
+          description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   signupRider:
   type: object
@@ -427,6 +452,17 @@ definitions:
         type: string
         required: true
       password:
+        type: string
+        required: true
+
+  reportRider:
+    type: object
+    description: Users can report only riders that were assigned to their shipment.
+    properties:
+      message:
+        type: string
+        required: true
+      riderId:
         type: string
         required: true
 

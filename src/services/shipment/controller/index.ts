@@ -208,10 +208,20 @@ export class ShipmentController {
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
 
-    const { shipment } = await this.service.cancellationService.addReason({
-      data: { ...req.body, shipmentId },
-      userId,
-    });
+    const shipment = await this.service.findShipment({ shipmentId, userId });
+
+    if (shipment.status === "cancelled")
+      sendError.duplicateRequestError("This shipment is already cancelled");
+
+    // update shipment's intrinsic properties
+    shipment.status = "cancelled";
+    shipment.rider = null;
+
+    const now = Date.now();
+    shipment.cancelledAt = new Date(now);
+
+    await shipment.save();
+    await this.service.addReasons({ ...req.body, shipmentId });
 
     return res.status(status.OK).json({
       success: true,

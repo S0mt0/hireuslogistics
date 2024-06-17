@@ -1,7 +1,7 @@
 import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-import mongoose, { Document, Types } from "mongoose";
+import mongoose, { Document, Types, isObjectIdOrHexString } from "mongoose";
 
 import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import {
@@ -240,6 +240,12 @@ export const generateId = (length: number = 10) => {
 /** Checks if a mongoose model is registered. This is especially useful before `populate` is used for a path on a model */
 export const isModelRegistered = (model: string) =>
   mongoose.modelNames().includes(model);
+
+/** Checks the validity of mongoose Id passed in from request params */
+export function validateObjectId(objectId: string) {
+  if (!isObjectIdOrHexString(objectId))
+    sendError.BadRequestError("Invalid ID in request params");
+}
 
 /** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
  * @param origin strings of origin coordinates

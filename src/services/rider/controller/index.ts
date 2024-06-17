@@ -11,6 +11,7 @@ import {
   sendError,
   template,
   uploadImageToCloudinary,
+  validateObjectId,
   verifyAuthorization,
 } from "./../../../library";
 
@@ -368,6 +369,34 @@ export class RiderController {
       success: true,
       message: "Profile updated successfully",
       data: { rider: updated_profile },
+    });
+  };
+
+  /**
+   * Handles request to report a rider
+   * @route {POST} /api/v1/r/report-rider
+   * @access protected
+   */
+  public reportRider = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+
+    validateObjectId(req.body.riderId);
+
+    const shipments = await this.service.shipmentModel.find({
+      createdBy: userId,
+      rider: req.body.riderId,
+    });
+
+    if (!shipments.length)
+      sendError.BadRequestError(
+        "You are not allowed to report a rider who hasn't been assigned to any of your created shipments."
+      );
+
+    await this.service.addReport({ ...req.body, reportedBy: userId });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Success",
     });
   };
 }

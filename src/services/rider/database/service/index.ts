@@ -1,8 +1,14 @@
+import { isEmail } from "validator";
+
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
 import { sendError } from "../../../../library";
 import { IRider, IRiderModel } from "../interface";
 import { Rider } from "../model";
-import isEmail from "validator/lib/isEmail";
+
+import { Report } from "../../../report/database/model";
+import { IReportModel } from "../../../report/database/interface";
+import { Shipment } from "../../../shipment/database/model";
+import { IShipmentModel } from "../../../shipment/database/interface";
 
 /** Rider service class. */
 export class RiderService {
@@ -10,10 +16,14 @@ export class RiderService {
 
   private riderModel: IRiderModel;
   private companyModel: ICompanyModel;
+  private reportModel: IReportModel;
+  public shipmentModel: IShipmentModel;
 
   constructor() {
     this.riderModel = Rider;
     this.companyModel = CompanyAccount;
+    this.reportModel = Report;
+    this.shipmentModel = Shipment;
   }
 
   /** Creates and returns a new rider document */
@@ -97,6 +107,14 @@ export class RiderService {
       );
 
     return foundRider;
+  }
+
+  /** Adds a rider's report */
+  public async addReport(data: any) {
+    const reportExists = await this.reportModel.findOne(data);
+    if (reportExists) sendError.duplicateRequestError();
+
+    return await this.reportModel.create(data);
   }
 
   /** Finds a rider OR account by their id */

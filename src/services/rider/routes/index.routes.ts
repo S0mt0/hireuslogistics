@@ -67,7 +67,9 @@ export default (router: Router) => {
     .get(authenticator, controller.getProfile)
     .patch(
       authenticator,
-      validateRoles(["user"], { message: "Exclusive to 'riders' only." }),
+      validateRoles(["rider"], {
+        message: "This route is exclusive to 'riders' only.",
+      }),
       validateProfilePayload(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
       controller.updateProfile
     );
@@ -76,7 +78,9 @@ export default (router: Router) => {
   router.patch(
     "/r/update-password",
     authenticator,
-    validateRoles(["user"], { message: "Exclusive to 'riders' only." }),
+    validateRoles(["rider"], {
+      message: "This route is exclusive to 'riders' only.",
+    }),
     validate(_.UpdatePasswordSchema),
     controller.changePassword
   );
@@ -84,8 +88,18 @@ export default (router: Router) => {
   router.put(
     "/r/address",
     authenticator,
-    validateRoles(["user"], { message: "Exclusive to 'riders' only." }),
+    validateRoles(["rider"], {
+      message: "This route is exclusive to 'riders' only.",
+    }),
     validate(_.UserAddressSchema),
     controller.setAddress
+  );
+
+  router.post(
+    "/r/report-rider",
+    authenticator,
+    validateRoles(["user"]),
+    validate(_.ReportRiderDataSchema),
+    controller.reportRider
   );
 };

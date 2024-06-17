@@ -72,7 +72,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
     roles: {
       type: [String],
-      default: ["manager", "company", "user"],
+      default: ["manager", "company"],
     },
 
     account_type: {

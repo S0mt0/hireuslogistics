@@ -35,6 +35,7 @@ export class CancellationReasonService {
 
     // update shipment's intrinsic properties
     shipment.status = "cancelled";
+    shipment.rider = null;
     const now = Date.now();
     shipment.cancelledAt = new Date(now);
 

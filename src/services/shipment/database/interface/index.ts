@@ -83,7 +83,7 @@ export interface IShipment {
 
 export interface IShipmentModel extends Model<IShipment> {
   /** Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated */
-  findByOwner(createdBy: string): Promise<HydratedDocument<IShipment>>[];
+  findByCreator(createdBy: string): Promise<HydratedDocument<IShipment>>[];
 }
 
 export interface ShipmentDoc extends Document<{}, {}, IShipment> {}

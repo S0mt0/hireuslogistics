@@ -9,7 +9,7 @@ export interface IReport {
   reportedBy: ObjectId;
 
   /** Rider who was reported */
-  rider: ObjectId;
+  riderId: ObjectId;
 }
 
 /** Interface describing the `Report` model and associated custom static methods */

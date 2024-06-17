@@ -154,3 +154,9 @@ export const UserAddressSchema = Joi.object({
   latitude: Joi.number().required(),
   longitude: Joi.number().required(),
 }).required();
+
+/** Joi Validation Schema for a report data */
+export const ReportRiderDataSchema = Joi.object({
+  message: Joi.string().trim().min(10).required(),
+  riderId: Joi.string().required(),
+}).required();

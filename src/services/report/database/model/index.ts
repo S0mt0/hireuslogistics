@@ -18,7 +18,7 @@ const reportSchema = new mongoose.Schema<IReport, IReportModel>(
       autopopulate: { select: "first_name last_name email phone avatarUrl" },
     },
 
-    rider: {
+    riderId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
       autopopulate: { select: "first_name last_name email phone avatarUrl" },

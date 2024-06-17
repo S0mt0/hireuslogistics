@@ -8,10 +8,8 @@ import {
 } from "../../../../library";
 import { ReviewService, reviewService } from "../../../review/database";
 import { ReportService, reportService } from "../../../report/database";
-import {
-  CancellationReasonService,
-  cancellationReasonService,
-} from "../../../cancel-shipment/database";
+import { ICancellationReasonModel } from "../../../cancel-shipment/database/interface";
+import { CancellationReason } from "../../../cancel-shipment/database/model";
 
 /** Shipment Service Class. */
 export class ShipmentService {
@@ -19,13 +17,13 @@ export class ShipmentService {
   protected shipmentModel: IShipmentModel;
   public reportService: ReportService;
   public reviewService: ReviewService;
-  public cancellationService: CancellationReasonService;
+  public cReasonModel: ICancellationReasonModel;
 
   constructor() {
     this.shipmentModel = Shipment;
     this.reportService = reportService;
     this.reviewService = reviewService;
-    this.cancellationService = cancellationReasonService;
+    this.cReasonModel = CancellationReason;
   }
 
   /**
@@ -169,6 +167,13 @@ export class ShipmentService {
     const updated_shipment = await selectivelyUpdateShipment(shipment, data);
 
     return updated_shipment;
+  }
+  /** Adds a reason for cancelling shipment */
+  public async addReasons(data: any) {
+    const reasonExists = await this.cReasonModel.findOne(data);
+    if (reasonExists) sendError.duplicateRequestError();
+
+    return await this.cReasonModel.create(data);
   }
 }
 
