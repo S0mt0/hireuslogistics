@@ -5,7 +5,7 @@ import { CustomRequest, IAddress } from "../../../types";
 import {
   deleteImageFromCloudinary,
   generateId,
-  selectivelyUpdateProfile,
+  selectivelyUpdateUserProfile,
   sendError,
   uploadImageToCloudinary,
 } from "./../../../library";
@@ -69,7 +69,7 @@ class UserController extends AdminController {
         await deleteImageFromCloudinary(oldAvatarUrl);
     }
 
-    const updated_profile = await selectivelyUpdateProfile(user, {
+    const updated_profile = await selectivelyUpdateUserProfile(user, {
       ...payload,
       avatarUrl,
     });

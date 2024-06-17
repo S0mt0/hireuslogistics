@@ -38,42 +38,7 @@
       href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
       rel="stylesheet"
     />
-
-    <style>
-      body { margin: 0; padding: 0; -ms-text-size-adjust: 100%;
-      -webkit-text-size-adjust: 100%; } body, table, td, p, a, li {
-      -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; font-family:
-      Poppins !important; } table td { border-collapse: collapse; } table {
-      border-spacing: 0; border-collapse: collapse; border-color: #ffffff; } p,
-      a, li, td, body, table, blockquote { -ms-text-size-adjust: 100%;
-      -webkit-text-size-adjust: 100%; } img, a img { border: 0; outline: none;
-      text-decoration: none; } img { -ms-interpolation-mode: bicubic; } *
-      img[tabindex="0"] + div { display: none !important; } a[href^="tel"],
-      a[href^="sms"], a[href^="mailto"], a[href^="date"] { color: inherit;
-      cursor: default; text-decoration: none; } a[x-apple-data-detectors] {
-      color: inherit !important; text-decoration: none !important; font-size:
-      inherit !important; font-family: inherit !important; font-weight: inherit
-      !important; line-height: inherit !important; } @media screen { body {
-      font-family: "Lato", Arial, Helvetica, sans-serif; } } @media only screen
-      and (max-width: 640px) { body { margin: 0px !important; padding: 0px
-      !important; } body, table, td, p, a, li, blockquote {
-      -webkit-text-size-adjust: none !important; } .table-main,
-      .table-container, .social-icons, table, .table-container td { width: 100%
-      !important; min-width: 100% !important; margin: 0 !important; float: none
-      !important; } .table-container img { width: 100% !important; max-width:
-      120px !important; display: block; height: auto !important; }
-      .table-container a { width: 50% !important; max-width: 100% !important; }
-      .table-container .logo { width: 200px !important; height: 30px !important;
-      } .table-container .alert-icon { width: 120px !important; height: 120px
-      !important; } .social-icons { float: none !important; margin-left: auto
-      !important; margin-right: auto !important; width: 220px !important;
-      max-width: 220px !important; min-width: 220px !important; /* background:
-      #383e56 !important; */ } .social-icons td { width: auto !important;
-      min-width: 1% !important; margin: 0 !important; float: none !important;
-      text-align: center; } .social-icons td a { width: auto !important;
-      max-width: 100% !important; font-size: 10px !important; } .mobile-title {
-      font-size: 34px !important; } }
-    </style>
+    <link rel="stylesheet" href="/css/rider-onboarding.css" />
   </head>
   <body
     style="
@@ -254,7 +219,7 @@
                           <td
                             align="center"
                             style="
-                              color: #ffffff;
+                              color: #ff9b06 !important;
                               padding: 20px 40px 0 40px;
                               font-family: 'Lato', Arial, Helvetica, sans-serif;
                               font-weight: 800;
@@ -389,7 +354,7 @@
                     class="table-container"
                   >
                     <p>
-                      Hi,
+                      Hi👋,
                       {{fullName}}.<br />
                       You have been registered as a
                       <em style="font-size: 1.2em">rider</em>
@@ -441,13 +406,13 @@
                     <h4 style="font-weight: 900">
                       Here are your account details
                     </h4>
+                    <p style="font-weight: 800">Email:</p>
+                    <ul>
+                      <li>{{email}}</li>
+                    </ul>
                     <p style="font-weight: 800">Rider ID:</p>
                     <ul>
                       <li>{{riderId}}</li>
-                    </ul>
-                    <p style="font-weight: 800">Username:</p>
-                    <ul>
-                      <li>{{username}}</li>
                     </ul>
                     <p style="font-weight: 800">Password:</p>
                     <p>Your password is defaulted to your bike plate number.</p>
@@ -478,15 +443,21 @@
                     class="table-container"
                   >
                     <p>
-                      Please log in and reset your password to a more secure one
-                      as soon as possible.
+                      Please log in with your
+                      <em>Rider ID</em>
+                      or
+                      <em>email</em>
+                      and reset your password to a more secure one as soon as
+                      possible.
                     </p>
 
                     <strong>So what's next?</strong>
                     <p>
                       Log in on the app and complete your KYC. Verification may
-                      take between 24 to 72 hours. You start seeing available
-                      shipments once you get verified.
+                      take between 24 to 72 hours. Update your current location,
+                      or grant app permission to access your location. You start
+                      seeing available shipments around you once you get
+                      verified and your location is updated.
                     </p>
 
                     <span>Cheers!🎉🎉🎉</span>

@@ -62,6 +62,12 @@ export interface IShipment {
   /** Cost of shipment */
   shipment_cost: number;
 
+  /** Commission on shipment deliveries */
+  commission: number;
+
+  /** Status of paid commision */
+  isCommissionPaid: boolean;
+
   /** Shipment's dispatch rider*/
   rider: ObjectId;
 

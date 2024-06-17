@@ -15,6 +15,7 @@ import {
 import { sendError } from "../../../library/errors";
 import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
+import { IRider } from "../../../services/rider/database";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -240,43 +241,6 @@ export const generateId = (length: number = 10) => {
 export const isModelRegistered = (model: string) =>
   mongoose.modelNames().includes(model);
 
-/**
- * Converts time intervals (in milliseconds) into their equivalent in `days`, `hours`, and `minutes`. When `context` is `true`, it returns just a single string summary of the converted equivalent.
- * @param interval in ***milliseconds***
- * @param options
- * @example
- * const { days, hours, minutes} = getInterval(86400000)
- * console.log("Days: " days ) // Days: 1
- * console.log("Hours: " hours ) // Hours: 24
- * console.log("Minutes: " minutes ) // Minutes: 1440
- *
- * Whereas:
- * const info = getInterval(86400000, { context: true })
- * console.log("Info: " info ) // Info: 1 day(s)
- */
-export const getInterval = (
-  interval: string | number,
-  options?: { context?: boolean }
-) => {
-  const ms = typeof interval === "string" ? parseInt(interval) : interval;
-  if (isNaN(ms))
-    throw new Error(
-      `Received argument ${interval} cannot be converted to a number`
-    );
-
-  const days = Math.floor(ms / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
-
-  if (options?.context) {
-    if (days >= 1) return `${days} day(s)`;
-    if (days < 1 && hours < 1) return `${minutes} minute(s)`;
-    if (days < 1 && hours > 1) return `${hours} hour(s)`;
-  }
-
-  return { days, hours, minutes };
-};
-
 /** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
  * @param origin strings of origin coordinates
  * @param destination strings of destination coordinates
@@ -337,6 +301,17 @@ export const getCostFactor = (travelTime: number) => {
   }
 };
 
+/**
+ * Calculates commission on a given amount based on the provided percentage
+ * @param amount
+ * @param percentage Defaults to 20%
+ * @returns Calculated Commision
+ */
+export function getCommission(amount: number, percentage: number = 20) {
+  const commission = (amount * percentage) / 100;
+  return commission.toFixed(2);
+}
+
 export const uploadImageToCloudinary = async (
   file: Avatar,
   u_preset: string = "hireus-logistics"
@@ -363,8 +338,11 @@ export const uploadImageToCloudinary = async (
 };
 
 export const deleteImageFromCloudinary = async (imgUrl: string) => {
-  const parts = imgUrl.split("/");
-  const fileName = parts[parts?.length - 1].split(".")[0];
+  const parts = imgUrl?.split("/");
+  let fileName = "";
+
+  if (parts) fileName = parts[parts?.length - 1].split(".")[0];
+
   const old_public_id = `hireus-logistics/${fileName}`;
 
   try {
@@ -505,7 +483,7 @@ export const selectivelyUpdateShipment = async (
  * @param data
  * @returns updated user document
  */
-export const selectivelyUpdateProfile = async (
+export const selectivelyUpdateUserProfile = async (
   user: Document<unknown, {}, IUser> &
     IUser & {
       _id: Types.ObjectId;
@@ -567,4 +545,72 @@ export const selectivelyUpdateProfile = async (
   await user.save({ validateBeforeSave: true });
 
   return user;
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param rider
+ * @param data
+ * @returns updated rider document
+ */
+export const selectivelyUpdateRiderProfile = async (
+  rider: Document<unknown, {}, IRider> &
+    IRider & {
+      _id: Types.ObjectId;
+    },
+  data: Partial<IRider>
+) => {
+  if (data.avatarUrl) {
+    rider.avatarUrl = data.avatarUrl;
+  }
+
+  if (data.bio) {
+    rider.bio = data.bio;
+  }
+
+  if (data.bike_brand) {
+    rider.bike_brand = data.bike_brand;
+  }
+
+  if (data.plate_number) {
+    rider.plate_number = data.plate_number;
+  }
+
+  if (data.email) {
+    rider.email = data.email;
+  }
+
+  if (data.first_name) {
+    rider.first_name = data.first_name;
+  }
+
+  if (data.last_name) {
+    rider.last_name = data.last_name;
+  }
+
+  if (data.gender) {
+    rider.gender = data.gender;
+  }
+
+  if (data.phone) {
+    rider.phone = data.phone;
+  }
+
+  if (data.presence) {
+    rider.presence = data.presence;
+  }
+
+  if (data.guarantor) {
+    if (data.guarantor.address_text)
+      rider.guarantor.address_text = data.guarantor.address_text;
+
+    if (data.guarantor.name) rider.guarantor.name = data.guarantor.name;
+
+    if (data.guarantor.phone) rider.guarantor.phone = data.guarantor.phone;
+  }
+
+  // update rider profile
+  await rider.save({ validateBeforeSave: true });
+
+  return rider;
 };

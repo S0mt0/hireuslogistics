@@ -4,7 +4,6 @@ paths:
       tags:
         - Riders
       summary: Registers new `Rider` account
-      description: Upon registration, `riders` are assigned default dummy address. It is expected that after account verification, riders address be updated immediately in order for them to be able to see available shipments around them.
       security:
         - session: []
       produces:
@@ -33,7 +32,7 @@ paths:
     post:
       tags:
         - Riders
-      description: Verifies email after registration
+      description: It is expected that upon account verification, riders address be updated immediately in order for them to be able to see available shipments around them.
       summary: Email Verification
       security:
         - jwtAuth: []
@@ -55,7 +54,7 @@ paths:
         "400":
           description: Failed schema validation or code was not a match
         "404":
-          description: User was not found
+          description: Rider was not found
         "401":
           description: Unauthenticated [missing valid authorization header]
         "500":
@@ -82,7 +81,7 @@ paths:
         "401":
           description: Unauthenticated [missing valid authorization header]
         "404":
-          description: User was not found
+          description: Rider was not found
         "500":
           description: An unexpected error occurred
 
@@ -91,6 +90,7 @@ paths:
       tags:
         - Riders
       summary: Rider Log in
+      description: Riders can login using their `email` or `Rider ID`
       produces:
         - application/json
       parameters:
@@ -137,7 +137,7 @@ paths:
         "400":
           description: Failed schema validation
         "404":
-          description: User was not found
+          description: Rider was not found
         "500":
           description: An unexpected error occurred
 
@@ -163,7 +163,7 @@ paths:
         "401":
           description: Unauthenticated [missing valid authorization header]
         "404":
-          description: User was not found
+          description: Rider was not found
         "500":
           description: An unexpected error occurred
 
@@ -193,7 +193,7 @@ paths:
         "400":
           description: Failed schema validation or code was not a match
         "404":
-          description: User was not found
+          description: Rider was not found
         "401":
           description: Unauthenticated [missing valid authorization header]
         "500":
@@ -225,11 +225,153 @@ paths:
         "400":
           description: Failed schema validation
         "404":
-          description: User was not found
+          description: Rider was not found
         "403":
           description: Unauthorized
         "401":
           description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/profile:
+    get:
+      tags:
+        - Riders
+      description: Handles profile lookup for `rider` account.
+      summary: Returns rider document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+    patch:
+      tags:
+        - Riders
+      summary: Updates rider profile
+      description: Allows the rider to update their profile information and upload an avatar image. This endpoint consumes `mulitpart/form-data`. This is to enable easy upload of file for profile image when updating rider profile.
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: avatar
+          in: formData
+          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
+          required: false
+          type: file
+
+        - name: first_name
+          in: formData
+          required: false
+          type: string
+
+        - name: last_name
+          in: formData
+          required: false
+          type: string
+
+        - name: avatarUrl
+          in: formData
+          description: Rider's current avatar URL
+          required: false
+          type: string
+
+        - name: plate_number
+          in: formData
+          required: false
+          type: string
+
+        - name: bike_brand
+          in: formData
+          required: false
+          type: string
+
+        - name: email
+          in: formData
+          required: false
+          type: string
+
+        - name: phone
+          in: formData
+          required: false
+          type: string
+
+        - name: gender
+          in: formData
+          required: false
+          type: string
+
+        - name: bio
+          in: formData
+          required: false
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+        "502":
+          description: Error while uploading to cloudinary
+
+  /api/v1/r/update-password:
+    patch:
+      tags:
+        - Riders
+      summary: Updates Password
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updatePasswordRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation or current password is incorrect
+        "403":
+          description: Unauthorized - unknown rider in session
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/address:
+    put:
+      tags:
+        - Riders
+      summary: Sets rider's address
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/newAddressRider"
+      responses:
+        "201":
+          description: Success
+        "400":
+          description: Failed schema validation
+        "404":
+          description: Rider was not found
         "500":
           description: An unexpected error occurred
 
@@ -279,9 +421,9 @@ definitions:
 
   logInRider:
     type: object
-    description: Rider can log in using either their email or username
+    description: Rider can log in using either their email or ridername
     properties:
-      email:
+      login:
         type: string
         required: true
       password:
@@ -317,4 +459,36 @@ definitions:
     properties:
       password_reset_code:
         type: string
+        required: true
+
+  updatePasswordRider:
+    type: object
+    properties:
+      old_password:
+        type: string
+        required: true
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  newAddressRider:
+    type: object
+    properties:
+      country:
+        type: string
+        required: true
+      state:
+        type: string
+        required: true
+      address_text:
+        type: string
+        required: true
+      latitude:
+        type: number
+        required: true
+      longitude:
+        type: number
         required: true

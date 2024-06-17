@@ -152,6 +152,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
           trim: true,
         },
       },
+      { _id: false },
     ],
 
     products: [

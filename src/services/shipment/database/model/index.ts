@@ -217,12 +217,32 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: Boolean,
       default: false,
     },
+
+    isCommissionPaid: {
+      type: Boolean,
+      default: false,
+    },
+
+    commission: {
+      type: Number,
+      default: 0,
+    },
   },
 
   {
     timestamps: true,
-    toObject: transformSchema(["terms_of_service", "createdBy"]),
-    toJSON: transformSchema(["terms_of_service", "createdBy"]),
+    toObject: transformSchema([
+      "terms_of_service",
+      "createdBy",
+      "isCommissionPaid",
+      "commission",
+    ]),
+    toJSON: transformSchema([
+      "terms_of_service",
+      "createdBy",
+      "isCommissionPaid",
+      "commission",
+    ]),
   }
 );
 

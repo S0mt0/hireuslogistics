@@ -58,9 +58,6 @@ export interface IRider {
   /** Brief description of a rider */
   bio: string;
 
-  /** A rider's login username */
-  username: string;
-
   /** Unique id */
   rider_id: string;
 
@@ -99,6 +96,9 @@ export interface IRider {
 
   /** Roles */
   roles: TUserRoles[];
+
+  /** Gender */
+  gender: "male" | "female";
 
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
@@ -168,15 +168,8 @@ export interface IRiderModel
     plate_number: string
   ): Promise<HydratedDocument<IRider, IRiderMethods>>;
 
-  /** Finds a rider by their `username` */
-  findByUsername(
-    username: string
-  ): Promise<HydratedDocument<IRider, IRiderMethods>>;
-
   /** Finds a rider by their `email` */
-  findByEmail(
-    username: string
-  ): Promise<HydratedDocument<IRider, IRiderMethods>>;
+  findByEmail(email: string): Promise<HydratedDocument<IRider, IRiderMethods>>;
 
   /** Finds a rider by their `company_id_number` property */
   findByCompanyIdNo(

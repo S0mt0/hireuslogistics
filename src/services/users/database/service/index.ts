@@ -106,8 +106,7 @@ export class UserService {
   }
 
   /** Updates user password
-   * @returns User Document
-   */
+   * @returns User Document */
   public resetPassword = async (data: any) => {
     const foundUser = await this.userModel.findById(data.userId);
 
@@ -123,12 +122,12 @@ export class UserService {
   };
 
   /** Updates user password
-   * @returns User Document
-   */
+   * @returns User Document */
   public updatePassword = async (userId: string, data: any) => {
     const foundUser = await this.userModel.findById(userId);
 
-    if (!foundUser) sendError.unauthorizationError();
+    if (!foundUser)
+      sendError.notfoundError("We could not find that user in our database");
 
     const oldPasswordIsValid = await foundUser.verifyPassword(
       data.old_password
@@ -158,6 +157,5 @@ export class UserService {
 
 /**
  * Instance of the UserService class used to handle user-related database queries
- * @instance {UserService}
- */
+ * @instance {UserService} */
 export const userService = new UserService();

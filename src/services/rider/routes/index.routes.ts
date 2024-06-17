@@ -1,18 +1,24 @@
 import { Router } from "express";
 
-import { authenticator, validate, validateRoles } from "../../../library";
+import {
+  authenticator,
+  validate,
+  validateProfilePayload,
+  validateRoles,
+} from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
 /**  Rider Services */
 export default (router: Router) => {
   /* ************* RIDER ROUTES ************* */
+  // Authentication
   router.post(
     "/r/register",
     authenticator,
-    validateRoles(["company", "super admin"], {
+    validateRoles(["company"], {
       message:
-        "Riders can only be registered under a company and by the company (user)",
+        "Riders can only be registered under a company and by the company.",
     }),
     validate(_.SignUpDataSchema),
     controller.register
@@ -53,5 +59,33 @@ export default (router: Router) => {
     "/r/reset-password",
     validate(_.NewPasswordSchema),
     controller.resetPassword
+  );
+
+  /*********** UPDATES **********/
+  router
+    .route("/r/profile")
+    .get(authenticator, controller.getProfile)
+    .patch(
+      authenticator,
+      validateRoles(["user"], { message: "Exclusive to 'riders' only." }),
+      validateProfilePayload(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
+      controller.updateProfile
+    );
+
+  // Update Password
+  router.patch(
+    "/r/update-password",
+    authenticator,
+    validateRoles(["user"], { message: "Exclusive to 'riders' only." }),
+    validate(_.UpdatePasswordSchema),
+    controller.changePassword
+  );
+
+  router.put(
+    "/r/address",
+    authenticator,
+    validateRoles(["user"], { message: "Exclusive to 'riders' only." }),
+    validate(_.UserAddressSchema),
+    controller.setAddress
   );
 };

@@ -1,9 +1,8 @@
-import { faker } from "@faker-js/faker";
-
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
 import { sendError } from "../../../../library";
 import { IRider, IRiderModel } from "../interface";
 import { Rider } from "../model";
+import isEmail from "validator/lib/isEmail";
 
 /** Rider service class. */
 export class RiderService {
@@ -37,7 +36,6 @@ export class RiderService {
       company: companyId,
       company_id: company.company_id,
       password: data.plate_number,
-      username: faker.internet.displayName({ firstName: data.first_name }),
     });
 
     return rider;
@@ -61,21 +59,30 @@ export class RiderService {
    * @param data *{ email, password }*
    * @returns Rider Document */
   public async authenticate({
-    email,
+    login,
     password,
   }: {
-    email: string;
+    login: string;
     password: string;
   }) {
-    const foundRider = await this.riderModel.findOne({ email });
+    let query: Record<string, any> = {};
+    let message = "Invalid credentials";
 
-    if (!foundRider)
-      sendError.unauthorizationError(`Invalid email or password!`);
+    if (isEmail(login)) {
+      query.email = login;
+      message = "Invalid email or password";
+    } else {
+      query.rider_id = login;
+      message = "Invalid Rider ID or password";
+    }
+
+    const foundRider = await this.riderModel.findOne(query);
+
+    if (!foundRider) sendError.unauthorizationError(message);
 
     const passwordIsValid = await foundRider.verifyPassword(password);
 
-    if (!passwordIsValid)
-      sendError.unauthorizationError(`Invalid email or password!`);
+    if (!passwordIsValid) sendError.unauthorizationError(message);
 
     return foundRider;
   }
@@ -133,7 +140,8 @@ export class RiderService {
   public updatePassword = async (riderId: string, data: any) => {
     const foundRider = await this.riderModel.findById(riderId);
 
-    if (!foundRider) sendError.unauthorizationError();
+    if (!foundRider)
+      sendError.notfoundError("We could not find that rider in our database");
 
     const oldPasswordIsValid = await foundRider.verifyPassword(
       data.old_password
@@ -143,6 +151,22 @@ export class RiderService {
       sendError.BadRequestError("Current password is incorrect");
 
     foundRider.password = data.new_password;
+    await foundRider.save();
+
+    return foundRider;
+  };
+
+  /** Updates rider address
+   * @returns Rider Document */
+  public updateAddress = async (riderId: string, data: any) => {
+    const foundRider = await this.riderModel.findById(riderId);
+
+    if (!foundRider)
+      sendError.notfoundError("We could not find that rider in our database");
+
+    foundRider.address = data;
+    foundRider.defaultAddress = false;
+
     await foundRider.save();
 
     return foundRider;

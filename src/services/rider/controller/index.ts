@@ -5,9 +5,12 @@ import { JwtPayload } from "jsonwebtoken";
 import { CustomRequest } from "../../../types";
 import {
   Email,
+  deleteImageFromCloudinary,
   obscureEmail,
+  selectivelyUpdateRiderProfile,
   sendError,
   template,
+  uploadImageToCloudinary,
   verifyAuthorization,
 } from "./../../../library";
 
@@ -66,22 +69,31 @@ export class RiderController {
 
     if (error) sendError.unauthorizationError(error);
 
-    const rider = await this.service.authenticateEmail({
-      ...(data as JwtPayload),
-      verification_code,
-    });
+    const rider = await this.service.findByEmail((data as JwtPayload)?.email);
+
+    if (rider.verified_email)
+      return res.status(status.OK).json({
+        success: true,
+        message: "This email is already verified.",
+      });
+
+    if (verification_code.toString() !== (data as JwtPayload)?.code.toString())
+      sendError.BadRequestError("Oops! That code was not a match, try again.");
+
+    rider.verified_email = true;
+    await rider.save();
 
     await this.mail.send({
       to: rider.email,
       subject: "Welcome to HireUs Logistics",
       context: {
-        username: rider.username,
         password: rider.plate_number,
         fullName: rider.fullName,
-        // `company_name` as a property is accessible because it's been autopopulated from the schema definition
+        // `company_name` as a property is accessible because it's been autopopulated from the rider's schema definition
         company: (rider.company as any)?.company_name,
         riderId: rider.rider_id,
         baseUrl: envs.baseUrl,
+        email: rider.email,
       },
       template: "rider-onboarding",
     });
@@ -91,7 +103,7 @@ export class RiderController {
       success: true,
       message:
         "Email verification successful. Check your inbox for more details.",
-      data: { user: rider },
+      data: { rider },
     });
   };
 
@@ -114,13 +126,18 @@ export class RiderController {
         ...mailOptions,
         to: email,
       });
+
+      res.setHeader("Authorization", token);
+      return sendError.unauthorizationError(
+        "Please verify your account. A code was just sent to your email."
+      );
     }
 
     res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
       success: true,
       message: "Login successful",
-      data: { user: rider },
+      data: { rider },
     });
   };
 
@@ -198,7 +215,7 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: "Voila! Your password was changed successfully",
-      data: { user: rider },
+      data: { rider },
     });
   };
 
@@ -266,6 +283,91 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: `A code has been sent to ${obscureEmail(email)}`,
+    });
+  };
+
+  public getProfile = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+
+    const rider = await this.service.findByRiderId(userId);
+
+    if (!rider)
+      sendError.notfoundError(
+        "Sorry, we could not find that rider in our database."
+      );
+
+    return res.status(status.OK).json({ success: true, data: { rider } });
+  };
+
+  public changePassword = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    const payload = req.body;
+
+    await this.service.updatePassword(userId, payload);
+
+    return res
+      .status(status.OK)
+      .json({ success: true, message: "Password update successful" });
+  };
+
+  public setAddress = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    const payload = req.body;
+
+    const lat = payload.latitude;
+    const long = payload.longitude;
+
+    const data = {
+      ...payload,
+      location: { type: "Point", coordinates: [long, lat] },
+    };
+
+    const rider = await this.service.updateAddress(userId, data);
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Your address has been set.",
+      data: { rider },
+    });
+  };
+
+  public updateProfile = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+    let payload = req.body;
+    const file = req.files;
+
+    const rider = await this.service.findByRiderId(userId);
+
+    if (!rider)
+      sendError.notfoundError(
+        "Sorry, we could not find that rider in our database."
+      );
+
+    const oldAvatarUrl = rider.avatarUrl;
+    let avatarUrl = rider.avatarUrl;
+
+    if (
+      file &&
+      file.avatar &&
+      Object.keys(file?.avatar)?.length &&
+      Object.values(file?.avatar)?.length
+    ) {
+      avatarUrl = await uploadImageToCloudinary(file.avatar);
+
+      // Delete rider's old profile avatar after successful profile update and image upload to save cloud storage
+      if (avatarUrl !== oldAvatarUrl)
+        await deleteImageFromCloudinary(oldAvatarUrl);
+    }
+
+    const updated_profile = await selectivelyUpdateRiderProfile(rider, {
+      ...payload,
+      avatarUrl,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: { rider: updated_profile },
     });
   };
 }

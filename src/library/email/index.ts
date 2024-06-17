@@ -48,7 +48,7 @@ export class Email {
 
   /**
    * Sends emails using nodemailer and gmail as mail service
-   * @param payload [MailOptions]
+   * @param payload [MailOptionsV2]
    */
   send = async (payload: MailOptionsV2) => {
     const { from, subject, to, template, context } = payload;

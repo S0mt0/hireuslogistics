@@ -13,6 +13,48 @@ import {
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
+import { IAddress } from "../../../../types";
+
+const AddressSchema = new mongoose.Schema<Omit<IAddress, "addressId">>(
+  {
+    location: {
+      type: { type: String, default: "Point" },
+      coordinates: {
+        type: [Number],
+        required: [true, "Coordinates are required"],
+      },
+    },
+
+    longitude: {
+      type: Number,
+      required: [true, "Longitude is required"],
+    },
+
+    latitude: {
+      type: Number,
+      required: [true, "Latitude is required"],
+    },
+
+    address_text: {
+      type: String,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      trim: true,
+      required: [true, "Country is required"],
+    },
+
+    state: {
+      type: String,
+      required: [true, "State is required"],
+
+      trim: true,
+    },
+  },
+  { _id: false }
+);
 
 const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
   {
@@ -40,46 +82,9 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     },
 
     address: {
-      location: {
-        type: { type: String, default: "Point" },
-        coordinates: {
-          type: [Number],
-          required: true,
-          default: [4.845457925002134, 6.974235354715007],
-        },
-      },
-
-      longitude: {
-        type: Number,
-        required: [true, "Longitude is required"],
-        default: fakerEN_NG.location.longitude(),
-      },
-
-      latitude: {
-        type: Number,
-        required: [true, "Latitude is required"],
-        default: fakerEN_NG.location.latitude(),
-      },
-
-      address_text: {
-        type: String,
-        trim: true,
-        default: fakerEN_NG.location.streetAddress(true),
-      },
-
-      country: {
-        type: String,
-        trim: true,
-        required: [true, "Country is required"],
-        default: "Nigeria",
-      },
-
-      state: {
-        type: String,
-        required: [true, "State of residence is required"],
-        trim: true,
-        default: fakerEN_NG.location.state(),
-      },
+      type: AddressSchema,
+      required: false,
+      default: null,
     },
 
     defaultAddress: { type: Boolean, default: true },
@@ -87,6 +92,8 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     avatarUrl: {
       type: String,
       trim: true,
+      default:
+        "https://media.istockphoto.com/id/1824077027/photo/at-street-food-in-night-city-thailand-delivery-drivers-are-making-deliveries-to-consumers-who.jpg?s=612x612&w=0&k=20&c=FrIaXi5nrzIzAELY94PL-FF_MKxaFulQkUg5y_pv05U=",
     },
 
     verified_email: {
@@ -97,12 +104,6 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     password: {
       type: String,
       required: [true, "Password is required"],
-    },
-
-    username: {
-      type: String,
-      unique: true,
-      required: [true, "Username is required"],
     },
 
     plate_number: {
@@ -148,7 +149,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
       autopopulate: {
-        select: "company_name logoUrl contact.email contact.phone",
+        select: "company_name logoUrl contact.email contact.phone about",
       },
     },
 
@@ -195,6 +196,8 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     notification_count: { type: Number, default: 0 },
 
     outstanding_commision: { type: Number, default: 0 },
+
+    gender: { type: String, enum: ["male", "female"] },
   },
 
   {

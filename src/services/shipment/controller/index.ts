@@ -6,12 +6,13 @@ import { ShipmentService, shipmentService } from "../database/service";
 import { CustomRequest } from "../../../types";
 
 import {
+  getCommission,
   getCostFactor,
   getRandomNumbers,
   getTravelTime,
   sendError,
 } from "../../../library";
-import { getCountryData, getCountryDataList } from "countries-list";
+import { IShipment } from "../database";
 
 export class ShipmentController {
   private service: ShipmentService;
@@ -27,8 +28,6 @@ export class ShipmentController {
    */
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
-
-    console.log("country data: ", getCountryData("NG"));
 
     const originLat = req.body.pickup_location.latitude;
     const originLong = req.body.pickup_location.longitude;
@@ -49,7 +48,7 @@ export class ShipmentController {
     const shipment_cost = getCostFactor(value);
 
     // update shipment's intrinsic properties
-    const data = {
+    const data: Partial<IShipment> = {
       ...req.body,
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
@@ -66,6 +65,7 @@ export class ShipmentController {
           coordinates: [destinationLong, destinationLat],
         },
       },
+      commission: getCommission(shipment_cost),
     };
 
     const shipment = await this.service.addShipment(data);

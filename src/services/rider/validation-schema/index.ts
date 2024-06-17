@@ -32,7 +32,7 @@ export const VerifyEmailDataSchema = Joi.object({
 
 /** Joi Validation Schema for login data */
 export const LoginDataSchema = Joi.object({
-  email: Joi.string().trim().required(),
+  login: Joi.string().trim().required(),
   password: Joi.string().trim().required(),
 });
 
@@ -67,13 +67,13 @@ export const ProfileUpdateDataSchema = Joi.object({
 
   email: Joi.string().email({ minDomainSegments: 2 }),
 
-  phone: Joi.array().items(Joi.string().trim().min(10).max(15)),
-
-  state_of_residence: Joi.string(),
+  phone: Joi.string().trim().min(10).max(15),
 
   plate_number: Joi.string(),
 
   bike_brand: Joi.string(),
+
+  avatarUrl: Joi.string(),
 
   bio: Joi.string().min(5).max(400),
 
@@ -82,6 +82,12 @@ export const ProfileUpdateDataSchema = Joi.object({
   username: Joi.string(),
 
   presence: Joi.string().valid("offline", "online"),
+
+  guarantor: Joi.object({
+    name: Joi.string(),
+    phone: Joi.string().min(10).max(15),
+    address_text: Joi.string(),
+  }),
 })
   .required()
   .unknown(true);
@@ -147,13 +153,4 @@ export const UserAddressSchema = Joi.object({
   address_text: Joi.string().trim().required(),
   latitude: Joi.number().required(),
   longitude: Joi.number().required(),
-}).required();
-
-/** Joi Validation Schema to create a new or update a user's address */
-export const UserAddressUpdateSchema = Joi.object({
-  country: Joi.string(),
-  state: Joi.string(),
-  address_text: Joi.string().trim(),
-  latitude: Joi.number(),
-  longitude: Joi.number(),
 }).required();
