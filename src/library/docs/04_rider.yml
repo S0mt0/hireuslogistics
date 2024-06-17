@@ -354,6 +354,11 @@ paths:
           description: Specify custom `lng`, ie `longitude` value which would be used to mark a region. If this value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
           required: false
           type: string
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/get-shipments-within?page=2`. By default, the first page of 10 shipment documents will be returned
+          required: false
+          type: string
         - name: limit
           in: query
           description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/get-shipments-within?limit=3&page=1`. By default, 10 shipment documents are returned.

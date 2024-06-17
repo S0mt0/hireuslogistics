@@ -215,19 +215,21 @@ export class RiderService {
     riderId,
   }: {
     query?: { [key: string]: any };
-    riderId?: string;
+    riderId: string;
   }) => {
     const rider = await this.findByRiderId(riderId);
     if (!rider)
       sendError.notfoundError("That rider was not found in our records.");
 
     if (!rider.address || !Object.values(rider.address).length)
-      sendError.BadRequestError("Please update your address first");
+      sendError.BadRequestError(
+        "Hey champ, you have to update your address in order to see shipments closest to you."
+      );
 
     let radiusInMeters = 5000; // 5km radius
     let coordinates = rider.address.location.coordinates;
 
-    const { radius, unit, lng, lat, limit } = query;
+    const { radius, unit, lng, lat } = query;
 
     if (radius && unit && (unit.toLowerCase() === "m" || "meters")) {
       radiusInMeters = radius;
@@ -238,11 +240,19 @@ export class RiderService {
     }
 
     if (lng && lat) {
+      lng.trim();
+      lat.trim();
+
       if (isNaN(parseFloat(lat) || parseFloat(lng)))
         sendError.BadRequestError("`lng` or `lat` must be a number");
 
       coordinates = [parseFloat(lng), parseFloat(lat)];
     }
+
+    // pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
 
     // Aggregate pipeline
     const pipeline: PipelineStage[] = [
@@ -259,7 +269,8 @@ export class RiderService {
         },
       },
       { $match: { status: "pending" } },
-      { $limit: limit || 10 },
+      { $skip: skip },
+      { $limit: limit },
       {
         $project: {
           _id: 1,

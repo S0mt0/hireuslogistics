@@ -257,7 +257,6 @@ shipmentSchema.plugin(require("mongoose-autopopulate"));
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ "pickup_location.location": "2dsphere", status: 1 });
-shipmentSchema.index({ "dropoff_location.location": "2dsphere", status: 1 });
 shipmentSchema.index({ tracking_number: 1 });
 shipmentSchema.index({ createdBy: 1 });
 
