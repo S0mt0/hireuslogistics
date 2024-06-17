@@ -111,6 +111,9 @@ export interface IRider {
 
   /** Number of notifications sent so far */
   notification_count: number;
+
+  /** Rider is assigned a default dummy address. This property checks if it's true or false. After rider creation, it is expected that a request be made immediately to update rider's address, then this becomes false */
+  defaultAddress: boolean;
 }
 
 export interface Virtuals {
@@ -126,7 +129,7 @@ export interface IRiderMethods {
   /** Creates and returns a `jwt` access token encoded with `userId`, `roles`, and `account_type` properties */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, `account_type` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
+  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, and`account_type`  properties that will be sent when there's a request to reset a forgotten password.
    * @param maxLength The maximum length of the code generated. Defaults to 4
    * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
    */
@@ -135,7 +138,6 @@ export interface IRiderMethods {
     expiresAt?: number
   ) => {
     code: number;
-    expiresAt: number;
     token: string;
     email: string;
     account_type: AccountTypes;

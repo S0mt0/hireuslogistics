@@ -232,17 +232,16 @@ userSchema.methods.createResetPasswordToken = function (
   length?: number,
   exp?: number
 ) {
-  const { code, expiresAt } = getRandomNumbers(length, exp);
+  const { code } = getRandomNumbers(length);
 
   const data = {
     code,
-    expiresAt,
     email: this.email,
     account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: `${expiresAt || timeIn.minutes[15]}`,
+    expiresIn: `${exp || timeIn.minutes[15]}`,
   });
 
   return { ...data, token };

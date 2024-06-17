@@ -10,18 +10,17 @@ export const SignUpDataSchema = Joi.object({
 
   last_name: Joi.string().required(),
 
+  phone: Joi.string().min(10).max(15).required(),
+  email: Joi.string().email({ minDomainSegments: 2 }).required(),
+
   plate_number: Joi.string().required(),
 
   bike_brand: Joi.string().required(),
 
-  email: Joi.string().email({ minDomainSegments: 2 }).required(),
-
-  phone: Joi.string().min(10).max(15).required(),
-
   guarantor: Joi.object({
     name: Joi.string().required(),
     phone: Joi.string().min(10).max(15).required(),
-    address_text: Joi.string().required(),
+    address_text: Joi.string(),
   }).required(),
 }).required();
 /*=======================================SIGNUP SCHEMA ENDS HERE=======================================*/
@@ -118,6 +117,28 @@ export const ProfileAvatarSchema = Joi.object({
     bytes: Joi.number(),
   }).unknown(true),
 });
+
+/** Joi Validation Schema for reset password code */
+export const ResetPasswordSchema = Joi.object({
+  password_reset_code: Joi.string().trim().required(),
+});
+
+/** Joi Validation Schema for new password after reset */
+export const NewPasswordSchema = Joi.object({
+  new_password: joiPassword
+    .string()
+    .min(6)
+    .minOfSpecialCharacters(1)
+    .minOfLowercase(1)
+    .minOfUppercase(1)
+    .minOfNumeric(1)
+    .noWhiteSpaces()
+    .onlyLatinCharacters()
+    .max(30)
+    .required(),
+
+  confirm_password: Joi.ref("new_password"),
+}).with("new_password", "confirm_password");
 
 /** Joi Validation Schema to create a new or update a user's address */
 export const UserAddressSchema = Joi.object({

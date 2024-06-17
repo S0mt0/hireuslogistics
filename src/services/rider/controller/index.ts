@@ -1,9 +1,11 @@
-import { CookieOptions, Response } from "express";
+import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
+import { JwtPayload } from "jsonwebtoken";
 
 import { CustomRequest } from "../../../types";
 import {
   Email,
+  obscureEmail,
   sendError,
   template,
   verifyAuthorization,
@@ -12,9 +14,8 @@ import {
 import { RiderService, riderService } from "../database/service";
 import { IRiderModel } from "../database/interface";
 import { Rider } from "../database/model";
-import { timeIn } from "../../../config";
-import Handlebars from "handlebars";
-import { JwtPayload } from "jsonwebtoken";
+
+import { envs, timeIn } from "../../../config";
 
 export class RiderController {
   public db = "Rider";
@@ -28,6 +29,9 @@ export class RiderController {
     this.mail = new Email();
   }
 
+  /**
+   * @route {POST} /api/v1/c/r/register
+   * @access public */
   public register = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
 
@@ -45,19 +49,20 @@ export class RiderController {
     res.setHeader("Authorization", token);
     return res.status(status.CREATED).json({
       success: true,
-      data: { rider },
-      message: "Booyah! You have just added one new rider!",
+      message: `Booyah! You have just added one new rider! Activate account using the code that was sent to ${obscureEmail(email)}`,
     });
   };
 
   /**
-   * Handles verification of email for `personal`, `company`, `admin`, and `vendor` account types after signup
-   * @route {POST} /api/v1/auth/verify-email
+   * @route {POST} /api/v1/r/verify-email
    * @access public */
   public verifyEmail = async (req: CustomRequest, res: Response) => {
     const { verification_code } = req.body;
 
-    const { data, error } = verifyAuthorization(req);
+    const { data, error } = verifyAuthorization(
+      req,
+      "That code was valid for 1 hour. Please try again."
+    );
 
     if (error) sendError.unauthorizationError(error);
 
@@ -66,24 +71,40 @@ export class RiderController {
       verification_code,
     });
 
+    await this.mail.send({
+      to: rider.email,
+      subject: "Welcome to HireUs Logistics",
+      context: {
+        username: rider.username,
+        password: rider.plate_number,
+        fullName: rider.fullName,
+        // `company_name` as a property is accessible because it's been autopopulated from the schema definition
+        company: (rider.company as any)?.company_name,
+        riderId: rider.rider_id,
+        baseUrl: envs.baseUrl,
+      },
+      template: "rider-onboarding",
+    });
+
     res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
       success: true,
-      message: "Email verification successful",
+      message:
+        "Email verification successful. Check your inbox for more details.",
       data: { user: rider },
     });
   };
 
   /**
-   * Handles user login for `personal`, `company`, `admin`, and `vendor` account types
-   * @route {POST} /api/v1/auth/login
+   * @route {POST} /api/v1/r/login
    * @access public */
   public logIn = async (req: CustomRequest, res: Response) => {
     const rider = await this.service.authenticate(req.body);
-    const { code, email, token } = rider.createEmailVerificationToken();
 
     // Check if email of user trying to login is verified. If it is not yet verified, mail them a verification code instead,else log them in.
     if (!rider.verified_email) {
+      const { code, email, token } = rider.createEmailVerificationToken();
+
       const mailOptions = template.others.emailVerificationResendTemplate(
         rider.fullName,
         code
@@ -95,7 +116,7 @@ export class RiderController {
       });
     }
 
-    res.setHeader("Authorization", token);
+    res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
       success: true,
       message: "Login successful",
@@ -104,62 +125,26 @@ export class RiderController {
   };
 
   /**
-   * Handles initialization of request to reset password for `personal`, `company`, `admin`, and `vendor` account types
-   * @route {POST} /api/v1/auth/forgot-password
+   * Handles initialization of request to reset password
+   * @route {POST} /api/v1/r/forgot-password
    * @access public */
   public forgotPassword = async (req: CustomRequest, res: Response) => {
-    const { email, account_type } = req.body;
+    const { email } = req.body;
 
-    switch (account_type) {
-      case accounts.PERSONAL:
-      case accounts.VENDOR:
-      case accounts.ADMIN:
-        const u_doc = await this.services.userService.findByEmail(email);
+    const rider = await this.service.findByEmail(email);
+    const { code, token } = rider.createResetPasswordToken();
 
-        const a_reset_data = u_doc.createResetPasswordToken();
+    const mailOptions = template.others.resetPasswordTemplate(
+      rider.fullName,
+      code
+    );
 
-        rider = u_doc;
-        this.code = a_reset_data.code;
-        this.token = a_reset_data.token;
-        break;
+    await this.mail.viaNodemailer({ ...mailOptions, to: rider.email });
 
-      case accounts.COMPANY:
-        const c_doc = await this.services.companyAccService.findByEmail(email);
-
-        const c_reset_data = c_doc.createResetPasswordToken();
-
-        rider = c_doc;
-        this.code = c_reset_data.code;
-        this.token = c_reset_data.token;
-        break;
-
-      default:
-        sendError.BadRequestError("Provided account type is not supported");
-        break;
-    }
-
-    if (rider.account_type === accounts.COMPANY) {
-      const mailOptions = template.company.resetPasswordCompanyTemplate(
-        this.code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: rider.contact.email,
-      });
-    } else {
-      const mailOptions = template.others.resetPasswordTemplate(
-        rider.fullName,
-        this.code
-      );
-
-      await this.mail.viaNodemailer({ ...mailOptions, to: rider.email });
-    }
-
-    res.setHeader("Authorization", this.token);
+    res.setHeader("Authorization", token);
     return res.status(status.OK).json({
       success: true,
-      message: `A code has been sent to ${obscureEmail(rider.email || rider.contact.email)}`,
+      message: `A code has been sent to ${obscureEmail(rider.email)}`,
     });
   };
 
@@ -173,37 +158,12 @@ export class RiderController {
 
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_token =
-            await this.services.userService.verifyPasswordResetCode({
-              ...data,
-              ...payload,
-            });
+    const token = await this.service.verifyPasswordResetCode({
+      ...(data as JwtPayload),
+      ...payload,
+    });
 
-          this.token = u_token;
-          break;
-
-        case accounts.COMPANY:
-          const c_token =
-            await this.services.companyAccService.verifyPasswordResetCode({
-              ...data,
-              ...payload,
-            });
-
-          this.token = c_token;
-          break;
-
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
-    }
-
-    res.setHeader("Authorization", this.token);
+    res.setHeader("Authorization", token);
     return res.status(status.OK).json({
       success: true,
       message: "You rock! Now, let's create you a new password.",
@@ -212,9 +172,8 @@ export class RiderController {
 
   /**
    * Handles resetting forgotten password
-   * @route {PUT} /api/v1/auth/reset-password
-   * @access public
-   */
+   * @route {PUT} /api/v1/r/reset-password
+   * @access public */
   public resetPassword = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
 
@@ -222,52 +181,18 @@ export class RiderController {
 
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      if (!data.userId) sendError.unauthorizationError();
+    if (!(data as JwtPayload).userId) sendError.unauthorizationError();
 
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.resetPassword({
-            ...data,
-            ...payload,
-          });
+    const rider = await this.service.resetPassword({
+      ...(data as JwtPayload),
+      ...payload,
+    });
 
-          rider = u_doc;
-          break;
+    const mailOptions = template.others.newPasswordSuccessTemplate(
+      rider.fullName
+    );
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.resetPassword({
-            ...data,
-            ...payload,
-          });
-
-          rider = c_doc;
-          break;
-
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
-    }
-
-    if (rider.account_type === accounts.COMPANY) {
-      const mailOptions = template.company.newPasswordSuccessCompanyTemplate(
-        rider.company_name
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: rider.contact.email,
-      });
-    } else {
-      const mailOptions = template.others.newPasswordSuccessTemplate(
-        rider.fullName
-      );
-
-      await this.mail.viaNodemailer({ ...mailOptions, to: rider.email });
-    }
+    await this.mail.viaNodemailer({ ...mailOptions, to: rider.email });
 
     res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
@@ -279,9 +204,8 @@ export class RiderController {
 
   /**
    * Handles request to resend code used to initiate resetting forgotten password
-   * @route {GET} /api/v1/auth/password/resend-code
-   * @access public
-   */
+   * @route {GET} /api/v1/r/password/resend-code
+   * @access public */
   public resendPasswordResetCode = async (
     req: CustomRequest,
     res: Response
@@ -289,71 +213,31 @@ export class RiderController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      if (!data.email) sendError.unauthorizationError();
+    if (!(data as JwtPayload).userId) sendError.unauthorizationError();
 
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.findByEmail(data.email);
+    const rider = await this.service.findByEmail((data as JwtPayload).email);
+    const { code, token, email } = rider.createResetPasswordToken();
 
-          const u_reset_data = u_doc.createResetPasswordToken();
+    const mailOptions = template.others.resetPasswordTemplate(
+      rider.fullName,
+      code
+    );
 
-          rider = u_doc;
-          this.code = u_reset_data.code;
-          this.token = u_reset_data.token;
-          break;
+    await this.mail.viaNodemailer({
+      ...mailOptions,
+      to: email,
+    });
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.findByEmail(
-            data.email
-          );
-
-          const c_reset_data = c_doc.createResetPasswordToken();
-
-          rider = c_doc;
-          this.code = c_reset_data.code;
-          this.token = c_reset_data.token;
-          break;
-
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
-    }
-
-    if (rider.account_type === accounts.COMPANY) {
-      const mailOptions = template.company.resetPasswordCompanyTemplate(
-        this.code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: rider.contact.email,
-      });
-    } else {
-      const mailOptions = template.others.resetPasswordTemplate(
-        rider.fullName,
-        this.code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: rider.email,
-      });
-    }
-
-    res.setHeader("Authorization", this.token);
+    res.setHeader("Authorization", token);
     return res.status(status.OK).json({
       success: true,
-      message: `A code has been sent to ${obscureEmail(rider.email || rider.contact.email)}`,
+      message: `A code has been sent to ${obscureEmail(email)}`,
     });
   };
 
   /**
    * Handles request to resend email verification code
-   * @route {GET} /api/v1/auth/email/resend-code
+   * @route {GET} /api/v1/r/email/resend-code
    * @access public
    */
   public resendEmailVerificationCode = async (
@@ -363,66 +247,25 @@ export class RiderController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      if (!data.email) sendError.unauthorizationError();
+    if (!(data as JwtPayload).userId) sendError.unauthorizationError();
 
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.findByEmail(data.email);
+    const rider = await this.service.findByEmail((data as JwtPayload).email);
+    const { code, token, email } = rider.createEmailVerificationToken();
 
-          const u_reset_data = u_doc.createEmailVerificationToken();
+    const mailOptions = template.others.emailVerificationResendTemplate(
+      rider.fullName,
+      code
+    );
 
-          rider = u_doc;
-          this.code = u_reset_data.code;
-          this.token = u_reset_data.token;
-          break;
+    await this.mail.viaNodemailer({
+      ...mailOptions,
+      to: email,
+    });
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.findByEmail(
-            data.email
-          );
-
-          const c_reset_data = c_doc.createEmailVerificationToken();
-
-          rider = c_doc;
-          this.code = c_reset_data.code;
-          this.token = c_reset_data.token;
-          break;
-
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
-    }
-
-    if (rider.account_type === accounts.COMPANY) {
-      const mailOptions = template.company.emailVerificationCompanyTemplate(
-        rider.company_name,
-        this.code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: rider.contact.email,
-      });
-    } else {
-      const mailOptions = template.others.emailVerificationResendTemplate(
-        rider.fullName,
-        this.code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: rider.email,
-      });
-    }
-
-    res.setHeader("Authorization", this.token);
+    res.setHeader("Authorization", token);
     return res.status(status.OK).json({
       success: true,
-      message: `A code has been sent to ${obscureEmail(rider.email || rider.contact.email)}`,
+      message: `A code has been sent to ${obscureEmail(email)}`,
     });
   };
 }

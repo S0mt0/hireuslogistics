@@ -61,6 +61,7 @@ export const transformSchema = (schemaProps?: string[]) => {
  */
 export const verifyJwtToken = (
   token: string,
+  options?: { message?: string },
   secret: string = envs.jwtSecret
 ) => {
   try {
@@ -72,7 +73,9 @@ export const verifyJwtToken = (
     let message = "Invalid Token.";
 
     if (err.message?.toLowerCase()?.includes("expired")) {
-      message = "Hey champ! Your session expired, please login again.";
+      message =
+        options.message ||
+        "Hey champ! Your session expired, please login again.";
     }
 
     console.log("JWT ERROR: ", err);
@@ -132,21 +135,16 @@ export const obscureEmail = (email: string) => {
  * @param errorMessage optional error message
  * @returns decoded `data` OR `error` message
  */
-export const verifyAuthorization = (
-  req: CustomRequest,
-  errorMessage?: string
-) => {
+export const verifyAuthorization = (req: CustomRequest, message?: string) => {
   const authorization = (req.headers?.authorization ||
     req.headers?.Authorization) as string;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
-    sendError.unauthenticatedError(
-      errorMessage || "Missing valid authorization headers"
-    );
+    sendError.unauthenticatedError("Missing valid authorization headers");
   }
 
   const authToken = authorization.split(" ")[1];
-  return verifyJwtToken(authToken);
+  return verifyJwtToken(authToken, { message });
 };
 
 /**

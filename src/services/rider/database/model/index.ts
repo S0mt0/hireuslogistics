@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { faker } from "@faker-js/faker";
+import { fakerEN_NG } from "@faker-js/faker";
 
 import { IRider, IRiderModel } from "..";
 
@@ -42,36 +42,47 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     address: {
       location: {
         type: { type: String, default: "Point" },
-        coordinates: { type: [Number], required: true },
+        coordinates: {
+          type: [Number],
+          required: true,
+          default: [4.845457925002134, 6.974235354715007],
+        },
       },
 
       longitude: {
         type: Number,
         required: [true, "Longitude is required"],
+        default: fakerEN_NG.location.longitude(),
       },
 
       latitude: {
         type: Number,
         required: [true, "Latitude is required"],
+        default: fakerEN_NG.location.latitude(),
       },
 
       address_text: {
         type: String,
         trim: true,
+        default: fakerEN_NG.location.streetAddress(true),
       },
 
       country: {
         type: String,
         trim: true,
         required: [true, "Country is required"],
+        default: "Nigeria",
       },
 
       state: {
         type: String,
         required: [true, "State of residence is required"],
         trim: true,
+        default: fakerEN_NG.location.state(),
       },
     },
+
+    defaultAddress: { type: Boolean, default: true },
 
     avatarUrl: {
       type: String,
@@ -91,7 +102,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     username: {
       type: String,
       unique: true,
-      default: faker.internet.displayName(),
+      required: [true, "Username is required"],
     },
 
     plate_number: {
@@ -110,19 +121,17 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       },
     ],
 
-    guarantor: [
-      {
-        name: {
-          type: String,
-          required: [true, "Name of guarantor is required"],
-        },
-        phone: {
-          type: String,
-          required: [true, "Phone number of guarantor is required"],
-        },
-        address_text: String,
+    guarantor: {
+      name: {
+        type: String,
+        required: [true, "Name of guarantor is required"],
       },
-    ],
+      phone: {
+        type: String,
+        required: [true, "Phone number of guarantor is required"],
+      },
+      address_text: String,
+    },
 
     bike_brand: {
       type: String,
@@ -135,7 +144,13 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       default: "offline",
     },
 
-    company: { type: mongoose.Schema.Types.ObjectId, ref: "Company" },
+    company: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      autopopulate: {
+        select: "company_name logoUrl contact.email contact.phone",
+      },
+    },
 
     account_type: {
       type: String,
@@ -227,7 +242,7 @@ riderSchema.methods.createAccessToken = function (
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || timeIn.days[3],
+      expiresIn: `${expiresAt || timeIn.days[3]}`,
     }
   );
 };
@@ -236,17 +251,16 @@ riderSchema.methods.createResetPasswordToken = function (
   length?: number,
   exp?: number
 ) {
-  const { code, expiresAt } = getRandomNumbers(length, exp);
+  const { code } = getRandomNumbers(length);
 
   const data = {
     code,
-    expiresAt,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt || timeIn.hours[1],
+    expiresIn: `${exp || timeIn.hours[1]}`,
   });
 
   return { ...data, token };
@@ -256,16 +270,16 @@ riderSchema.methods.createEmailVerificationToken = function (
   length?: number,
   exp?: number
 ) {
-  const { code } = getRandomNumbers(length);
+  const { code } = getRandomNumbers(length, exp);
 
   const data = {
     code,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: exp || timeIn.hours[1],
+    expiresIn: `${exp || timeIn.hours[1]}`,
   });
 
   return { ...data, token };

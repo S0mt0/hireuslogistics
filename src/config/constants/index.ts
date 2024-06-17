@@ -1,4 +1,3 @@
-import { TUserRoles } from "types";
 import { generateDays, generateHours, generateMinutes } from "../../library";
 
 /** Shipment price rates */
@@ -50,10 +49,13 @@ export const accounts = {
 
   /** `vendor` account type */
   VENDOR: "vendor",
+
+  /** `rider` account type */
+  RIDER: "rider",
 };
 
 /** List of account types */
-export const accountsList = ["admin", "personal", "vendor", "company"];
+export const accountsList = ["admin", "personal", "vendor", "company", "rider"];
 
 /** Time in `minute`, ` hour` and `day` expressed in `milliseconds` */
 export const timeIn = {
@@ -67,3 +69,6 @@ export const timeIn = {
 
 /** string => `account_type` */
 export const account_type = "account_type";
+
+/** string => `HireUs Logistics` */
+export const APP_NAME = "HireUs Logistics";

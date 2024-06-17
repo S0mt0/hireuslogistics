@@ -4,6 +4,7 @@ import { ObjectId } from "mongoose";
 import { IUser } from "../services/user/database/interface";
 import { IShipment } from "../services/shipment/database/interface";
 import { IReport } from "../services/report/database/interface";
+import { TemplateOptions } from "nodemailer-express-handlebars";
 
 // request
 interface CustomRequest extends Request {
@@ -42,6 +43,35 @@ interface MailOptions {
   from?: string;
   text?: string;
   fromName?: string;
+  attachments?: any;
+  template?: string;
+  context?: MailContext;
+}
+
+type MailContext = {
+  fullName?: string;
+  username?: string;
+  email?: string;
+  company?: string;
+  riderId?: string;
+  pasword?: string;
+  code?: string;
+  expiresIn?: number | string;
+  extLink?: string;
+  otherLinks?: string;
+  date?: string;
+  baseUrl?: string;
+
+  [key: string]: any;
+};
+
+interface MailOptionsV2 {
+  to: string;
+  subject: string;
+  template: string;
+  context: MailContext;
+  from?: string;
+  text?: string;
   attachments?: any;
 }
 

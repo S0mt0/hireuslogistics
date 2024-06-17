@@ -10,10 +10,10 @@ export default (router: Router) => {
   router.post(
     "/u/report",
     authenticator,
-    validateRoles(
-      ["user"],
-      "Riders can be reported only by a 'vendor' or 'personal' account user."
-    ),
+    validateRoles(["user"], {
+      message:
+        "Riders can only be reported by a 'vendor' or 'personal' account user.",
+    }),
     validate(_.ReportRiderDataSchema),
     controller.reportRider
   );

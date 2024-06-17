@@ -1,16 +1,22 @@
 import nodemailer from "nodemailer";
+import hbs, {
+  NodemailerExpressHandlebarsOptions,
+} from "nodemailer-express-handlebars";
+import { htmlToText } from "nodemailer-html-to-text";
+import path from "path";
 
-import { MailOptions } from "../../types";
-import { envs } from "../../config";
+import { MailOptions, MailOptionsV2 } from "../../types";
+import { APP_NAME, envs } from "../../config";
 
 /**
  * Class containing methods for sending mail using several mailing services like nodemailer, and sendInBlue etc.
  */
 export class Email {
-  constructor(
-    private sender: string = "'HireUs Logistics' <noreply.backoffice.server@gmail.com>"
-  ) {
+  private viewPath: string;
+
+  constructor(private sender: string = `${APP_NAME} <${envs.googleAuthUser}>`) {
     this.sender = sender;
+    this.viewPath = path.join(__dirname, "..", "..", "views", "emails");
   }
 
   /**
@@ -36,6 +42,45 @@ export class Email {
       text,
       attachments,
     };
+
+    return await transporter.sendMail(mailOptions);
+  };
+
+  /**
+   * Sends emails using nodemailer and gmail as mail service
+   * @param payload [MailOptions]
+   */
+  send = async (payload: MailOptionsV2) => {
+    const { from, subject, to, template, context } = payload;
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: envs.googleAuthUser,
+        pass: envs.googleAuthPassword,
+      },
+    });
+
+    const mailOptions: MailOptionsV2 = {
+      from: from || this.sender,
+      to,
+      subject,
+      template,
+      context,
+    };
+
+    const options: NodemailerExpressHandlebarsOptions = {
+      viewEngine: {
+        extname: ".handlebars",
+        partialsDir: this.viewPath,
+        defaultLayout: false,
+      },
+      viewPath: this.viewPath,
+      extName: ".handlebars",
+    };
+
+    transporter.use("compile", htmlToText({ wordwrap: 130 }));
+    transporter.use("compile", hbs(options));
 
     return await transporter.sendMail(mailOptions);
   };

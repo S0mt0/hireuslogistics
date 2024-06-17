@@ -1,0 +1,73 @@
+paths:
+  /api/v1/r/register:
+    post:
+      tags:
+        - Company
+      summary: Registers new `Rider` account
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/signupRider"
+      responses:
+        "201":
+          description: Registration successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "409":
+          description: Account with provided detail already exists
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  signupRider:
+    type: object
+    properties:
+      first_name:
+        type: string
+        default: John
+        required: true
+      last_name:
+        type: string
+        default: Doe
+        required: true
+      phone:
+        type: string
+        default: 08148696119
+        required: true
+      plate_number:
+        type: string
+        default: WRE2234IMO
+        required: true
+      bike_brand:
+        type: string
+        default: Isuzu
+        required: true
+      email:
+        type: string
+        required: true
+        format: email
+        default: example@email.com
+      guarantor:
+        type: object
+        properties:
+          name:
+            type: string
+            required: true
+            default: Ikechukwu Aguene
+          phone:
+            type: string
+            default: 08148696119
+            required: true
+          address_text:
+            type: string
+            default: Everyday Supermarket, WorldBank Owerri.

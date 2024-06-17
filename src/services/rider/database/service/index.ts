@@ -1,5 +1,6 @@
+import { faker } from "@faker-js/faker";
+
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
-import { accounts } from "../../../../config";
 import { sendError } from "../../../../library";
 import { IRider, IRiderModel } from "../interface";
 import { Rider } from "../model";
@@ -36,6 +37,7 @@ export class RiderService {
       company: companyId,
       company_id: company.company_id,
       password: data.plate_number,
+      username: faker.internet.displayName({ firstName: data.first_name }),
     });
 
     return rider;
@@ -80,7 +82,7 @@ export class RiderService {
 
   /** Finds a rider OR account by their email address */
   public async findByEmail(email: string) {
-    const foundRider = await this.riderModel.findByEmail(email);
+    const foundRider = await this.riderModel.findOne({ email });
 
     if (!foundRider)
       sendError.notfoundError(
