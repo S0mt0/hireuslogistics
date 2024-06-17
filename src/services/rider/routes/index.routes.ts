@@ -64,7 +64,13 @@ export default (router: Router) => {
   /*********** UPDATES **********/
   router
     .route("/r/profile")
-    .get(authenticator, controller.getProfile)
+    .get(
+      authenticator,
+      validateRoles(["rider"], {
+        message: "This route is exclusive to 'riders' only.",
+      }),
+      controller.getProfile
+    )
     .patch(
       authenticator,
       validateRoles(["rider"], {

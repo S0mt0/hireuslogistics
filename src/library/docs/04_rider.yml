@@ -251,43 +251,6 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/r/get-shipments-within:
-    get:
-      tags:
-        - Riders
-      description: Returns all shipments `5 kilometers`(`5000 meters`) within/near a rider's current location. `Note` - if a rider hasn't updated their address to a valid address, they get bounced back.
-      summary: Returns all nearby shipment
-      produces:
-        - application/json
-      security:
-        - session: []
-      parameters:
-        - name: radius
-          in: query
-          description: Specify the maximum range within which available shipments returned are limited. If this value is specified, the `unit` must be provided, otherwise it defaults to `5Km`, i.e `5000m`
-          required: false
-          type: string
-        - name: unit
-          in: query
-          description: Specify what units `radius` should be used with. Supported units include `m` or `meters`, and `km` or `kilometers` respectively.
-          required: false
-          type: string
-        - name: lat
-          in: query
-          description: Specify custom `lat`, ie `latitude` value which would be used to mark a region. If this value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
-        - name: lng
-          in: query
-          description: Specify custom `lng`, ie `longitude` value which would be used to mark a region. If this value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
-          required: false
-          type: string
-      responses:
-        "200":
-          description: Success
-        "404":
-          description: Rider was not found
-        "500":
-          description: An unexpected error occurred
-
     patch:
       tags:
         - Riders
@@ -362,6 +325,47 @@ paths:
         "502":
           description: Error while uploading to cloudinary
 
+  /api/v1/r/get-shipments-within:
+    get:
+      tags:
+        - Riders
+      description: Returns all shipments `5 kilometers` ie `5000 meters` within/near a rider's current location. `Note` - if a rider hasn't updated their address to a valid address, they get bounced back.
+      summary: Returns all nearby shipment
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: radius
+          in: query
+          description: Specify the maximum range within which available shipments returned are limited. If this value is specified, the `unit` must be provided, otherwise it defaults to `5Km`, i.e `5000m`
+          required: false
+          type: string
+        - name: unit
+          in: query
+          description: Specify what units `radius` should be used with. Supported units include `m` or `meters`, and `km` or `kilometers` respectively.
+          required: false
+          type: string
+        - name: lat
+          in: query
+          description: Specify custom `lat`, ie `latitude` value which would be used to mark a region. If this value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
+        - name: lng
+          in: query
+          description: Specify custom `lng`, ie `longitude` value which would be used to mark a region. If this value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/get-shipments-within?limit=3&page=1`. By default, 10 shipment documents are returned.
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
   /api/v1/r/update-password:
     patch:
       tags:
@@ -403,7 +407,7 @@ paths:
           schema:
             $ref: "#/definitions/newAddressRider"
       responses:
-        "201":
+        "200":
           description: Success
         "400":
           description: Failed schema validation
@@ -439,47 +443,47 @@ paths:
 
 definitions:
   signupRider:
-  type: object
-  properties:
-    first_name:
-      type: string
-      default: John
-      required: true
-    last_name:
-      type: string
-      default: Doe
-      required: true
-    phone:
-      type: string
-      default: 08148696119
-      required: true
-    plate_number:
-      type: string
-      default: WRE2234IMO
-      required: true
-    bike_brand:
-      type: string
-      default: Isuzu
-      required: true
-    email:
-      type: string
-      required: true
-      format: email
-      default: example@email.com
-    guarantor:
-      type: object
-      properties:
-        name:
-          type: string
-          required: true
-          default: Ikechukwu Aguene
-        phone:
-          type: string
-          default: 08148696119
-          required: true
-        address_text:
-          type: string
-          default: Everyday Supermarket, WorldBank Owerri.
+    type: object
+    properties:
+      first_name:
+        type: string
+        default: John
+        required: true
+      last_name:
+        type: string
+        default: Doe
+        required: true
+      phone:
+        type: string
+        default: 08148696119
+        required: true
+      plate_number:
+        type: string
+        default: WRE2234IMO
+        required: true
+      bike_brand:
+        type: string
+        default: Isuzu
+        required: true
+      email:
+        type: string
+        required: true
+        format: email
+        default: example@email.com
+      guarantor:
+        type: object
+        properties:
+          name:
+            type: string
+            required: true
+            default: Ikechukwu Aguene
+          phone:
+            type: string
+            default: 08148696119
+            required: true
+          address_text:
+            type: string
+            default: Everyday Supermarket, WorldBank Owerri.
 
   logInRider:
     type: object

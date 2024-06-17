@@ -405,10 +405,14 @@ export class RiderController {
    * @route {POST} /api/v1/r/get-shipments-within
    * @access protected
    */
-  public getNearbyPendingShipments = async (req: CustomRequest, res: Response) => {
+  public getNearbyPendingShipments = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
     const query = req.query;
+    const riderId = req.user?.userId;
 
-    const shipments = await this.service.getShipmentsWithin(query);
+    const shipments = await this.service.getShipmentsWithin({ query, riderId });
 
     let message =
       "Here are all the shipments 5 Kilometers (Km) within your current location.";

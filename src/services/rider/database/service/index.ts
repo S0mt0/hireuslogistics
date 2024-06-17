@@ -227,7 +227,7 @@ export class RiderService {
     let radiusInMeters = 5000; // 5km radius
     let coordinates = rider.address.location.coordinates;
 
-    const { radius, unit, lng, lat } = query;
+    const { radius, unit, lng, lat, limit } = query;
 
     if (radius && unit && (unit.toLowerCase() === "m" || "meters")) {
       radiusInMeters = radius;
@@ -238,16 +238,15 @@ export class RiderService {
     }
 
     if (lng && lat) {
-      if (isNaN(parseInt(lat) || parseInt(lng)))
+      if (isNaN(parseFloat(lat) || parseFloat(lng)))
         sendError.BadRequestError("`lng` or `lat` must be a number");
 
-      coordinates = [parseInt(lng), parseInt(lat)];
+      coordinates = [parseFloat(lng), parseFloat(lat)];
     }
 
     // Aggregate pipeline
     const pipeline: PipelineStage[] = [
       {
-        $match: { status: "pending" },
         $geoNear: {
           near: {
             type: "Point",
@@ -256,8 +255,11 @@ export class RiderService {
           distanceField: "distance",
           maxDistance: radiusInMeters,
           spherical: true,
+          key: "pickup_location.location", // Specify the index to use
         },
       },
+      { $match: { status: "pending" } },
+      { $limit: limit || 10 },
       {
         $project: {
           _id: 1,
