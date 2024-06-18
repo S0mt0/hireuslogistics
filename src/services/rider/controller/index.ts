@@ -414,12 +414,11 @@ export class RiderController {
 
     const shipments = await this.service.getShipmentsWithin({ query, riderId });
 
-    let message =
-      "Here are all the shipments 5 Kilometers (Km) within your current location.";
+    let message = "Here are all the shipments closest to you.";
 
     if (!shipments.length)
       message =
-        "There are currently no shipments within your area. Please wait a while.";
+        "Hey champ, there are currently no shipments close to you. Please check back again soon.";
 
     return res.status(status.OK).json({
       success: true,
