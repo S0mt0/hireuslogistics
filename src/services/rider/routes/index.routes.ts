@@ -67,14 +67,14 @@ export default (router: Router) => {
     .get(
       authenticator,
       validateRoles(["rider"], {
-        message: "This route is exclusive to riders🏍️🏍️🏍️ only.",
+        message: "This route is exclusive to riders🏍️🏍️🏍️",
       }),
       controller.getProfile
     )
     .patch(
       authenticator,
       validateRoles(["rider"], {
-        message: "This route is exclusive to riders🏍️🏍️🏍️ only.",
+        message: "This route is exclusive to riders🏍️🏍️🏍️",
       }),
       validateProfilePayload(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
       controller.updateProfile
@@ -85,7 +85,7 @@ export default (router: Router) => {
     "/r/update-password",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to riders🏍️🏍️🏍️ only.",
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     validate(_.UpdatePasswordSchema),
     controller.changePassword
@@ -135,5 +135,23 @@ export default (router: Router) => {
     }),
     validate(_.ShipmentStatusSchema),
     controller.setShipmentStatus
+  );
+
+  router.get(
+    "/r/shipments/history",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    controller.getAllShipmentHistory
+  );
+
+  router.get(
+    "/r/shipments/history/:shipmentId",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    controller.getSingleShipmentHistory
   );
 };

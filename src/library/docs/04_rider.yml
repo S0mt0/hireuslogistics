@@ -325,47 +325,6 @@ paths:
         "502":
           description: Error while uploading to cloudinary
 
-  /api/v1/r/shipments/get-shipments-within:
-    get:
-      tags:
-        - Riders
-      description: Returns all shipments `5 kilometers` ie `5000 meters` within/near a rider's current location. `Note` - if a rider hasn't updated their address to a valid address, they get bounced back.
-      summary: Returns all nearby shipment
-      produces:
-        - application/json
-      security:
-        - session: []
-      parameters:
-        - name: radius
-          in: query
-          description: Specify the maximum range within which available shipments returned are limited. `Note` - Values are in metric units, so ensure to provide a valid value in `meters`.
-          required: false
-          type: string
-        - name: lat
-          in: query
-          description: Specify custom `lat`, ie `latitude` value which would be used to mark a region. If this value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
-        - name: lng
-          in: query
-          description: Specify custom `lng`, ie `longitude` value which would be used to mark a region. If this value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current coordiates of the rider in session.
-          required: false
-          type: string
-        - name: page
-          in: query
-          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/get-shipments-within?page=2`. By default, the first page of 10 shipment documents will be returned
-          required: false
-          type: string
-        - name: limit
-          in: query
-          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/get-shipments-within?limit=3&page=1`. By default, 10 shipment documents are returned.
-
-      responses:
-        "200":
-          description: Success
-        "404":
-          description: Rider was not found
-        "500":
-          description: An unexpected error occurred
-
   /api/v1/r/update-password:
     patch:
       tags:
@@ -438,6 +397,98 @@ paths:
           description: Failed payload validation or Not allowed to report rider
         "409":
           description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/get-shipments-within:
+    get:
+      tags:
+        - Riders
+      description: Returns all shipments 5 kilometers within/near a rider's current location by default. `Note` - if a rider hasn't updated their address to a valid address, they get bounced back.
+      summary: Returns all nearby shipment
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: radius
+          in: query
+          description: Specify the maximum range within which available shipments returned are limited. `Note` - Values are in metric units, so ensure to provide a valid value in `meters`. `E.g. 1000, 10000, 5000. Here 1000 = 1km, 10000 = 10km, and 5000 = 5km respectively.`
+          required: false
+          type: string
+        - name: lat
+          in: query
+          description: Manually set coordintes representing point of origin. If `lat` value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current longitude of the rider in session.
+        - name: lng
+          in: query
+          description: Manually set coordintes representing point of origin. If `lng` value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current latitude of the rider in session.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/shipments/get-shipments-within?page=2`. By default, the first page of 10 shipment documents will be returned
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/shipments/get-shipments-within?limit=3&page=1`. By default, 10 shipment documents are returned.
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/history:
+    get:
+      tags:
+        - Riders
+      summary: Returns all shipment history associated with a rider
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/shipments/history?page=2`. By default, the first page of 10 shipment documents will be returned
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/shipments/history?limit=3&page=1`. By default, 10 shipment documents are returned.
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/history/{id}:
+    get:
+      tags:
+        - Riders
+      summary: Returns all shipment history associated with a rider
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be returned
+          required: true
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider or shipment was not found
         "500":
           description: An unexpected error occurred
 

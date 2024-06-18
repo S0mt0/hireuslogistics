@@ -412,11 +412,17 @@ export class RiderController {
     const query = req.query;
     const riderId = req.user?.userId;
 
-    const shipments = await this.service.getShipmentsWithin({ query, riderId });
+    const { shipments, page } = await this.service.getShipmentsWithin({
+      query,
+      riderId,
+    });
 
-    let message = "Here are all the shipments closest to you.";
+    let message = "Success";
 
-    if (!shipments.length)
+    if (shipments.length)
+      message = "Here are all the shipments closest to you.";
+
+    if (!shipments.length && page <= 1)
       message =
         "Hey champ, there are currently no shipments close to you. Please check back again soon.";
 
@@ -424,6 +430,54 @@ export class RiderController {
       success: true,
       message,
       data: { nbHits: shipments.length, shipments },
+    });
+  };
+
+  /**
+   * Get rider's shipments history
+   * @route {POST} /api/v1/r/shipments/history
+   * @access protected
+   */
+  public getAllShipmentHistory = async (req: CustomRequest, res: Response) => {
+    const query = req.query;
+    const riderId = req.user?.userId;
+
+    const data = await this.service.getAllHistory({
+      query,
+      riderId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data,
+    });
+  };
+
+  /**
+   * Get rider's shipments history
+   * @route {POST} /api/v1/r/shipments/history/:shipmentId
+   * @access protected
+   */
+  public getSingleShipmentHistory = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const { shipmentId } = req.params;
+    const riderId = req.user?.userId;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
+    validateObjectId(shipmentId);
+
+    const shipment = await this.service.getSingleHistory({
+      riderId,
+      shipmentId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: { shipment },
     });
   };
 
