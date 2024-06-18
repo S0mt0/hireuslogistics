@@ -160,3 +160,8 @@ export const ReportRiderDataSchema = Joi.object({
   message: Joi.string().trim().min(10).required(),
   riderId: Joi.string().required(),
 }).required();
+
+/** Joi Validation Schema for a report data */
+export const ShipmentStatusSchema = Joi.object({
+  status: Joi.string().trim().valid("ongoing", "delivered").required(),
+}).required();

@@ -274,3 +274,8 @@ interface IAddress {
   /** Unique Id of address */
   addressId: string;
 }
+
+interface Location {
+  lat: number;
+  lng: number;
+}

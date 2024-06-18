@@ -110,11 +110,30 @@ export default (router: Router) => {
   );
 
   router.get(
-    "/r/get-shipments-within",
+    "/r/shipments/get-shipments-within",
     authenticator,
     validateRoles(["rider"], {
       message: "This route is exclusive to 'riders'",
     }),
     controller.getNearbyPendingShipments
+  );
+
+  router.post(
+    "/r/shipments/:shipmentId/accept",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to 'riders'",
+    }),
+    controller.acceptShipment
+  );
+
+  router.post(
+    "/r/shipments/:shipmentId/update-status",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to 'riders'",
+    }),
+    validate(_.ShipmentStatusSchema),
+    controller.setShipmentStatus
   );
 };

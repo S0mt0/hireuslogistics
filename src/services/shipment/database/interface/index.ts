@@ -51,7 +51,31 @@ export interface IShipment {
   cancelledAt: Date;
 
   /** Estimated time of shipment delivery */
-  arrivesIn: string;
+  estimatedDeliveryTime: Date;
+
+  /** Estimated delivery duration */
+  estimatedDeliveryDuration: string;
+
+  /** Metadata containing travel details in terms of duration */
+  travelDurationMetadata: {
+    /** Travel time from rider's location to pickup location */
+    riderToPickup: {
+      text: string;
+      value: number;
+    };
+
+    /** Travel time from pickup location to dropoff location */
+    pickupToDropoff: {
+      text: string;
+      value: number;
+    };
+
+    /** Estimated total travel time from `point A` to `point C` */
+    totalDuration: {
+      text: string;
+      value: number;
+    };
+  };
 
   /** Currency of payment */
   currency: string;

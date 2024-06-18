@@ -401,8 +401,8 @@ export class RiderController {
   };
 
   /**
-   * Handles request tofetch all shipment (5-6 km) within a rider's location
-   * @route {POST} /api/v1/r/get-shipments-within
+   * Handles request to fetch all shipment (5-6 km) within a rider's location
+   * @route {POST} /api/v1/r/shipments/get-shipments-within
    * @access protected
    */
   public getNearbyPendingShipments = async (
@@ -425,6 +425,58 @@ export class RiderController {
       success: true,
       message,
       data: { nbHits: shipments.length, shipments },
+    });
+  };
+
+  /**
+   * Handles request to accept a pending shipment
+   * @route {POST} /api/v1/r/shipments/:shipmentId/accept
+   * @access protected
+   */
+  public acceptShipment = async (req: CustomRequest, res: Response) => {
+    const { shipmentId } = req.params;
+    const riderId = req.user?.userId;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
+
+    validateObjectId(shipmentId);
+
+    const { shipment, rider } = await this.service.acceptShipment({
+      riderId,
+      shipmentId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' ASAP`,
+      data: { shipment, rider },
+    });
+  };
+
+  /**
+   * Updates the shipment status
+   * @route {POST} /api/v1/r/shipments/:shipmentId/update-status
+   * @access protected
+   */
+  public setShipmentStatus = async (req: CustomRequest, res: Response) => {
+    const { shipmentId } = req.params;
+    const riderId = req.user?.userId;
+    const data = req.body;
+
+    if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
+
+    validateObjectId(shipmentId);
+
+    const shipment = await this.service.updateStatus({
+      riderId,
+      shipmentId,
+      data,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: `Success`,
+      data: { shipment },
     });
   };
 }

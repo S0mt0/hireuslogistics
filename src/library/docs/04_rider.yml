@@ -325,7 +325,7 @@ paths:
         "502":
           description: Error while uploading to cloudinary
 
-  /api/v1/r/get-shipments-within:
+  /api/v1/r/shipments/get-shipments-within:
     get:
       tags:
         - Riders

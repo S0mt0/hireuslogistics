@@ -4,15 +4,18 @@ import axios from "axios";
 import mongoose, { Document, Types, isObjectIdOrHexString } from "mongoose";
 
 import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
+import { sendError } from "../../../library/errors";
+
 import {
   Avatar,
   CustomRequest,
   Days,
   Hours,
+  Location,
   Minutes,
   TimeInMilliseconds,
 } from "../../../types";
-import { sendError } from "../../../library/errors";
+
 import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
@@ -239,10 +242,10 @@ export const generateId = (length: number = 10) => {
 export const isModelRegistered = (model: string) =>
   mongoose.modelNames().includes(model);
 
-/** Checks the validity of mongoose Id passed in from request params */
+/** Checks the validity of mongoose Id passed in from request params or body */
 export function validateObjectId(objectId: string) {
   if (!isObjectIdOrHexString(objectId))
-    sendError.BadRequestError("Invalid ID in request params");
+    sendError.BadRequestError("Invalid Id in request body or params");
 }
 
 /** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
@@ -618,3 +621,93 @@ export const selectivelyUpdateRiderProfile = async (
 
   return rider;
 };
+
+export function calculateEstimatedDeliveryTime(
+  acceptedAt: Date,
+  totalDurationSeconds: number
+): Date {
+  const acceptedAtTime = acceptedAt.getTime(); // Get time in milliseconds
+
+  const estimatedDeliveryTime = new Date(
+    acceptedAtTime + totalDurationSeconds * 1000
+  ); // Convert duration to milliseconds and add
+
+  return estimatedDeliveryTime;
+}
+
+export const getOverallTravelTimes = async ({
+  riderLocation,
+  pickupLocation,
+  dropoffLocation,
+}: {
+  riderLocation: Location;
+  pickupLocation: Location;
+  dropoffLocation: Location;
+}) => {
+  const origins = `${riderLocation.lat},${riderLocation.lng}|${pickupLocation.lat},${pickupLocation.lng}`;
+  const destinations = `${pickupLocation.lat},${pickupLocation.lng}|${dropoffLocation.lat},${dropoffLocation.lng}`;
+
+  const url = `https://maps.googleapis.com/maps/api/distancematrix/json?units=metric&origins=${origins}&destinations=${destinations}&key=${envs.googleMapsApiKey}`;
+
+  try {
+    const response = await axios.get(url);
+    const data = response.data;
+
+    if (data.status !== "OK")
+      sendError.BadRequestError(data?.error_message, data);
+
+    // Extract and calculate travel times
+    const riderToPickupDuration = data.rows[0].elements[0].duration.value; // in seconds
+    const pickupToDropoffDuration = data.rows[1].elements[1].duration.value; // in seconds
+
+    const totalDuration = riderToPickupDuration + pickupToDropoffDuration;
+
+    return {
+      riderToPickup: {
+        text: data.rows[0].elements[0].duration.text as string,
+        value: riderToPickupDuration as number,
+      },
+      pickupToDropoff: {
+        text: data.rows[1].elements[1].duration.text as string,
+        value: pickupToDropoffDuration as number,
+      },
+      totalDuration: {
+        text: `${Math.ceil(totalDuration / 60)} mins` as string,
+        value: totalDuration as number,
+      },
+    };
+  } catch (error) {
+    const status = error?.data?.status;
+
+    if (status === "ZERO_RESULTS")
+      sendError.BadRequestError(
+        "Unsupported geo-coordinates. Please enter a valid location."
+      );
+
+    if (status === "REQUEST_DENIED")
+      sendError.unauthorizationError(error?.message);
+
+    sendError.serverError(error?.message);
+  }
+};
+
+// // Example usage
+// (async () => {
+//   try {
+//     const travelTimes = await getOverallTravelTimes({
+//       riderLocation: { lat: 40.73061, lng: -73.935242 }, // Example coordinates
+//       pickupLocation: { lat: 40.749825, lng: -73.987963 },
+//       dropoffLocation: { lat: 40.712776, lng: -74.005974 },
+//     });
+
+//     console.log(
+//       "arrival time: ",
+//       calculateEstimatedDeliveryTime(
+//         new Date(Date.now()),
+//         travelTimes.totalDuration.value
+//       ).toTimeString()
+//     );
+//   } catch (error) {
+//     console.error("Error:", error);
+//   }
+// })();

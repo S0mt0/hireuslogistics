@@ -1,7 +1,12 @@
 import { isEmail } from "validator";
 
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
-import { sendError } from "../../../../library";
+import {
+  calculateEstimatedDeliveryTime,
+  getOverallTravelTimes,
+  sendError,
+  validateObjectId,
+} from "../../../../library";
 import { IRider, IRiderModel } from "../interface";
 import { Rider } from "../model";
 
@@ -9,7 +14,7 @@ import { Report } from "../../../report/database/model";
 import { IReportModel } from "../../../report/database/interface";
 import { Shipment } from "../../../shipment/database/model";
 import { IShipmentModel } from "../../../shipment/database/interface";
-import { PipelineStage } from "mongoose";
+import { ObjectId, PipelineStage } from "mongoose";
 
 /** Rider service class. */
 export class RiderService {
@@ -221,6 +226,11 @@ export class RiderService {
     if (!rider)
       sendError.notfoundError("That rider was not found in our records.");
 
+    if (rider.status === "suspended")
+      sendError.unauthorizationError(
+        "Your account has been suspended👊🚫! Please contact the admin."
+      );
+
     if (!rider.address || !Object.values(rider.address).length)
       sendError.BadRequestError("Please update your address first");
 
@@ -252,10 +262,18 @@ export class RiderService {
             type: "Point",
             coordinates,
           },
-          distanceField: "distance",
+          distanceField: "distanceInMeters", // Distance in meters,
           maxDistance: radiusInMeters,
           spherical: true,
           key: "pickup_location.location", // Specify the index to use
+        },
+      },
+      {
+        $addFields: {
+          distanceAway: {
+            kilometers: { $divide: ["$distanceInMeters", 1000] }, // Distance in kilometers
+            meters: "$distanceInMeters", // Distance in meters
+          },
         },
       },
       { $match: { status: "pending" } },
@@ -263,6 +281,7 @@ export class RiderService {
       {
         $project: {
           _id: 1,
+          distanceAway: 1,
           tracking_number: 1,
           sender: 1,
           receiver: 1,
@@ -284,6 +303,137 @@ export class RiderService {
     const shipments = await this.shipmentModel.aggregate(pipeline);
 
     return shipments;
+  };
+
+  public acceptShipment = async ({
+    riderId,
+    shipmentId,
+  }: {
+    shipmentId: string;
+    riderId: string;
+  }) => {
+    const rider = await this.findByRiderId(riderId);
+    if (!rider)
+      sendError.notfoundError("That rider was not found in our records.");
+
+    if (rider.status === "suspended")
+      sendError.unauthorizationError(
+        "Your account has been suspended👊🚫! Please contact the admin."
+      );
+
+    if (!rider.verified_kyc)
+      sendError.BadRequestError(
+        "Hey there, kindly complete your KYC verification."
+      );
+
+    if (rider.presence === "offline")
+      sendError.BadRequestError(
+        "Hey champ, kindly set your presence to 'online'."
+      );
+
+    if (rider.engaged)
+      sendError.BadRequestError("You are currently engaged with a shipment.");
+
+    const shipment = await this.shipmentModel.findById(shipmentId);
+    if (!shipment)
+      sendError.notfoundError("That shipment was not found in our records.");
+
+    if (shipment.status !== "pending")
+      sendError.BadRequestError(
+        "Sorry, this shipment is no longer available. Try again."
+      );
+
+    const data = {
+      riderLocation: {
+        lat: rider.address.latitude,
+        lng: rider.address.longitude,
+      },
+
+      pickupLocation: {
+        lat: shipment.pickup_location.latitude,
+        lng: shipment.pickup_location.longitude,
+      },
+
+      dropoffLocation: {
+        lat: shipment.dropoff_location.latitude,
+        lng: shipment.dropoff_location.longitude,
+      },
+    };
+
+    const acceptedAt = new Date(Date.now());
+    const travelTimes = await getOverallTravelTimes(data);
+    const estimatedDeliveryTime = calculateEstimatedDeliveryTime(
+      acceptedAt,
+      travelTimes.totalDuration.value
+    );
+
+    shipment.status = "accepted";
+    shipment.acceptedAt = acceptedAt;
+    shipment.rider = riderId as unknown as ObjectId;
+    shipment.estimatedDeliveryDuration = travelTimes.totalDuration.text;
+    shipment.estimatedDeliveryTime = estimatedDeliveryTime;
+    shipment.travelDurationMetadata = travelTimes;
+
+    rider.engaged = true;
+
+    await shipment.save();
+    await rider.save();
+
+    return { shipment, rider };
+  };
+
+  public updateStatus = async ({
+    riderId,
+    shipmentId,
+    data,
+  }: {
+    riderId: string;
+    shipmentId: string;
+    data: { status: "ongoing" | "delivered" };
+  }) => {
+    const rider = await this.findByRiderId(riderId);
+    if (!rider)
+      sendError.notfoundError("That rider was not found in our records.");
+
+    if (rider.status === "suspended")
+      sendError.unauthorizationError(
+        "Your account has been suspended👊🚫! Please contact the admin."
+      );
+
+    if (!rider.verified_kyc)
+      sendError.BadRequestError(
+        "Hey there, kindly complete your KYC verification."
+      );
+
+    if (rider.presence === "offline")
+      sendError.BadRequestError(
+        "Hey champ, kindly set your presence to 'online'."
+      );
+
+    const shipment = await this.shipmentModel.findOne({
+      _id: shipmentId,
+      rider: riderId,
+    });
+
+    if (!shipment)
+      sendError.notfoundError(
+        "Sorry we did not find this shipment in our records."
+      );
+
+    if (shipment.status === "delivered" && data.status === "delivered")
+      sendError.duplicateRequestError(
+        "This shipment has already been marked delivered."
+      );
+
+    if (shipment.status !== "accepted" && shipment.status !== "ongoing")
+      sendError.BadRequestError(
+        "Sorry, you can only update an ongoing or recently accepted shipment."
+      );
+
+    shipment.status = data.status;
+    await shipment.save();
+
+    return shipment;
   };
 }
 

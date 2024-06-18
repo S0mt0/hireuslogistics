@@ -53,7 +53,7 @@ export class ShipmentController {
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
       shipment_cost,
-      // arrivesIn: text,
+      // estimatedDeliveryTime: text,
       pickup_location: {
         ...req.body.pickup_location,
         location: { type: "Point", coordinates: [originLong, originLat] },

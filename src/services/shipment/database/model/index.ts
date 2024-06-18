@@ -22,7 +22,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "User",
     },
 
-    arrivesIn: String,
+    estimatedDeliveryDuration: String,
 
     reviewed: {
       type: Boolean,
@@ -109,7 +109,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: String,
       unique: true,
       minlength: 10,
-      maxlength: 10,
     },
 
     shipment_cost: Number,
@@ -117,6 +116,28 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     acceptedAt: {
       type: Date,
       validate: [isDate, "Invalid Date"],
+    },
+
+    estimatedDeliveryTime: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    travelDurationMetadata: {
+      riderToPickup: {
+        text: String,
+        value: Number,
+      },
+
+      pickupToDropoff: {
+        text: String,
+        value: Number,
+      },
+
+      totalDuration: {
+        text: String,
+        value: Number,
+      },
     },
 
     deliveredAt: {
