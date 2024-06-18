@@ -437,7 +437,6 @@ export class RiderController {
     const riderId = req.user?.userId;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
-
     validateObjectId(shipmentId);
 
     const { shipment, rider } = await this.service.acceptShipment({

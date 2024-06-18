@@ -338,12 +338,7 @@ paths:
       parameters:
         - name: radius
           in: query
-          description: Specify the maximum range within which available shipments returned are limited. If this value is specified, the `unit` must be provided, otherwise it defaults to `5Km`, i.e `5000m`
-          required: false
-          type: string
-        - name: unit
-          in: query
-          description: Specify what units `radius` should be used with. Supported units include `m` or `meters`, and `km` or `kilometers` respectively.
+          description: Specify the maximum range within which available shipments returned are limited. `Note` - Values are in metric units, so ensure to provide a valid value in `meters`.
           required: false
           type: string
         - name: lat
@@ -446,6 +441,64 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/r/shipments/{id}/accept:
+    post:
+      tags:
+        - Riders
+      summary: Accepts and engages shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be accepted
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Bad request
+        "403":
+          description: Unauthorized request
+        "404":
+          description: Shipment or rider was not found
+        "409":
+          description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/{id}/update-status:
+    post:
+      tags:
+        - Riders
+      summary: Updates shipment progress/status
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: request
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/shipmentStatusRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Bad request
+        "403":
+          description: Unauthorized request
+        "404":
+          description: Shipment or rider was not found
+        "409":
+          description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   signupRider:
     type: object
@@ -528,6 +581,17 @@ definitions:
       email:
         type: string
         required: true
+
+  shipmentStatusRider:
+    type: object
+    properties:
+      status:
+        type: string
+        required: true
+        enum:
+          - ongoing
+          - delivered
+        default: ongoing
 
   verifyEmailRider:
     type: object

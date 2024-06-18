@@ -11,6 +11,7 @@ import {
   getRandomNumbers,
   getTravelTime,
   sendError,
+  validateObjectId,
 } from "../../../library";
 import { IShipment } from "../database";
 
@@ -43,7 +44,7 @@ export class ShipmentController {
         "That shipment covers zero distance. Adjust your location, and try again!"
       );
 
-    const { text, value } = await getTravelTime(origin, destination);
+    const { value } = await getTravelTime(origin, destination);
 
     const shipment_cost = getCostFactor(value);
 
@@ -53,7 +54,6 @@ export class ShipmentController {
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
       shipment_cost,
-      // estimatedDeliveryTime: text,
       pickup_location: {
         ...req.body.pickup_location,
         location: { type: "Point", coordinates: [originLong, originLat] },
@@ -87,6 +87,7 @@ export class ShipmentController {
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+    validateObjectId(shipmentId);
 
     const updated_shipment = await this.service.editShipment({
       data: req.body,
@@ -112,6 +113,7 @@ export class ShipmentController {
     const query = req.query;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+    validateObjectId(shipmentId);
 
     const shipment = await this.service.findShipment({
       shipmentId,
@@ -135,6 +137,7 @@ export class ShipmentController {
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+    validateObjectId(shipmentId);
 
     await this.service.deleteShipment({
       shipmentId,
@@ -170,6 +173,7 @@ export class ShipmentController {
     const payload = req.body;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+    validateObjectId(shipmentId);
 
     const foundShipment = await this.service.findShipment({
       shipmentId,
@@ -207,11 +211,15 @@ export class ShipmentController {
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+    validateObjectId(shipmentId);
 
     const shipment = await this.service.findShipment({ shipmentId, userId });
 
     if (shipment.status === "cancelled")
       sendError.duplicateRequestError("This shipment is already cancelled");
+
+    if (shipment.status !== "pending")
+      sendError.BadRequestError("You can only cancel a pending shipment");
 
     // update shipment's intrinsic properties
     shipment.status = "cancelled";
@@ -240,6 +248,7 @@ export class ShipmentController {
     const { shipmentId } = req.params;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+    validateObjectId(shipmentId);
 
     const shipment = await this.service.findShipment({ shipmentId, userId });
 

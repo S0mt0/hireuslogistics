@@ -239,14 +239,13 @@ export class RiderService {
     let radiusInMeters = 5000; // 5km radius
     let coordinates = rider.address.location.coordinates;
 
-    const { radius, unit, lng, lat } = query;
+    const { radius, lng, lat } = query;
 
-    if (radius && unit && (unit.toLowerCase() === "m" || "meters")) {
+    if (radius) {
+      if (isNaN(parseInt(radius)))
+        sendError.BadRequestError("`radius` must be a number");
+
       radiusInMeters = radius;
-    }
-
-    if (radius && unit && (unit.toLowerCase() === "km" || "kilometers")) {
-      radiusInMeters = radius / 1000;
     }
 
     if (lng && lat) {

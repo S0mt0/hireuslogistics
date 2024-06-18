@@ -67,14 +67,14 @@ export default (router: Router) => {
     .get(
       authenticator,
       validateRoles(["rider"], {
-        message: "This route is exclusive to 'riders' only.",
+        message: "This route is exclusive to riders🏍️🏍️🏍️ only.",
       }),
       controller.getProfile
     )
     .patch(
       authenticator,
       validateRoles(["rider"], {
-        message: "This route is exclusive to 'riders' only.",
+        message: "This route is exclusive to riders🏍️🏍️🏍️ only.",
       }),
       validateProfilePayload(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
       controller.updateProfile
@@ -85,7 +85,7 @@ export default (router: Router) => {
     "/r/update-password",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to 'riders' only.",
+      message: "This route is exclusive to riders🏍️🏍️🏍️ only.",
     }),
     validate(_.UpdatePasswordSchema),
     controller.changePassword
@@ -95,7 +95,7 @@ export default (router: Router) => {
     "/r/address",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to 'riders'",
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     validate(_.UserAddressSchema),
     controller.setAddress
@@ -113,7 +113,7 @@ export default (router: Router) => {
     "/r/shipments/get-shipments-within",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to 'riders'",
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     controller.getNearbyPendingShipments
   );
@@ -122,7 +122,7 @@ export default (router: Router) => {
     "/r/shipments/:shipmentId/accept",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to 'riders'",
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     controller.acceptShipment
   );
@@ -131,7 +131,7 @@ export default (router: Router) => {
     "/r/shipments/:shipmentId/update-status",
     authenticator,
     validateRoles(["rider"], {
-      message: "This route is exclusive to 'riders'",
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     validate(_.ShipmentStatusSchema),
     controller.setShipmentStatus

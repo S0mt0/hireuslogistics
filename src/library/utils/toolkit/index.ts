@@ -664,16 +664,22 @@ export const getOverallTravelTimes = async ({
 
     return {
       riderToPickup: {
-        text: data.rows[0].elements[0].duration.text as string,
+        text: data?.rows[0]?.elements[0]?.duration?.text?.replace(
+          "mins",
+          "minutes"
+        ) as string,
         value: riderToPickupDuration as number,
       },
       pickupToDropoff: {
-        text: data.rows[1].elements[1].duration.text as string,
+        text: data?.rows[1]?.elements[1]?.duration?.text?.replace(
+          "mins",
+          "minutes"
+        ) as string,
         value: pickupToDropoffDuration as number,
       },
       totalDuration: {
-        text: `${Math.ceil(totalDuration / 60)} mins` as string,
-        value: totalDuration as number,
+        text: `${Math.ceil(totalDuration / 60)} minutes` as string,
+        value: Math.ceil(totalDuration) as number,
       },
     };
   } catch (error) {
