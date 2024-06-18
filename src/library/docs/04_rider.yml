@@ -472,7 +472,7 @@ paths:
     get:
       tags:
         - Riders
-      summary: Returns all shipment history associated with a rider
+      summary: Returns details of a single shipment associated with a rider
       produces:
         - application/json
       security:
