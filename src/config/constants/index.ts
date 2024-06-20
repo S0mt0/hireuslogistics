@@ -14,7 +14,7 @@ export const shipmentCosts = {
 
 /** User roles object */
 export const userRoles = {
-  SUPER_ADMIN: "super admin",
+  SUPER_ADMIN: "x-admin",
   ADMIN: "admin",
   EDITOR: "editor",
   MANAGER: "manager",
@@ -27,13 +27,14 @@ export const userRoles = {
 
 /** User roles list */
 export const userRolesList = [
-  "super admin",
+  "x-admin",
   "admin",
   "editor",
   "manager",
   "marketer",
   "cro",
   "user",
+  "company",
 ];
 
 /** **Account Types** object */
@@ -72,3 +73,5 @@ export const account_type = "account_type";
 
 /** string => `HireUs Logistics` */
 export const APP_NAME = "HireUs Logistics";
+
+export const MAX_DEFAULT_COUNT = 3;

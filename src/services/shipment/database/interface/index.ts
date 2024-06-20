@@ -14,7 +14,7 @@ export type Payment = {
 };
 
 export interface IShipment {
-  /** Shipment's tracking nmuber */
+  /** Shipment's tracking number */
   tracking_number: string;
 
   /** Sender of the shipment */
@@ -57,22 +57,25 @@ export interface IShipment {
   estimatedDeliveryDuration: string;
 
   /** Metadata containing travel details in terms of duration */
-  travelDurationMetadata: {
+  travelTimeMetadata: {
     /** Travel time from rider's location to pickup location */
     riderToPickup: {
       text: string;
+      /** Value is in seconds */
       value: number;
     };
 
     /** Travel time from pickup location to dropoff location */
     pickupToDropoff: {
       text: string;
+      /** Value is in seconds */
       value: number;
     };
 
-    /** Estimated total travel time from `point A` to `point C` */
+    /** Estimated total travel time from `point A` to `point C` ie from rider's location to dropoff location */
     totalDuration: {
       text: string;
+      /** Value is in seconds */
       value: number;
     };
   };

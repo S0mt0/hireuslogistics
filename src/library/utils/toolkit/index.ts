@@ -1,7 +1,7 @@
 import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-import mongoose, { Document, Types, isObjectIdOrHexString } from "mongoose";
+import mongoose, { isObjectIdOrHexString } from "mongoose";
 
 import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import { sendError } from "../../../library/errors";
@@ -10,6 +10,7 @@ import {
   Avatar,
   CustomRequest,
   Days,
+  CustomGenericDocument,
   Hours,
   Location,
   Minutes,
@@ -19,6 +20,7 @@ import {
 import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
+import { Types } from "mongoose";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -268,12 +270,31 @@ export const getTravelTime = async (
 
       if (data.status === "OK") {
         // Extract travel time from response
-        const text = data.routes[0].legs[0].duration.text as string;
-        const value = data.routes[0].legs[0].duration.value as number;
+        const time_text = data.routes[0].legs[0].duration.text as string;
+        const time_value = data.routes[0].legs[0].duration.value as number;
+        const time_valueInMinutes = time_value / 60;
+
+        // Extract travel distance from response
+        const distance_text = data.routes[0].legs[0].distance.text as string;
+        const distanceInMeters = data.routes[0].legs[0].distance
+          .value as number;
+        const distanceInKilometers = time_value / 1000;
+
+        const time = {
+          text: time_text,
+          valueInSeconds: time_value,
+          valueInMinutes: time_valueInMinutes,
+        };
+
+        const distance = {
+          text: distance_text,
+          distanceInMeters,
+          distanceInKilometers,
+        };
 
         return {
-          text,
-          value,
+          time,
+          distance,
         };
       } else {
         sendError.BadRequestError(data?.error_message, data);
@@ -295,15 +316,13 @@ export const getTravelTime = async (
 };
 
 /** Returns shipment cost factor based on the travel time
- * @param travelTime in seconds */
+ * @param travelTime in minutes */
 export const getCostFactor = (travelTime: number) => {
-  const timeInMinutes = travelTime / 60;
-
-  if (timeInMinutes <= 1) {
+  if (travelTime <= 1) {
     return shipmentCosts.COST_PER_MINUTE;
-  } else if (timeInMinutes > 1 && timeInMinutes <= 5) {
+  } else if (travelTime > 1 && travelTime <= 5) {
     return shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
-  } else if (timeInMinutes > 5) {
+  } else if (travelTime > 5) {
     return shipmentCosts.COST_ABOVE_5_MINUTES;
   }
 };
@@ -316,7 +335,7 @@ export const getCostFactor = (travelTime: number) => {
  */
 export function getCommission(amount: number, percentage: number = 20) {
   const commission = (amount * percentage) / 100;
-  return commission.toFixed(2);
+  return parseFloat(commission.toFixed(2));
 }
 
 export const uploadImageToCloudinary = async (
@@ -369,10 +388,7 @@ export const deleteImageFromCloudinary = async (imgUrl: string) => {
  * @returns updated shipment document
  */
 export const selectivelyUpdateShipment = async (
-  shipment: Document<unknown, {}, IShipment> &
-    IShipment & {
-      _id: Types.ObjectId;
-    },
+  shipment: CustomGenericDocument<IShipment>,
   data: Partial<IShipment>
 ) => {
   if (data.description) {
@@ -478,6 +494,30 @@ export const selectivelyUpdateShipment = async (
     }
   }
 
+  // recalculate and update commission and shipment cost again, just in case either pickup or dropoff locations changed with the update
+  const originLat = shipment.pickup_location.latitude;
+  const originLong = shipment.pickup_location.longitude;
+
+  const destinationLat = shipment.dropoff_location.latitude;
+  const destinationLong = shipment.dropoff_location.longitude;
+
+  const origin = `${originLat},${originLong}`;
+  const destination = `${destinationLat},${destinationLong}`;
+
+  if (origin == destination)
+    sendError.BadRequestError(
+      "That shipment covers zero distance. Adjust your location, and try again!"
+    );
+
+  const {
+    time: { valueInMinutes },
+  } = await getTravelTime(origin, destination);
+
+  const shipment_cost = getCostFactor(valueInMinutes);
+
+  shipment.shipment_cost = shipment_cost;
+  shipment.commission = getCommission(shipment_cost);
+
   // update shipment
   await shipment.save({ validateBeforeSave: true });
 
@@ -491,10 +531,7 @@ export const selectivelyUpdateShipment = async (
  * @returns updated user document
  */
 export const selectivelyUpdateUserProfile = async (
-  user: Document<unknown, {}, IUser> &
-    IUser & {
-      _id: Types.ObjectId;
-    },
+  user: CustomGenericDocument<IUser>,
   data: Partial<IUser>
 ) => {
   if (data.avatarUrl) {
@@ -561,10 +598,7 @@ export const selectivelyUpdateUserProfile = async (
  * @returns updated rider document
  */
 export const selectivelyUpdateRiderProfile = async (
-  rider: Document<unknown, {}, IRider> &
-    IRider & {
-      _id: Types.ObjectId;
-    },
+  rider: CustomGenericDocument<IRider>,
   data: Partial<IRider>
 ) => {
   if (data.avatarUrl) {
@@ -635,7 +669,7 @@ export function calculateEstimatedDeliveryTime(
   return estimatedDeliveryTime;
 }
 
-export const getOverallTravelTimes = async ({
+export const getMultiPointsTravelTimes = async ({
   riderLocation,
   pickupLocation,
   dropoffLocation,
@@ -665,20 +699,23 @@ export const getOverallTravelTimes = async ({
     return {
       riderToPickup: {
         text: data?.rows[0]?.elements[0]?.duration?.text?.replace(
-          "mins",
+          "min",
           "minutes"
         ) as string,
+        /** Value is in `seconds` */
         value: riderToPickupDuration as number,
       },
       pickupToDropoff: {
         text: data?.rows[1]?.elements[1]?.duration?.text?.replace(
-          "mins",
+          "min",
           "minutes"
         ) as string,
+        /** Value is in `seconds` */
         value: pickupToDropoffDuration as number,
       },
       totalDuration: {
         text: `${Math.ceil(totalDuration / 60)} minutes` as string,
+        /** Value is in `seconds` */
         value: Math.ceil(totalDuration) as number,
       },
     };
@@ -697,10 +734,13 @@ export const getOverallTravelTimes = async ({
   }
 };
 
+/** Converts a `string` or `number` or `ObjectId` or `ObjectIdLike` into an **ObjectId Type** */
+export const makeObjectId = (inputId: string) => new Types.ObjectId(inputId);
+
 // // Example usage
 // (async () => {
 //   try {
-//     const travelTimes = await getOverallTravelTimes({
+//     const travelTimes = await getMultiPointsTravelTimes({
 //       riderLocation: { lat: 40.73061, lng: -73.935242 }, // Example coordinates
 //       pickupLocation: { lat: 40.749825, lng: -73.987963 },
 //       dropoffLocation: { lat: 40.712776, lng: -74.005974 },

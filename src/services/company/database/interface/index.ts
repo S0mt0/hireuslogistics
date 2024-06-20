@@ -29,6 +29,15 @@ export interface ICompany {
   /** Activity status of company account */
   status: "suspended" | "active";
 
+  /** When user account gets suspended */
+  suspendedAt: Date;
+
+  /** Date when a user account should resume from suspension */
+  resumeAt: Date;
+
+  /** Warning counts after a company user faults */
+  defaultCount: number;
+
   /** Status checking agreement to terms of service */
   terms_of_service: boolean;
 

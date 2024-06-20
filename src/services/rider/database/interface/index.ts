@@ -88,6 +88,15 @@ export interface IRider {
   /** Activity status of a rider */
   status: "suspended" | "active";
 
+  /** Warning counts after a rider faults */
+  defaultCount: number;
+
+  /** When user account gets suspended */
+  suspendedAt: Date;
+
+  /** Date when a user account should resume from suspension */
+  resumeAt: Date;
+
   /** Tells when/if a driver is offline or online */
   presence: "online" | "offline";
 

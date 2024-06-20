@@ -8,11 +8,6 @@ const description = fs
   .readFileSync("src/library/docs/description.md")
   .toString();
 
-const baseUrl =
-  envs.env === "development"
-    ? `http://localhost:${envs.port}/api/v1`
-    : `https://hireus-logistics-be0a8c34296c.herokuapp.com/api/v1`;
-
 const swagger: Options = {
   swaggerDefinition: {
     info: {

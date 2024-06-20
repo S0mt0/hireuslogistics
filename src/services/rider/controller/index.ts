@@ -500,7 +500,7 @@ export class RiderController {
 
     return res.status(status.OK).json({
       success: true,
-      message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' ASAP`,
+      message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' as soon as package gets picked up from the pickup location.`,
       data: { shipment, rider },
     });
   };
@@ -516,7 +516,6 @@ export class RiderController {
     const data = req.body;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
-
     validateObjectId(shipmentId);
 
     const shipment = await this.service.updateStatus({

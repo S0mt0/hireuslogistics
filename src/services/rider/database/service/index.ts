@@ -3,7 +3,7 @@ import { isEmail } from "validator";
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
 import {
   calculateEstimatedDeliveryTime,
-  getOverallTravelTimes,
+  getMultiPointsTravelTimes,
   sendError,
   validateObjectId,
 } from "../../../../library";
@@ -370,7 +370,7 @@ export class RiderService {
     };
 
     const acceptedAt = new Date(Date.now());
-    const travelTimes = await getOverallTravelTimes(data);
+    const travelTimes = await getMultiPointsTravelTimes(data);
     const estimatedDeliveryTime = calculateEstimatedDeliveryTime(
       acceptedAt,
       travelTimes.totalDuration.value
@@ -381,7 +381,7 @@ export class RiderService {
     shipment.rider = riderId as unknown as ObjectId;
     shipment.estimatedDeliveryDuration = travelTimes.totalDuration.text;
     shipment.estimatedDeliveryTime = estimatedDeliveryTime;
-    shipment.travelDurationMetadata = travelTimes;
+    shipment.travelTimeMetadata = travelTimes;
 
     rider.engaged = true;
 
@@ -431,7 +431,7 @@ export class RiderService {
 
     if (shipment.status === "delivered" && data.status === "delivered")
       sendError.duplicateRequestError(
-        "This shipment has already been marked delivered."
+        "This shipment has already been marked as delivered."
       );
 
     if (shipment.status !== "accepted" && shipment.status !== "ongoing")
