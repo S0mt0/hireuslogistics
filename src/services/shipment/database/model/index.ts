@@ -123,7 +123,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       validate: [isDate, "Invalid Date"],
     },
 
-    travelDurationMetadata: {
+    travelTimeMetadata: {
       riderToPickup: {
         text: String,
         value: Number,
@@ -157,7 +157,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         if (isModelRegistered("Rider")) {
           return {
             select:
-              "first_name last_name email phone avatarUrl bike_brand plate_number",
+              "first_name last_name email phone avatarUrl bike_brand plate_number address.longitude address.latitude",
           };
         } else {
           return false;

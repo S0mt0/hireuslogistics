@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -65,6 +65,22 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       default: "active",
     },
 
+    defaultCount: {
+      type: Number,
+      default: 0,
+      max: 0,
+    },
+
+    suspendedAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    resumeAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
     company_id: {
       type: String,
       default: generateId(6),
@@ -93,8 +109,18 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "verified_email",
       "terms_of_service",
       "password",
+      "defaultCount",
+      "suspendedAt",
+      "resumeAt",
     ]),
-    toJSON: transformSchema(["verified_email", "terms_of_service", "password"]),
+    toJSON: transformSchema([
+      "verified_email",
+      "terms_of_service",
+      "password",
+      "defaultCount",
+      "suspendedAt",
+      "resumeAt",
+    ]),
   }
 );
 

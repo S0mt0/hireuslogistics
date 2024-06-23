@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { fakerEN_NG } from "@faker-js/faker";
 
 import { IRider, IRiderModel } from "..";
 
@@ -153,6 +152,22 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       },
     },
 
+    defaultCount: {
+      type: Number,
+      default: 0,
+      max: 3,
+    },
+
+    suspendedAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    resumeAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
     account_type: {
       type: String,
       default: "rider",
@@ -202,8 +217,22 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
   {
     timestamps: true,
-    toObject: transformSchema(["verified_email", "password", "account_type"]),
-    toJSON: transformSchema(["verified_email", "password", "account_type"]),
+    toObject: transformSchema([
+      "verified_email",
+      "password",
+      "account_type",
+      "defaultCount",
+      "suspendedAt",
+      "resumeAt",
+    ]),
+    toJSON: transformSchema([
+      "verified_email",
+      "password",
+      "account_type",
+      "defaultCount",
+      "suspendedAt",
+      "resumeAt",
+    ]),
   }
 );
 

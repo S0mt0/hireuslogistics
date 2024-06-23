@@ -344,6 +344,11 @@ export class RiderController {
         "Sorry, we could not find that rider in our database."
       );
 
+    if (rider.status === "suspended")
+      sendError.unauthorizationError(
+        "Your account has been suspended👊🚫! Please contact the admin."
+      );
+
     const oldAvatarUrl = rider.avatarUrl;
     let avatarUrl = rider.avatarUrl;
 
@@ -482,6 +487,22 @@ export class RiderController {
   };
 
   /**
+   * Summary of rider's activites
+   * @route {POST} /api/v1/r/insight
+   * @access protected
+   */
+  public lookupInsight = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+
+    const insight = await this.service.lookupRider(userId);
+
+    return res.status(status.OK).json({
+      success: true,
+      data: { insight },
+    });
+  };
+
+  /**
    * Handles request to accept a pending shipment
    * @route {POST} /api/v1/r/shipments/:shipmentId/accept
    * @access protected
@@ -500,7 +521,7 @@ export class RiderController {
 
     return res.status(status.OK).json({
       success: true,
-      message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' ASAP`,
+      message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' as soon as package gets picked up from the pickup location.`,
       data: { shipment, rider },
     });
   };
@@ -516,7 +537,6 @@ export class RiderController {
     const data = req.body;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
-
     validateObjectId(shipmentId);
 
     const shipment = await this.service.updateStatus({

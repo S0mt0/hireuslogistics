@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -12,6 +12,54 @@ import {
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
+import { IAddress } from "types";
+
+const AddressSchema = new mongoose.Schema<IAddress>(
+  {
+    addressId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+
+    location: {
+      type: { type: String, default: "Point" },
+      coordinates: {
+        type: [Number],
+        required: [true, "Coordinates are required"],
+      },
+    },
+
+    longitude: {
+      type: Number,
+      required: [true, "Longitude is required"],
+    },
+
+    latitude: {
+      type: Number,
+      required: [true, "Latitude is required"],
+    },
+
+    address_text: {
+      type: String,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      trim: true,
+      required: [true, "Country is required"],
+    },
+
+    state: {
+      type: String,
+      required: [true, "State is required"],
+
+      trim: true,
+    },
+  }
+  // { _id: false }
+);
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
@@ -37,6 +85,16 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
         message: (props) => `${props.value} is not a valid email!`,
       },
+    },
+
+    suspendedAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    resumeAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
     },
 
     phone: [String],
@@ -95,6 +153,14 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     referrer: String,
 
+    defaultCount: { type: Number, default: 0, max: 3 },
+
+    status: {
+      type: String,
+      enum: ["active", "suspended"],
+      default: "active",
+    },
+
     account_type: {
       type: String,
       enum: ["admin", "personal", "vendor"],
@@ -152,14 +218,19 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
           trim: true,
         },
       },
-      { _id: false },
     ],
 
     products: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Product",
-        autopopulate: isModelRegistered("Product"),
+        autopopulate: function () {
+          if (isModelRegistered("Product")) {
+            return true;
+          } else {
+            return false;
+          }
+        },
       },
     ],
 
@@ -175,12 +246,18 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       "password",
       "terms_of_service",
       "refresh_token",
+      "defaultCount",
+      "suspendedAt",
+      "resumeAt",
     ]),
     toJSON: transformSchema([
       "verified_email",
       "password",
       "terms_of_service",
       "refresh_token",
+      "defaultCount",
+      "suspendedAt",
+      "resumeAt",
     ]),
   }
 );

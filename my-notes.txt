@@ -1,0 +1,12 @@
+A rider is required to update the status of a shipment to "ongoing" as soon as they pickup the package from the pickup location. If this update is not made, a user will be able to cancel the shipment, and whatever incoviniences incured will be the rider's sole responsibility. This means that a user cannot cancel an ongoing shipment.
+What happens when the shipment gets cancelled when the status is still ongoing. Example scenerio: 
+What happens when a user refuses to pay 
+give riders ability to report users
+block users who refuse to pay though shipment is completed
+enable users to edit shipment only if it is still pending
+enable users to delete shipment only if it is still pending
+enable rider to reject accepted shipment - provide reasons
+These should be included in the terms of service for both riders and users. So they are aware of the conditions at which their accounts get suspended
+suspendedAt and resumeAt properties to track when a user or rider gets suspended and when to resume their accounts
+TaC should include telling user/vendors that they should decline if a rider tries to convince them to cancel a shipment when in fact the shipment was delivered successfully. make them understand that this will have direct consequencies on their accounts
+There should be push notifications triggered by websockets to inform users when their shipments have been accepted in realtime

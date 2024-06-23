@@ -3,7 +3,7 @@ import { isEmail } from "validator";
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
 import {
   calculateEstimatedDeliveryTime,
-  getOverallTravelTimes,
+  getMultiPointsTravelTimes,
   sendError,
   validateObjectId,
 } from "../../../../library";
@@ -330,6 +330,11 @@ export class RiderService {
         "Your account has been suspended👊🚫! Please contact the admin."
       );
 
+    if (!rider.address || !Object.values(rider.address).length)
+      sendError.BadRequestError(
+        "Hey champ, you have to update your address in order to see shipments closest to you."
+      );
+
     if (!rider.verified_kyc)
       sendError.BadRequestError(
         "Hey there, kindly complete your KYC verification."
@@ -370,7 +375,7 @@ export class RiderService {
     };
 
     const acceptedAt = new Date(Date.now());
-    const travelTimes = await getOverallTravelTimes(data);
+    const travelTimes = await getMultiPointsTravelTimes(data);
     const estimatedDeliveryTime = calculateEstimatedDeliveryTime(
       acceptedAt,
       travelTimes.totalDuration.value
@@ -381,7 +386,7 @@ export class RiderService {
     shipment.rider = riderId as unknown as ObjectId;
     shipment.estimatedDeliveryDuration = travelTimes.totalDuration.text;
     shipment.estimatedDeliveryTime = estimatedDeliveryTime;
-    shipment.travelDurationMetadata = travelTimes;
+    shipment.travelTimeMetadata = travelTimes;
 
     rider.engaged = true;
 
@@ -409,6 +414,11 @@ export class RiderService {
         "Your account has been suspended👊🚫! Please contact the admin."
       );
 
+    if (!rider.address || !Object.values(rider.address).length)
+      sendError.BadRequestError(
+        "Hey champ, you have to update your address in order to see shipments closest to you."
+      );
+
     if (!rider.verified_kyc)
       sendError.BadRequestError(
         "Hey there, kindly complete your KYC verification."
@@ -427,11 +437,6 @@ export class RiderService {
     if (!shipment)
       sendError.notfoundError(
         "Sorry we did not find this shipment in our records."
-      );
-
-    if (shipment.status === "delivered" && data.status === "delivered")
-      sendError.duplicateRequestError(
-        "This shipment has already been marked delivered."
       );
 
     if (shipment.status !== "accepted" && shipment.status !== "ongoing")
@@ -455,10 +460,6 @@ export class RiderService {
     metadata: Record<string, any>;
     shipments: Record<string, any>[];
   }> => {
-    const rider = await this.findByRiderId(riderId);
-    if (!rider)
-      sendError.notfoundError("That rider was not found in our records.");
-
     // pagination
     const page = Number(query?.page) || 1;
     const limit = Number(query?.limit) || 10;
@@ -536,7 +537,7 @@ export class RiderService {
                 },
                 totalCompletedShipments: "$totalCompletedShipments",
                 totalCancelledShipments: "$totalCancelledShipments",
-                totalAccumulatedUnpaidCommissions: "$totalUnpaidCommissions",
+                totalUnpaidCommissions: "$totalUnpaidCommissions",
                 totalCommissionPaid: "$totalPaidCommissions",
               },
             },
@@ -591,6 +592,274 @@ export class RiderService {
       sendError.notfoundError("We did not find that shipment in our records.");
 
     return shipment;
+  };
+
+  public lookupRider = async (userId: string) => {
+    const pipeline: PipelineStage[] = [
+      // Match the rider
+      {
+        $match: {
+          _id: userId,
+        },
+      },
+
+      // Lookup shipments associated with the rider
+      {
+        $lookup: {
+          from: "shipments",
+          localField: "_id",
+          foreignField: "rider",
+          as: "shipments",
+        },
+      },
+
+      // Unwind shipments to calculate fields individually
+      {
+        $unwind: {
+          path: "$shipments",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+
+      // Add calculated fields to each shipment
+      {
+        $addFields: {
+          "shipments.completed": { $eq: ["$shipments.status", "delivered"] },
+          "shipments.pending": { $eq: ["$shipments.status", "pending"] },
+          "shipments.cancelled": { $eq: ["$shipments.status", "cancelled"] },
+          "shipments.grossIncome": {
+            $cond: {
+              if: { $eq: ["$shipments.status", "delivered"] },
+              then: "$shipments.shipment_cost",
+              else: 0,
+            },
+          },
+          "shipments.netIncome": {
+            $cond: {
+              if: { $eq: ["$shipments.status", "delivered"] },
+              then: {
+                $subtract: [
+                  "$shipments.shipment_cost",
+                  "$shipments.commission",
+                ],
+              },
+              else: 0,
+            },
+          },
+          "shipments.unpaidCommission": {
+            $cond: {
+              if: {
+                $and: [
+                  { $eq: ["$shipments.status", "delivered"] },
+                  { $eq: ["$shipments.isCommissionPaid", false] },
+                ],
+              },
+              then: "$shipments.commission",
+              else: 0,
+            },
+          },
+          "shipments.paidCommission": {
+            $cond: {
+              if: {
+                $and: [
+                  { $eq: ["$shipments.status", "delivered"] },
+                  { $eq: ["$shipments.isCommissionPaid", true] },
+                ],
+              },
+              then: "$shipments.commission",
+              else: 0,
+            },
+          },
+          "shipments.unpaidDeliveredCount": {
+            $cond: {
+              if: {
+                $and: [
+                  { $eq: ["$shipments.status", "delivered"] },
+                  { $eq: ["$shipments.isCommissionPaid", false] },
+                ],
+              },
+              then: 1,
+              else: 0,
+            },
+          },
+          "shipments.total": 1, // Track total shipments for success rate
+        },
+      },
+
+      // Group to calculate aggregate totals
+      {
+        $group: {
+          _id: "$_id",
+          shipments: { $push: "$shipments" }, // Keep all shipment details
+          totalCompletedShipments: {
+            $sum: { $cond: ["$shipments.completed", 1, 0] },
+          },
+          totalPendingShipments: {
+            $sum: { $cond: ["$shipments.pending", 1, 0] },
+          },
+          totalCancelledShipments: {
+            $sum: { $cond: ["$shipments.cancelled", 1, 0] },
+          },
+          totalGrossIncome: { $sum: "$shipments.grossIncome" },
+          totalNetIncome: { $sum: "$shipments.netIncome" },
+          totalUnpaidCommissions: { $sum: "$shipments.unpaidCommission" },
+          totalPaidCommissions: { $sum: "$shipments.paidCommission" },
+          totalUnpaidDeliveredShipments: {
+            $sum: "$shipments.unpaidDeliveredCount",
+          },
+          totalShipments: { $sum: "$shipments.total" }, // Track total shipments
+        },
+      },
+
+      // Calculate delivery success rate
+      {
+        $addFields: {
+          deliverySuccessRate: {
+            $cond: {
+              if: { $eq: ["$totalShipments", 0] }, // Avoid division by zero
+              then: 0,
+              else: {
+                $multiply: [
+                  {
+                    $divide: ["$totalCompletedShipments", "$totalShipments"],
+                  },
+                  100,
+                ],
+              },
+            },
+          },
+        },
+      },
+
+      // Lookup reviews for each shipment
+      {
+        $lookup: {
+          from: "reviews",
+          let: { shipmentIds: "$shipments._id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: { $in: ["$shipmentId", "$$shipmentIds"] },
+              },
+            },
+            // Lookup users for each review's reviewedBy
+            {
+              $lookup: {
+                from: "users",
+                localField: "reviewedBy",
+                foreignField: "_id",
+                as: "reviewer",
+              },
+            },
+            {
+              $unwind: { path: "$reviewer", preserveNullAndEmptyArrays: true },
+            },
+            {
+              $addFields: {
+                reviewerDetails: {
+                  first_name: "$reviewer.first_name",
+                  last_name: "$reviewer.last_name",
+                  email: "$reviewer.email",
+                },
+              },
+            },
+            { $project: { reviewer: 0 } }, // Exclude reviewer array
+          ],
+          as: "reviews",
+        },
+      },
+
+      // Lookup reports related to the rider
+      {
+        $lookup: {
+          from: "reports",
+          let: { riderId: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: { $eq: ["$riderId", "$$riderId"] },
+              },
+            },
+            // Lookup users for each report's reportedBy
+            {
+              $lookup: {
+                from: "users",
+                localField: "reportedBy",
+                foreignField: "_id",
+                as: "reporter",
+              },
+            },
+            {
+              $unwind: { path: "$reporter", preserveNullAndEmptyArrays: true },
+            },
+            {
+              $addFields: {
+                reporterDetails: {
+                  first_name: "$reporter.first_name",
+                  last_name: "$reporter.last_name",
+                  email: "$reporter.email",
+                },
+              },
+            },
+            { $project: { reporter: 0 } }, // Exclude reporter array
+          ],
+          as: "reports",
+        },
+      },
+
+      // Project final structure
+      {
+        $project: {
+          _id: 0,
+          rider: {
+            first_name: "$first_name",
+            last_name: "$last_name",
+            email: "$email",
+            rider_id: "$rider_id",
+          },
+          shipments: {
+            totalCompleted: "$totalCompletedShipments",
+            totalPending: "$totalPendingShipments",
+            totalCancelled: "$totalCancelledShipments",
+            totalGrossIncome: "$totalGrossIncome",
+            totalNetIncome: "$totalNetIncome",
+            totalUnpaidCommissions: "$totalUnpaidCommissions",
+            totalPaidCommissions: "$totalPaidCommissions",
+            totalShipmentsWithUnpaidCommissions:
+              "$totalUnpaidDeliveredShipments",
+            deliverySuccessRate: "$deliverySuccessRate",
+            // details: "$shipments",
+          },
+          reviews: {
+            $map: {
+              input: "$reviews",
+              as: "review",
+              in: {
+                rating: "$$review.rating",
+                description: "$$review.description",
+                reviewer: "$$review.reviewerDetails",
+                // Include other review fields as necessary
+              },
+            },
+          },
+          reports: {
+            $map: {
+              input: "$reports",
+              as: "report",
+              in: {
+                message: "$$report.message",
+                reporter: "$$report.reporterDetails",
+                // Include other report fields as necessary
+              },
+            },
+          },
+        },
+      },
+    ];
+
+    // Execute the aggregation
+    const result = await this.riderModel.aggregate(pipeline);
+    return result.length > 0 ? result[0] : null;
   };
 }
 

@@ -1,10 +1,10 @@
 import { Request } from "express";
-import { ObjectId } from "mongoose";
+import { ObjectId, Document } from "mongoose";
+import { TemplateOptions } from "nodemailer-express-handlebars";
 
 import { IUser } from "../services/user/database/interface";
 import { IShipment } from "../services/shipment/database/interface";
 import { IReport } from "../services/report/database/interface";
-import { TemplateOptions } from "nodemailer-express-handlebars";
 
 // request
 interface CustomRequest extends Request {
@@ -146,7 +146,7 @@ type AllowedIds = "driving_license" | "national_id" | "passport";
 type AccountTypes = "admin" | "personal" | "vendor" | "company" | "rider";
 
 type TUserRoles =
-  | "super admin"
+  | "x-admin"
   | "admin"
   | "editor"
   | "manager"
@@ -279,3 +279,8 @@ interface Location {
   lat: number;
   lng: number;
 }
+
+type CustomGenericDocument<T> = Document<unknown, {}, T> &
+  T & {
+    _id: Types.ObjectId;
+  };

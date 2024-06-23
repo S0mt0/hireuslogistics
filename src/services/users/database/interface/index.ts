@@ -36,6 +36,18 @@ export interface IUser {
   /** User's login password */
   password: string;
 
+  /** User account status */
+  status: "suspended" | "active";
+
+  /** When user account gets suspended */
+  suspendedAt: Date;
+
+  /** Date when a user account should resume from suspension */
+  resumeAt: Date;
+
+  /** Warning counts after a user faults */
+  defaultCount: number;
+
   /** Account type */
   account_type: Omit<AccountTypes, "company" | "rider">;
 

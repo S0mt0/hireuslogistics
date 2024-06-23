@@ -1,4 +1,6 @@
-import { IShipmentModel } from "../interface";
+import { PipelineStage } from "mongoose";
+
+import { IShipment, IShipmentModel } from "../interface";
 import { Shipment } from "../model";
 
 import {
@@ -6,21 +8,33 @@ import {
   selectivelyUpdateShipment,
   sendError,
 } from "../../../../library";
+import { CustomGenericDocument } from "../../../../types";
+
 import { ReviewService, reviewService } from "../../../review/database";
+
 import { ReportService, reportService } from "../../../report/database";
+
 import { ICancellationReasonModel } from "../../../cancel-shipment/database/interface";
 import { CancellationReason } from "../../../cancel-shipment/database/model";
+
+import { Rider } from "../../../rider/database/model";
+import { IRider, IRiderModel } from "../../../rider/database/interface";
+import { ICompany } from "../../../company/database";
+
+import { IUser } from "../../../users/database";
 
 /** Shipment Service Class. */
 export class ShipmentService {
   public db = "Shipment";
   protected shipmentModel: IShipmentModel;
+  protected riderModel: IRiderModel;
   public reportService: ReportService;
   public reviewService: ReviewService;
   public cReasonModel: ICancellationReasonModel;
 
   constructor() {
     this.shipmentModel = Shipment;
+    this.riderModel = Rider;
     this.reportService = reportService;
     this.reviewService = reviewService;
     this.cReasonModel = CancellationReason;
@@ -60,10 +74,12 @@ export class ShipmentService {
       .findOneAndDelete({
         createdBy: userId,
         _id: shipmentId,
+        status: "pending",
       })
       .exec();
 
-    if (!data) sendError.serverError("Error deleting shipment");
+    if (!data)
+      sendError.BadRequestError("Only pending shipments can be deleted");
   }
 
   /**
@@ -97,6 +113,166 @@ export class ShipmentService {
 
     return shipment;
   }
+
+  public findActiveShipment = async ({
+    shipmentId,
+    userId,
+  }: {
+    shipmentId: string;
+    userId?: string;
+  }) => {
+    const queryObject: { [key: string]: any } = { _id: shipmentId };
+
+    if (userId) {
+      queryObject.createdBy = userId;
+    }
+
+    const pipeline: PipelineStage[] = [
+      // Match shipments by shipmentId
+      {
+        $match: queryObject,
+      },
+
+      // Lookup user based on createdBy in shipment
+      {
+        $lookup: {
+          from: "users",
+          localField: "createdBy",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      // Unwind the user array (assuming createdBy is a single reference)
+      { $unwind: "$user" },
+
+      // Lookup rider based on rider field in shipment
+      {
+        $lookup: {
+          from: "riders",
+          localField: "rider",
+          foreignField: "_id",
+          as: "rider",
+        },
+      },
+      { $unwind: { path: "$rider", preserveNullAndEmptyArrays: true } },
+
+      // Lookup company based on company_id in rider
+      {
+        $lookup: {
+          from: "companies",
+          localField: "rider.company_id", // Assuming company_id is the field in rider
+          foreignField: "company_id", // Assuming company_id is the field in company
+          as: "company",
+        },
+      },
+      { $unwind: { path: "$company", preserveNullAndEmptyArrays: true } },
+
+      // Project to shape the output object
+      {
+        $project: {
+          shipment: {
+            _id: 1,
+            tracking_number: 1,
+            package_category: 1,
+            sender: 1,
+            receiver: 1,
+            other_category: 1,
+            description: 1,
+            payment: 1,
+            status: 1,
+            acceptedAt: 1,
+            deliveredAt: 1,
+            cancelledAt: 1,
+            estimatedDeliveryTime: 1,
+            estimatedDeliveryDuration: 1,
+            travelTimeMetadata: 1,
+            currency: 1,
+            reviewed: 1,
+            shipment_cost: 1,
+            commission: 1,
+            isCommissionPaid: 1,
+            rider: {
+              $cond: {
+                if: { $eq: ["$rider", null] }, // Check if rider is null
+                then: null,
+                else: {
+                  _id: "$rider._id",
+                  first_name: "$rider.first_name",
+                  last_name: "$rider.last_name",
+                  email: "$rider.email",
+                  phone: "$rider.phone",
+                  avatartUrl: "$rider.avatartUrl",
+                  plate_number: "$rider.plate_number",
+                  bike_brand: "$rider.bike_brand",
+                  address: {
+                    latitude: "$rider.address.latitude",
+                    longitude: "$rider.address.longitude",
+                  },
+                },
+              },
+            },
+            pickup_location: 1,
+            dropoff_location: 1,
+          },
+
+          user: {
+            first_name: "$user.first_name",
+            last_name: "$user.last_name",
+            email: "$user.email",
+          },
+
+          rider: {
+            $cond: {
+              if: { $eq: ["$rider", null] }, // Check if rider is null
+              then: null,
+              else: {
+                first_name: "$rider.first_name",
+                last_name: "$rider.last_name",
+                email: "$rider.email",
+                rider_id: "$rider.rider_id",
+                fullName: "$rider.first_name $rider.last_name",
+              },
+            },
+          },
+
+          company: {
+            $cond: {
+              if: { $eq: ["$company", null] }, // Check if company is null
+              then: null,
+              else: {
+                company_name: "$company.company_name",
+                company_id: "$company.company_id",
+                email: "$company.contact.email",
+                phone: "$company.contact.phone",
+              },
+            },
+          },
+        },
+      },
+    ];
+
+    // Execute the aggregation
+    const result = (await this.shipmentModel.aggregate(pipeline)) as [
+      {
+        shipment: CustomGenericDocument<IShipment>;
+        rider: CustomGenericDocument<IRider>;
+        user: CustomGenericDocument<IUser>;
+        ridersCompany: CustomGenericDocument<ICompany>;
+      },
+    ];
+
+    if (result.length) {
+      if (!result[0]["rider"]) {
+        sendError.BadRequestError(
+          "Oops! It seems like no rider has accepted this shipment yet, try again later."
+        );
+      } else {
+        return result[0];
+      }
+    } else {
+      sendError.notfoundError("That shipment was not found in our records");
+    }
+  };
 
   /** Finds all shipment with support for sorting, filtering, and field selection */
   public async findAllShipment(
@@ -162,7 +338,12 @@ export class ShipmentService {
       createdBy: userId,
     });
 
-    if (!shipment) sendError.notfoundError("That shipment was not found");
+    if (!shipment) sendError.notfoundError("That shipment was not found.");
+
+    if (shipment.status !== "pending")
+      sendError.BadRequestError(
+        "Sorry, you can only update a pending shipment."
+      );
 
     const updated_shipment = await selectivelyUpdateShipment(shipment, data);
 

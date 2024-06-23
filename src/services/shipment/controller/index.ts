@@ -1,5 +1,6 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
+import { addWeeks } from "date-fns";
 
 import { ShipmentService, shipmentService } from "../database/service";
 
@@ -13,6 +14,8 @@ import {
   sendError,
   validateObjectId,
 } from "../../../library";
+import { MAX_DEFAULT_COUNT } from "../../../config";
+
 import { IShipment } from "../database";
 
 export class ShipmentController {
@@ -29,6 +32,7 @@ export class ShipmentController {
    */
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
+    validateObjectId(userId);
 
     const originLat = req.body.pickup_location.latitude;
     const originLong = req.body.pickup_location.longitude;
@@ -44,9 +48,11 @@ export class ShipmentController {
         "That shipment covers zero distance. Adjust your location, and try again!"
       );
 
-    const { value } = await getTravelTime(origin, destination);
+    const {
+      time: { valueInMinutes },
+    } = await getTravelTime(origin, destination);
 
-    const shipment_cost = getCostFactor(value);
+    const shipment_cost = getCostFactor(valueInMinutes);
 
     // update shipment's intrinsic properties
     const data: Partial<IShipment> = {
@@ -213,22 +219,110 @@ export class ShipmentController {
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
     validateObjectId(shipmentId);
 
-    const shipment = await this.service.findShipment({ shipmentId, userId });
+    const { shipment, rider, user, ridersCompany } =
+      await this.service.findActiveShipment({
+        shipmentId,
+        userId,
+      });
 
     if (shipment.status === "cancelled")
       sendError.duplicateRequestError("This shipment is already cancelled");
 
-    if (shipment.status !== "pending")
-      sendError.BadRequestError("You can only cancel a pending shipment");
+    if (shipment.status === "delivered")
+      sendError.BadRequestError("This shipment cannot be cancelled.");
 
-    // update shipment's intrinsic properties
+    if (shipment.status === "ongoing" && shipment.rider) {
+      const riderCoordinates = `${rider.address.latitude},${rider.address.longitude}`;
+      const dropoffCoordinates = `${shipment.dropoff_location.latitude},${shipment.dropoff_location.longitude}`;
+
+      const {
+        distance: { distanceInMeters },
+      } = await getTravelTime(dropoffCoordinates, riderCoordinates);
+
+      // const now = Date.now();
+      // const timeRange =
+      //   shipment.estimatedDeliveryTime.getTime() + 5 * 60 * 1000;
+
+      if (distanceInMeters <= 200) {
+        // If this condition is met, it means that the rider is within 200 meters or 0.2 kilometers of the shipment dropoff zone. This most likely means that the rider has delivered the package but wants to cheat the system by convincing the user to cancel the shipment.
+        if (
+          rider.status !== "suspended" &&
+          rider.defaultCount < MAX_DEFAULT_COUNT
+        ) {
+          rider.defaultCount = rider.defaultCount + 1;
+
+          const now = new Date(Date.now());
+
+          if (rider.defaultCount === 3) {
+            rider.status = "suspended";
+            rider.suspendedAt = now;
+            // After suspension, a rider's account gets reactivated in exactly 1 week by default
+            rider.resumeAt = addWeeks(now, 1);
+          }
+
+          await rider.save();
+
+          if (
+            rider.defaultCount === MAX_DEFAULT_COUNT &&
+            rider.status === "suspended"
+          ) {
+            // Next:  Send them a suspension email telling them that their account has been found to violate the company's terms of service and community guideline and therefore suspended for 2 weeks.
+            // Also send the associated company a copy of the mail informing them of the suspension of one of their riders
+          }
+        }
+      } else {
+        // If shipment status is "ongoing", it means the rider is in possession of the package and it's almost uncommon for a user to forego their property. So user will most likely let the shipment to get delivered. But in case they go ahead to cancel their shipment, and this happens up to 3 times, they get suspended.
+
+        if (
+          user.status !== "suspended" &&
+          user.defaultCount < MAX_DEFAULT_COUNT
+        ) {
+          user.defaultCount = user.defaultCount + 1;
+
+          const now = new Date(Date.now());
+
+          if (user.defaultCount === 3) {
+            user.status = "suspended";
+            user.suspendedAt = now;
+            // After suspension, a user's account gets reactivated in exactly 1 week by default
+            user.resumeAt = addWeeks(now, 1);
+          }
+
+          await user.save();
+
+          if (
+            user.defaultCount === MAX_DEFAULT_COUNT &&
+            user.status === "suspended"
+          ) {
+            // Next:  Send them a suspension email telling them that their account has been found to violate the company's terms of service and community guideline and therefore suspended for 2 weeks
+          }
+        }
+      }
+    }
+
+    if (shipment.status === "accepted" || shipment.status === "ongoing") {
+      shipment.estimatedDeliveryDuration = null;
+      shipment.estimatedDeliveryTime = null;
+
+      shipment.travelTimeMetadata.pickupToDropoff.text = null;
+      shipment.travelTimeMetadata.pickupToDropoff.value = null;
+
+      shipment.travelTimeMetadata.riderToPickup.text = null;
+      shipment.travelTimeMetadata.riderToPickup.value = null;
+
+      shipment.travelTimeMetadata.totalDuration.text = null;
+      shipment.travelTimeMetadata.totalDuration.value = null;
+    }
+
+    // shipment.rider = null;
+
     shipment.status = "cancelled";
-    shipment.rider = null;
 
     const now = Date.now();
     shipment.cancelledAt = new Date(now);
+    shipment;
 
-    await shipment.save();
+    await shipment.save({ validateBeforeSave: false });
     await this.service.addReasons({ ...req.body, shipmentId });
 
     return res.status(status.OK).json({
