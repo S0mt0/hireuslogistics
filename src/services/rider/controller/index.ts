@@ -496,8 +496,12 @@ export class RiderController {
 
     const insight = await this.service.lookupRider(userId);
 
+    let message = "Success";
+    if (!insight) message = "You have no recorded activities yet.";
+
     return res.status(status.OK).json({
       success: true,
+      message,
       data: { insight },
     });
   };
