@@ -154,4 +154,13 @@ export default (router: Router) => {
     }),
     controller.getSingleShipmentHistory
   );
+
+  router.get(
+    "/r/insight",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    controller.lookupInsight
+  );
 };

@@ -344,6 +344,11 @@ export class RiderController {
         "Sorry, we could not find that rider in our database."
       );
 
+    if (rider.status === "suspended")
+      sendError.unauthorizationError(
+        "Your account has been suspended👊🚫! Please contact the admin."
+      );
+
     const oldAvatarUrl = rider.avatarUrl;
     let avatarUrl = rider.avatarUrl;
 
@@ -478,6 +483,22 @@ export class RiderController {
       success: true,
       message: "success",
       data: { shipment },
+    });
+  };
+
+  /**
+   * Summary of rider's activites
+   * @route {POST} /api/v1/r/insight
+   * @access protected
+   */
+  public lookupInsight = async (req: CustomRequest, res: Response) => {
+    const { userId } = req.user;
+
+    const insight = await this.service.lookupRider(userId);
+
+    return res.status(status.OK).json({
+      success: true,
+      data: { insight },
     });
   };
 

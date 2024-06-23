@@ -19,6 +19,7 @@ import { CancellationReason } from "../../../cancel-shipment/database/model";
 
 import { Rider } from "../../../rider/database/model";
 import { IRider, IRiderModel } from "../../../rider/database/interface";
+import { ICompany } from "../../../company/database";
 
 import { IUser } from "../../../users/database";
 
@@ -78,7 +79,7 @@ export class ShipmentService {
       .exec();
 
     if (!data)
-      sendError.BadRequestError("You can only delete a pending shipment.");
+      sendError.BadRequestError("Only pending shipments can be deleted");
   }
 
   /**
@@ -120,13 +121,16 @@ export class ShipmentService {
     shipmentId: string;
     userId?: string;
   }) => {
+    const queryObject: { [key: string]: any } = { _id: shipmentId };
+
+    if (userId) {
+      queryObject.createdBy = userId;
+    }
+
     const pipeline: PipelineStage[] = [
       // Match shipments by shipmentId
       {
-        $match: {
-          _id: shipmentId,
-          createdBy: userId,
-        },
+        $match: queryObject,
       },
 
       // Lookup user based on createdBy in shipment
@@ -152,7 +156,16 @@ export class ShipmentService {
       },
       { $unwind: { path: "$rider", preserveNullAndEmptyArrays: true } },
 
-      // todo: Lookup company based on company id or company fied in rider document. Send them an email as well notifying them in case where the rider under them gets suspended.
+      // Lookup company based on company_id in rider
+      {
+        $lookup: {
+          from: "companies",
+          localField: "rider.company_id", // Assuming company_id is the field in rider
+          foreignField: "company_id", // Assuming company_id is the field in company
+          as: "company",
+        },
+      },
+      { $unwind: { path: "$company", preserveNullAndEmptyArrays: true } },
 
       // Project to shape the output object
       {
@@ -216,6 +229,21 @@ export class ShipmentService {
                 first_name: "$rider.first_name",
                 last_name: "$rider.last_name",
                 email: "$rider.email",
+                rider_id: "$rider.rider_id",
+                fullName: "$rider.first_name $rider.last_name",
+              },
+            },
+          },
+
+          company: {
+            $cond: {
+              if: { $eq: ["$company", null] }, // Check if company is null
+              then: null,
+              else: {
+                company_name: "$company.company_name",
+                company_id: "$company.company_id",
+                email: "$company.contact.email",
+                phone: "$company.contact.phone",
               },
             },
           },
@@ -229,6 +257,7 @@ export class ShipmentService {
         shipment: CustomGenericDocument<IShipment>;
         rider: CustomGenericDocument<IRider>;
         user: CustomGenericDocument<IUser>;
+        ridersCompany: CustomGenericDocument<ICompany>;
       },
     ];
 

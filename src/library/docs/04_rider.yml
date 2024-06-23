@@ -550,6 +550,23 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/r/insight:
+    get:
+      tags:
+        - Riders
+      summary: Insight into rider's overview and statistics
+      security:
+        - session: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   signupRider:
     type: object

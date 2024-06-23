@@ -219,10 +219,11 @@ export class ShipmentController {
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
     validateObjectId(shipmentId);
 
-    const { shipment, rider, user } = await this.service.findActiveShipment({
-      shipmentId,
-      userId,
-    });
+    const { shipment, rider, user, ridersCompany } =
+      await this.service.findActiveShipment({
+        shipmentId,
+        userId,
+      });
 
     if (shipment.status === "cancelled")
       sendError.duplicateRequestError("This shipment is already cancelled");
@@ -255,8 +256,8 @@ export class ShipmentController {
           if (rider.defaultCount === 3) {
             rider.status = "suspended";
             rider.suspendedAt = now;
-            // After suspension, a rider's account gets reactivated in exactly 2 weeks by default
-            rider.resumeAt = addWeeks(now, 2);
+            // After suspension, a rider's account gets reactivated in exactly 1 week by default
+            rider.resumeAt = addWeeks(now, 1);
           }
 
           await rider.save();
@@ -265,7 +266,8 @@ export class ShipmentController {
             rider.defaultCount === MAX_DEFAULT_COUNT &&
             rider.status === "suspended"
           ) {
-            // Next:  Send them a suspension email telling them that their account has been found to violate the company's terms of service and community guideline and therefore suspended for 2 weeks
+            // Next:  Send them a suspension email telling them that their account has been found to violate the company's terms of service and community guideline and therefore suspended for 2 weeks.
+            // Also send the associated company a copy of the mail informing them of the suspension of one of their riders
           }
         }
       } else {
@@ -282,8 +284,8 @@ export class ShipmentController {
           if (user.defaultCount === 3) {
             user.status = "suspended";
             user.suspendedAt = now;
-            // After suspension, a user's account gets reactivated in exactly 3 weeks by default
-            user.resumeAt = addWeeks(now, 3);
+            // After suspension, a user's account gets reactivated in exactly 1 week by default
+            user.resumeAt = addWeeks(now, 1);
           }
 
           await user.save();
@@ -312,8 +314,9 @@ export class ShipmentController {
       shipment.travelTimeMetadata.totalDuration.value = null;
     }
 
+    // shipment.rider = null;
+
     shipment.status = "cancelled";
-    shipment.rider = null;
 
     const now = Date.now();
     shipment.cancelledAt = new Date(now);
