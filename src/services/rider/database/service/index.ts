@@ -147,7 +147,7 @@ export class RiderService {
    * @returns Rider Document
    */
   public resetPassword = async (data: any) => {
-    const foundRider = await this.riderModel.findById(data.riderId);
+    const foundRider = await this.riderModel.findById(data.userId);
 
     if (!foundRider)
       sendError.notfoundError(
