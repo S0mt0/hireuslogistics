@@ -447,7 +447,7 @@ export class RiderController {
     const query = req.query;
     const riderId = req.user?.userId;
 
-    const data = await this.service.getAllHistory({
+    const shipments = await this.service.getAllHistory({
       query,
       riderId,
     });
@@ -455,7 +455,7 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: "success",
-      data,
+      data: { shipments },
     });
   };
 

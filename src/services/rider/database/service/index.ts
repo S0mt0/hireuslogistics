@@ -2,6 +2,7 @@ import { isEmail } from "validator";
 
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
 import {
+  allowedShipmentStati,
   calculateEstimatedDeliveryTime,
   getMultiPointsTravelTimes,
   sendError,
@@ -456,125 +457,157 @@ export class RiderService {
   }: {
     query?: { [key: string]: any };
     riderId: string;
-  }): Promise<{
-    metadata: Record<string, any>;
-    shipments: Record<string, any>[];
-  }> => {
+  }) => {
+    const { sort, fields, status } = query;
+
+    if (query?.page < 1 || query?.limit < 1)
+      sendError.BadRequestError(
+        "'limit' or 'page' query params must be positive integers"
+      );
+
+    const queryObject: { [key: string]: any } = { rider: riderId };
+
+    if (status && allowedShipmentStati.includes(status.toLowerCase())) {
+      queryObject.status = status;
+    }
+
+    let result = this.shipmentModel.find(queryObject);
+
+    // sorting
+    if (sort) {
+      const sortList = sort.split(",").join(" ");
+      result = result.sort(sortList);
+    } else {
+      result = result.sort("createdAt"); // By default, shipments will be sorted by time of creation
+    }
+
+    // fields selection
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    }
+
     // pagination
     const page = Number(query?.page) || 1;
     const limit = Number(query?.limit) || 10;
     const skip = (page - 1) * limit;
 
+    result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
+
+    const shipments = await result;
+
+    return shipments;
+
     // Define pipeline stages
-    const pipeline: PipelineStage[] = [
-      { $match: { rider: riderId } },
-      {
-        $facet: {
-          metadata: [
-            {
-              $group: {
-                _id: null,
-                totalShipments: { $sum: 1 },
-                totalCompletedShipments: {
-                  $sum: {
-                    $cond: [{ $eq: ["$status", "delivered"] }, 1, 0],
-                  },
-                },
-                totalCancelledShipments: {
-                  $sum: {
-                    $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0],
-                  },
-                },
-                totalUnpaidCommissions: {
-                  $sum: {
-                    $cond: [
-                      {
-                        $and: [
-                          { $eq: ["$status", "delivered"] },
-                          { $eq: ["$isCommissionPaid", false] },
-                        ],
-                      },
-                      "$commission",
-                      0,
-                    ],
-                  },
-                },
-                totalPaidCommissions: {
-                  $sum: {
-                    $cond: [
-                      {
-                        $and: [
-                          { $eq: ["$status", "delivered"] },
-                          { $eq: ["$isCommissionPaid", true] },
-                        ],
-                      },
-                      "$commission",
-                      0,
-                    ],
-                  },
-                },
-              },
-            },
-            {
-              $project: {
-                _id: 0,
-                completionRate: {
-                  $cond: [
-                    { $eq: ["$totalShipments", 0] },
-                    0,
-                    {
-                      $multiply: [
-                        {
-                          $divide: [
-                            "$totalCompletedShipments",
-                            "$totalShipments",
-                          ],
-                        },
-                        100,
-                      ],
-                    },
-                  ],
-                },
-                totalCompletedShipments: "$totalCompletedShipments",
-                totalCancelledShipments: "$totalCancelledShipments",
-                totalUnpaidCommissions: "$totalUnpaidCommissions",
-                totalCommissionPaid: "$totalPaidCommissions",
-              },
-            },
-          ],
-          shipments: [
-            { $skip: skip },
-            { $limit: limit },
-            {
-              $project: {
-                _id: 1,
-                tracking_number: 1,
-                package_category: 1,
-                other_category: 1,
-                description: 1,
-                payment: 1,
-                status: 1,
-                currency: 1,
-                shipment_cost: 1,
-                commission: 1,
-                isCommissionPaid: 1,
-              },
-            },
-          ],
-        },
-      },
-      {
-        $project: {
-          metadata: { $arrayElemAt: ["$metadata", 0] },
-          shipments: 1,
-        },
-      },
-    ];
+    // const pipeline: PipelineStage[] = [
+    //   { $match: { rider: riderId } },
+    //   {
+    //     $facet: {
+    //       metadata: [
+    //         {
+    //           $group: {
+    //             _id: null,
+    //             totalShipments: { $sum: 1 },
+    //             totalCompletedShipments: {
+    //               $sum: {
+    //                 $cond: [{ $eq: ["$status", "delivered"] }, 1, 0],
+    //               },
+    //             },
+    //             totalCancelledShipments: {
+    //               $sum: {
+    //                 $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0],
+    //               },
+    //             },
+    //             totalUnpaidCommissions: {
+    //               $sum: {
+    //                 $cond: [
+    //                   {
+    //                     $and: [
+    //                       { $eq: ["$status", "delivered"] },
+    //                       { $eq: ["$isCommissionPaid", false] },
+    //                     ],
+    //                   },
+    //                   "$commission",
+    //                   0,
+    //                 ],
+    //               },
+    //             },
+    //             totalPaidCommissions: {
+    //               $sum: {
+    //                 $cond: [
+    //                   {
+    //                     $and: [
+    //                       { $eq: ["$status", "delivered"] },
+    //                       { $eq: ["$isCommissionPaid", true] },
+    //                     ],
+    //                   },
+    //                   "$commission",
+    //                   0,
+    //                 ],
+    //               },
+    //             },
+    //           },
+    //         },
+    //         {
+    //           $project: {
+    //             _id: 0,
+    //             completionRate: {
+    //               $cond: [
+    //                 { $eq: ["$totalShipments", 0] },
+    //                 0,
+    //                 {
+    //                   $multiply: [
+    //                     {
+    //                       $divide: [
+    //                         "$totalCompletedShipments",
+    //                         "$totalShipments",
+    //                       ],
+    //                     },
+    //                     100,
+    //                   ],
+    //                 },
+    //               ],
+    //             },
+    //             totalCompletedShipments: "$totalCompletedShipments",
+    //             totalCancelledShipments: "$totalCancelledShipments",
+    //             totalUnpaidCommissions: "$totalUnpaidCommissions",
+    //             totalCommissionPaid: "$totalPaidCommissions",
+    //           },
+    //         },
+    //       ],
+    //       shipments: [
+    //         { $skip: skip },
+    //         { $limit: limit },
+    //         {
+    //           $project: {
+    //             _id: 1,
+    //             tracking_number: 1,
+    //             package_category: 1,
+    //             other_category: 1,
+    //             description: 1,
+    //             payment: 1,
+    //             status: 1,
+    //             currency: 1,
+    //             shipment_cost: 1,
+    //             commission: 1,
+    //             isCommissionPaid: 1,
+    //           },
+    //         },
+    //       ],
+    //     },
+    //   },
+    //   {
+    //     $project: {
+    //       metadata: { $arrayElemAt: ["$metadata", 0] },
+    //       shipments: 1,
+    //     },
+    //   },
+    // ];
 
-    const result = await this.shipmentModel.aggregate(pipeline);
+    // const result = await this.shipmentModel.aggregate(pipeline);
 
-    // Return the shipments and metadata
-    return result.length > 0 ? result[0] : { metadata: {}, shipments: [] };
+    // // Return the shipments and metadata
+    // return result.length > 0 ? result[0] : { metadata: {}, shipments: [] };
   };
 
   public getSingleHistory = async ({
@@ -823,9 +856,9 @@ export class RiderService {
             totalCancelled: "$totalCancelledShipments",
             totalGrossIncome: "$totalGrossIncome",
             totalNetIncome: "$totalNetIncome",
-            totalUnpaidCommissions: "$totalUnpaidCommissions",
+            totalOutstandingCommissions: "$totalUnpaidCommissions",
             totalPaidCommissions: "$totalPaidCommissions",
-            totalShipmentsWithUnpaidCommissions:
+            totalShipmentsWithOutstandingCommissions:
               "$totalUnpaidDeliveredShipments",
             deliverySuccessRate: "$deliverySuccessRate",
             // details: "$shipments",
@@ -837,7 +870,7 @@ export class RiderService {
               in: {
                 rating: "$$review.rating",
                 description: "$$review.description",
-                reviewer: "$$review.reviewerDetails",
+                reviewedBy: "$$review.reviewerDetails",
                 // Include other review fields as necessary
               },
             },
@@ -848,7 +881,7 @@ export class RiderService {
               as: "report",
               in: {
                 message: "$$report.message",
-                reporter: "$$report.reporterDetails",
+                reportedBy: "$$report.reporterDetails",
                 // Include other report fields as necessary
               },
             },
