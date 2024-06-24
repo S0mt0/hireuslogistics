@@ -232,6 +232,9 @@ export class RiderController {
     if (error) sendError.unauthorizationError(error);
 
     const rider = await this.service.findByEmail((data as JwtPayload).email);
+    if (!rider)
+      sendError.notfoundError("We could not find this rider in our records.");
+
     const { code, token, email } = rider.createResetPasswordToken();
 
     const mailOptions = template.others.resetPasswordTemplate(
@@ -263,9 +266,10 @@ export class RiderController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (!(data as JwtPayload).userId) sendError.unauthorizationError();
-
     const rider = await this.service.findByEmail((data as JwtPayload).email);
+    if (!rider)
+      sendError.notfoundError("We could not find this rider in our records.");
+
     const { code, token, email } = rider.createEmailVerificationToken();
 
     const mailOptions = template.others.emailVerificationResendTemplate(
@@ -427,7 +431,7 @@ export class RiderController {
 
     if (!shipments.length && page <= 1)
       message =
-        "Hey champ, there are currently no shipments close to you. Please check back again soon.";
+        "Hey champ, currently there are no shipments close to you. Please check back again soon.";
 
     return res.status(status.OK).json({
       success: true,
