@@ -336,10 +336,10 @@ export class RiderService {
         "Hey champ, you have to update your address in order to see shipments closest to you."
       );
 
-    if (!rider.verified_kyc)
-      sendError.BadRequestError(
-        "Hey there, kindly complete your KYC verification."
-      );
+    // if (!rider.verified_kyc)
+    //   sendError.BadRequestError(
+    //     "Hey there, kindly complete your KYC verification."
+    //   );
 
     if (rider.presence === "offline")
       sendError.BadRequestError(
@@ -420,10 +420,10 @@ export class RiderService {
         "Hey champ, you have to update your address in order to see shipments closest to you."
       );
 
-    if (!rider.verified_kyc)
-      sendError.BadRequestError(
-        "Hey there, kindly complete your KYC verification."
-      );
+    // if (!rider.verified_kyc)
+    //   sendError.BadRequestError(
+    //     "Hey there, kindly complete your KYC verification."
+    //   );
 
     if (rider.presence === "offline")
       sendError.BadRequestError(
