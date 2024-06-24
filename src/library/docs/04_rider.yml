@@ -446,6 +446,7 @@ paths:
       tags:
         - Riders
       summary: Returns all shipment history associated with a rider
+      description: I recommend selecting a few specific fields to be returned--instead of the complete giant object--to reduce bundle size. These fields should be the ones needed to be displayed on the UI on initial render, then when more details about the selected items is needed or clicked on, the `id` should be grabbed and then used to return the entire details about the shipment.
       produces:
         - application/json
       security:
@@ -459,6 +460,21 @@ paths:
         - name: limit
           in: query
           description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/shipments/history?limit=3&page=1`. By default, 10 shipment documents are returned.
+        - name: fields
+          in: query
+          description: Specify which fields to return (e.g., 'status', 'rider', 'sender', 'receiver', 'pickup_location', 'dropoff_location' etc). Note - If provided query params do not match any valid properties on the shipment model as in the examples above, an array of empty objects will be returned. E.g `/api/v1/shipment?fields=status,receiver`
+          required: false
+          type: string
+        - name: status
+          in: query
+          description: Finds all shipment by their status. Valid stati include - `pending`, `ongoing`, `accepted`, `cancelled`, and `delivered`. E.g `/api/v1/shipment?status=ongoing`
+          required: false
+          type: string
+        - name: sort
+          in: query
+          description: Sorts the returned array of shipment by the provided sort parameter e.g `createdAt`, `shipment_cost`. To sort in descending order, prepend a minus sign (-) to the sort parameter. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost` or without it to sort in ascending order e.g `/api/v1/shipment?sort=shipment_cost`. Note - By default, shipments will be sorted by time of creation (createdAt) in ascending order
+          required: false
+          type: string
 
       responses:
         "200":
