@@ -231,8 +231,6 @@ export class RiderController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (!(data as JwtPayload).userId) sendError.unauthorizationError();
-
     const rider = await this.service.findByEmail((data as JwtPayload).email);
     const { code, token, email } = rider.createResetPasswordToken();
 
