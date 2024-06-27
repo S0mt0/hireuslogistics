@@ -76,7 +76,7 @@ export default (router: Router) => {
       validateRoles(["rider"], {
         message: "This route is exclusive to riders🏍️🏍️🏍️",
       }),
-      validateProfilePayload(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
+      validate(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
       controller.updateProfile
     );
 
