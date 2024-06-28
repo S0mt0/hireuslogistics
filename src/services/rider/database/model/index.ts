@@ -52,7 +52,11 @@ const AddressSchema = new mongoose.Schema<Omit<IAddress, "addressId">>(
       trim: true,
     },
   },
-  { _id: false }
+  {
+    _id: false,
+    toObject: transformSchema(["location"]),
+    toJSON: transformSchema(["location"]),
+  }
 );
 
 const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
