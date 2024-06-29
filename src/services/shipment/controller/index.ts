@@ -60,17 +60,6 @@ export class ShipmentController {
       createdBy: userId,
       tracking_number: getRandomNumbers(10).code.toString(),
       shipment_cost,
-      pickup_location: {
-        ...req.body.pickup_location,
-        location: { type: "Point", coordinates: [originLong, originLat] },
-      },
-      dropoff_location: {
-        ...req.body.dropoff_location,
-        location: {
-          type: "Point",
-          coordinates: [destinationLong, destinationLat],
-        },
-      },
       commission: getCommission(shipment_cost),
     };
 
@@ -257,7 +246,7 @@ export class ShipmentController {
             rider.status = "suspended";
             rider.suspendedAt = now;
             // After suspension, a rider's account gets reactivated in exactly 1 week by default
-            rider.resumeAt = addWeeks(now, 1);
+            rider.unsuspendAt = addWeeks(now, 1);
           }
 
           await rider.save();
@@ -285,7 +274,7 @@ export class ShipmentController {
             user.status = "suspended";
             user.suspendedAt = now;
             // After suspension, a user's account gets reactivated in exactly 1 week by default
-            user.resumeAt = addWeeks(now, 1);
+            user.unsuspendAt = addWeeks(now, 1);
           }
 
           await user.save();

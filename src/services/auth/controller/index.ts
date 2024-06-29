@@ -117,7 +117,10 @@ class AuthController {
   public verifyEmail = async (req: CustomRequest, res: Response) => {
     const { verification_code } = req.body;
 
-    const { data, error } = verifyAuthorization(req);
+    const { data, error } = verifyAuthorization(
+      req,
+      "That code was valid for 1 hour. Please try again."
+    );
 
     if (error) sendError.unauthorizationError(error);
 
@@ -324,7 +327,10 @@ class AuthController {
   ) => {
     const payload = req.body;
 
-    const { data, error } = verifyAuthorization(req);
+    const { data, error } = verifyAuthorization(
+      req,
+      "That code was valid for 15 minutes. Please try again."
+    );
 
     if (error) sendError.unauthorizationError(error);
 
@@ -374,7 +380,6 @@ class AuthController {
     const payload = req.body;
 
     const { data, error } = verifyAuthorization(req);
-
     if (error) sendError.unauthorizationError(error);
 
     if (typeof data !== "string") {

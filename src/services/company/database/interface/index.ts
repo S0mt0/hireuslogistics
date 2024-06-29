@@ -33,7 +33,7 @@ export interface ICompany {
   suspendedAt: Date;
 
   /** Date when a user account should resume from suspension */
-  resumeAt: Date;
+  unsuspendAt: Date;
 
   /** Warning counts after a company user faults */
   defaultCount: number;

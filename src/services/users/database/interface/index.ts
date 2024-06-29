@@ -43,7 +43,7 @@ export interface IUser {
   suspendedAt: Date;
 
   /** Date when a user account should resume from suspension */
-  resumeAt: Date;
+  unsuspendAt: Date;
 
   /** Warning counts after a user faults */
   defaultCount: number;
@@ -60,7 +60,7 @@ export interface IUser {
   /** Refferer of user */
   referrer: string;
 
-  /** Array of addresses associated with a user account user */
+  /** Array of addresses associated with a user */
   addresses: IAddress[];
 
   /** Name of business */

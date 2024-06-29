@@ -7,11 +7,6 @@ import {
   allowedPaymentMethods,
   allowedShipmentStati,
   isModelRegistered,
-  ng_states,
-  package_category,
-  supportedCurrencies,
-  supportedDistanceUnits,
-  supported_countries,
   transformSchema,
 } from "../../../../library";
 
@@ -168,7 +163,15 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     dropoff_location: {
       location: {
         type: { type: String, default: "Point" },
-        coordinates: { type: [Number], required: true },
+        coordinates: {
+          type: [Number],
+          default: function () {
+            return [
+              this.dropoff_location.longitude,
+              this.dropoff_location.latitude,
+            ] as number[];
+          },
+        },
       },
 
       longitude: {
@@ -202,7 +205,15 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     pickup_location: {
       location: {
         type: { type: String, default: "Point" },
-        coordinates: { type: [Number], required: true },
+        coordinates: {
+          type: [Number],
+          default: function () {
+            return [
+              this.pickup_location.longitude,
+              this.pickup_location.latitude,
+            ] as number[];
+          },
+        },
       },
 
       longitude: {
@@ -263,18 +274,43 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       "createdBy",
       "isCommissionPaid",
       "commission",
+      "dropoff_location.location",
+      "pickup_location.location",
     ]),
     toJSON: transformSchema([
       "terms_of_service",
       "createdBy",
       "isCommissionPaid",
       "commission",
+      "dropoff_location.location",
+      "pickup_location.location",
     ]),
   }
 );
 
-// Apply autopopulate plugin only if "user" model is registered
+// Plugins
 shipmentSchema.plugin(require("mongoose-autopopulate"));
+
+// Middlewares
+shipmentSchema.pre("save", function () {
+  if (
+    this.isModified(["pickup_location.longitude", "pickup_location.latitude"])
+  ) {
+    this.pickup_location.location.coordinates = [
+      this.pickup_location.longitude,
+      this.pickup_location.latitude,
+    ];
+  }
+
+  if (
+    this.isModified(["dropoff_location.longitude", "dropoff_location.latitude"])
+  ) {
+    this.dropoff_location.location.coordinates = [
+      this.dropoff_location.longitude,
+      this.dropoff_location.latitude,
+    ];
+  }
+});
 
 // Indexing the doc for quick fetch
 shipmentSchema.index({ "pickup_location.location": "2dsphere", status: 1 });

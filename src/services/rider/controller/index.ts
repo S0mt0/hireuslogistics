@@ -37,9 +37,10 @@ export class RiderController {
    * @route {POST} /api/v1/c/r/register
    * @access public */
   public register = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-
-    const rider = await this.service.createAccount(req.body, userId);
+    const rider = await this.service.createAccount(
+      req.body,
+      req.session.company
+    );
 
     const { code, email, token } = rider.createEmailVerificationToken();
 
@@ -75,7 +76,7 @@ export class RiderController {
     if (rider.verified_email)
       return res.status(status.OK).json({
         success: true,
-        message: "This email is already verified.",
+        message: "This email has been verified.",
       });
 
     if (verification_code.toString() !== (data as JwtPayload)?.code.toString())
@@ -172,7 +173,10 @@ export class RiderController {
   ) => {
     const payload = req.body;
 
-    const { data, error } = verifyAuthorization(req);
+    const { data, error } = verifyAuthorization(
+      req,
+      "That code was valid for 15 minutes. Please try again."
+    );
 
     if (error) sendError.unauthorizationError(error);
 
@@ -290,23 +294,22 @@ export class RiderController {
   };
 
   public getProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-
-    const rider = await this.service.findByRiderId(userId);
-
-    if (!rider)
-      sendError.notfoundError(
-        "Sorry, we could not find that rider in our database."
-      );
-
-    return res.status(status.OK).json({ success: true, data: { rider } });
+    return res
+      .status(status.OK)
+      .json({ success: true, data: { rider: req.session.rider } });
   };
 
   public changePassword = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
     const payload = req.body;
+    const user = req.session.rider;
 
-    await this.service.updatePassword(userId, payload);
+    const oldPasswordIsValid = await user.verifyPassword(payload.old_password);
+
+    if (!oldPasswordIsValid)
+      sendError.BadRequestError("Current password is incorrect");
+
+    user.password = payload.new_password;
+    await user.save();
 
     return res
       .status(status.OK)
@@ -314,18 +317,11 @@ export class RiderController {
   };
 
   public setAddress = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-    const payload = req.body;
+    const rider = req.session.rider;
 
-    const lat = payload.latitude;
-    const long = payload.longitude;
-
-    const data = {
-      ...payload,
-      location: { type: "Point", coordinates: [long, lat] },
-    };
-
-    const rider = await this.service.updateAddress(userId, data);
+    rider.address = req.body;
+    rider.defaultAddress = false;
+    await rider.save();
 
     return res.status(status.OK).json({
       success: true,
@@ -335,16 +331,9 @@ export class RiderController {
   };
 
   public updateProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
     let payload = req.body;
     const file = req.files;
-
-    const rider = await this.service.findByRiderId(userId);
-
-    if (!rider)
-      sendError.notfoundError(
-        "Sorry, we could not find that rider in our database."
-      );
+    const rider = req.session.rider;
 
     if (rider.status === "suspended")
       sendError.unauthorizationError(
@@ -386,7 +375,6 @@ export class RiderController {
    */
   public reportRider = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
-
     validateObjectId(req.body.riderId);
 
     const shipments = await this.service.shipmentModel.find({
@@ -417,11 +405,11 @@ export class RiderController {
     res: Response
   ) => {
     const query = req.query;
-    const riderId = req.user?.userId;
+    const rider = req.session.rider;
 
     const { shipments, page } = await this.service.getShipmentsWithin({
       query,
-      riderId,
+      rider,
     });
 
     let message = "Success";
@@ -515,15 +503,18 @@ export class RiderController {
    */
   public acceptShipment = async (req: CustomRequest, res: Response) => {
     const { shipmentId } = req.params;
-    const riderId = req.user?.userId;
+    const rider = req.session.rider;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
     validateObjectId(shipmentId);
 
-    const { shipment, rider } = await this.service.acceptShipment({
-      riderId,
+    const shipment = await this.service.acceptShipment({
+      rider,
       shipmentId,
     });
+
+    rider.engaged = true;
+    await rider.save();
 
     return res.status(status.OK).json({
       success: true,
@@ -539,14 +530,14 @@ export class RiderController {
    */
   public setShipmentStatus = async (req: CustomRequest, res: Response) => {
     const { shipmentId } = req.params;
-    const riderId = req.user?.userId;
+    const rider = req.session.rider;
     const data = req.body;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
     validateObjectId(shipmentId);
 
     const shipment = await this.service.updateStatus({
-      riderId,
+      rider,
       shipmentId,
       data,
     });

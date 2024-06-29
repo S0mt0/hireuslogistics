@@ -20,7 +20,9 @@ const AddressSchema = new mongoose.Schema<Omit<IAddress, "addressId">>(
       type: { type: String, default: "Point" },
       coordinates: {
         type: [Number],
-        required: [true, "Coordinates are required"],
+        default: function () {
+          return [this.longitude, this.latitude] as number[];
+        },
       },
     },
 
@@ -58,6 +60,12 @@ const AddressSchema = new mongoose.Schema<Omit<IAddress, "addressId">>(
     toJSON: transformSchema(["location"]),
   }
 );
+
+AddressSchema.pre("save", function () {
+  if (this.isModified(["longitude", "latitude"])) {
+    this.location.coordinates = [this.longitude, this.latitude];
+  }
+});
 
 const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
   {
@@ -145,7 +153,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
     presence: {
       type: String,
       enum: ["offline", "online"],
-      default: "offline",
+      default: "online",
     },
 
     company: {
@@ -167,7 +175,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       validate: [isDate, "Invalid Date"],
     },
 
-    resumeAt: {
+    unsuspendAt: {
       type: Date,
       validate: [isDate, "Invalid Date"],
     },
@@ -227,7 +235,9 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       "account_type",
       "defaultCount",
       "suspendedAt",
-      "resumeAt",
+      "unsuspendAt",
+      "last_notified",
+      "notification_count",
     ]),
     toJSON: transformSchema([
       "verified_email",
@@ -235,7 +245,9 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       "account_type",
       "defaultCount",
       "suspendedAt",
-      "resumeAt",
+      "unsuspendAt",
+      "last_notified",
+      "notification_count",
     ]),
   }
 );

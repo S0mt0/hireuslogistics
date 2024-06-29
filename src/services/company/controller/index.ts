@@ -19,19 +19,22 @@ class CompanyController {
   }
 
   public getProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-    const company = await this.model.findById(userId);
-
-    if (!company) sendError.unauthorizationError();
-
-    return res.status(status.OK).json({ success: true, data: { company } });
+    return res
+      .status(status.OK)
+      .json({ success: true, data: { company: req.session.company } });
   };
 
   public changePassword = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
+    const user = req.session.company;
     const payload = req.body;
 
-    await this.service.updatePassword(userId, payload);
+    const oldPasswordIsValid = await user.verifyPassword(payload.old_password);
+
+    if (!oldPasswordIsValid)
+      sendError.unauthorizationError("Current password is incorrect");
+
+    user.password = payload.new_password;
+    await user.save();
 
     return res
       .status(status.OK)

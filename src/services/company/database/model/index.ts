@@ -76,7 +76,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       validate: [isDate, "Invalid Date"],
     },
 
-    resumeAt: {
+    unsuspendAt: {
       type: Date,
       validate: [isDate, "Invalid Date"],
     },
@@ -111,7 +111,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "password",
       "defaultCount",
       "suspendedAt",
-      "resumeAt",
+      "unsuspendAt",
     ]),
     toJSON: transformSchema([
       "verified_email",
@@ -119,7 +119,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "password",
       "defaultCount",
       "suspendedAt",
-      "resumeAt",
+      "unsuspendAt",
     ]),
   }
 );

@@ -7,8 +7,8 @@ export interface IProduct {
   /** Description of product */
   description: string;
 
-  /** url to product banner image */
-  banner: string;
+  /** url to product coverPhotoUrl image */
+  coverPhotoUrl: string;
 
   /** array of urls of product photos */
   photos: string[];

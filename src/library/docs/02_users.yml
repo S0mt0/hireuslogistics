@@ -227,18 +227,23 @@ definitions:
       country:
         type: string
         required: true
+        default: Nigeria
       state:
         type: string
         required: true
+        default: Cross River
       address_text:
         type: string
         required: true
+        default: Plot 108, etta at or layout off unical hotel road, Calabar
       latitude:
         type: number
         required: true
+        default: 4.957385695014619
       longitude:
         type: number
         required: true
+        default: 8.345765257671928
 
   updateAddress:
     type: object

@@ -757,3 +757,13 @@ export const makeObjectId = (inputId: string) => new Types.ObjectId(inputId);
 //     console.error("Error:", error);
 //   }
 // })();
+
+/**
+ * @param lng
+ * @param lat
+ * @param type
+ * @returns  *{ type, coordinates: [ lng, lat ] }*
+ */
+export const makeLocCoords = (lng: number, lat: number, type = "Point") => {
+  return { type, coordinates: [lng, lat] };
+};

@@ -7,6 +7,6 @@ enable users to edit shipment only if it is still pending
 enable users to delete shipment only if it is still pending
 enable rider to reject accepted shipment - provide reasons
 These should be included in the terms of service for both riders and users. So they are aware of the conditions at which their accounts get suspended
-suspendedAt and resumeAt properties to track when a user or rider gets suspended and when to resume their accounts
+suspendedAt and unsuspendAt properties to track when a user or rider gets suspended and when to resume their accounts
 TaC should include telling user/vendors that they should decline if a rider tries to convince them to cancel a shipment when in fact the shipment was delivered successfully. make them understand that this will have direct consequencies on their accounts
 There should be push notifications triggered by websockets to inform users when their shipments have been accepted in realtime

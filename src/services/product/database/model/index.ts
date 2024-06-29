@@ -25,7 +25,7 @@ const productSchema = new mongoose.Schema<IProduct, IProductModel>(
       },
     },
 
-    banner: String,
+    coverPhotoUrl: String,
 
     photos: [String],
 

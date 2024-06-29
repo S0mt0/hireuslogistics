@@ -12,7 +12,7 @@ import {
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
-import { IAddress } from "types";
+import { IAddress } from "../../../../types";
 
 const AddressSchema = new mongoose.Schema<IAddress>(
   {
@@ -26,7 +26,9 @@ const AddressSchema = new mongoose.Schema<IAddress>(
       type: { type: String, default: "Point" },
       coordinates: {
         type: [Number],
-        required: [true, "Coordinates are required"],
+        default: function () {
+          return [this.longitude, this.latitude] as number[];
+        },
       },
     },
 
@@ -54,11 +56,14 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     state: {
       type: String,
       required: [true, "State is required"],
-
       trim: true,
     },
+  },
+  {
+    // _id: false,
+    toObject: transformSchema(["location"]),
+    toJSON: transformSchema(["location"]),
   }
-  // { _id: false }
 );
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
@@ -92,7 +97,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       validate: [isDate, "Invalid Date"],
     },
 
-    resumeAt: {
+    unsuspendAt: {
       type: Date,
       validate: [isDate, "Invalid Date"],
     },
@@ -179,46 +184,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       default: false,
     },
 
-    addresses: [
-      {
-        addressId: {
-          type: String,
-          required: true,
-        },
-
-        location: {
-          type: { type: String, default: "Point" },
-          coordinates: { type: [Number], required: true },
-        },
-
-        longitude: {
-          type: Number,
-          required: [true, "Longitude is required"],
-        },
-
-        latitude: {
-          type: Number,
-          required: [true, "Latitude is required"],
-        },
-
-        address_text: {
-          type: String,
-          trim: true,
-        },
-
-        country: {
-          type: String,
-          trim: true,
-          required: [true, "Country is required"],
-        },
-
-        state: {
-          type: String,
-          required: [true, "State of residence is required"],
-          trim: true,
-        },
-      },
-    ],
+    addresses: [AddressSchema],
 
     products: [
       {
@@ -226,7 +192,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
         ref: "Product",
         autopopulate: function () {
           if (isModelRegistered("Product")) {
-            return true;
+            return { select: "name description coverPhotoUrl" };
           } else {
             return false;
           }
@@ -248,7 +214,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       "refresh_token",
       "defaultCount",
       "suspendedAt",
-      "resumeAt",
+      "unsuspendAt",
     ]),
     toJSON: transformSchema([
       "verified_email",
@@ -257,7 +223,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       "refresh_token",
       "defaultCount",
       "suspendedAt",
-      "resumeAt",
+      "unsuspendAt",
     ]),
   }
 );

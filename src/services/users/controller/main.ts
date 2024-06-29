@@ -18,23 +18,22 @@ class UserController extends AdminController {
   }
 
   public getProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
-
-    return res.status(status.OK).json({ success: true, data: { user } });
+    return res
+      .status(status.OK)
+      .json({ success: true, data: { user: req.session.user } });
   };
 
   public changePassword = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
     const payload = req.body;
+    const user = req.session.user;
 
-    await this.service.updatePassword(userId, payload);
+    const oldPasswordIsValid = await user.verifyPassword(payload.old_password);
+
+    if (!oldPasswordIsValid)
+      sendError.BadRequestError("Current password is incorrect");
+
+    user.password = payload.new_password;
+    await user.save();
 
     return res
       .status(status.OK)
@@ -42,16 +41,9 @@ class UserController extends AdminController {
   };
 
   public updateProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
     let payload = req.body;
     const file = req.files;
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
+    const user = req.session.user;
 
     const oldAvatarUrl = user.avatarUrl;
     let avatarUrl = user.avatarUrl;
@@ -83,14 +75,7 @@ class UserController extends AdminController {
 
   public addAddress = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
-    const { userId } = req.user;
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
+    const user = req.session.user;
 
     const addresses = user.addresses;
     const foundAddress = addresses.find(
@@ -105,14 +90,9 @@ class UserController extends AdminController {
         "That address already exists, try again."
       );
 
-    const latitude = payload.latitude;
-    const longitude = payload.longitude;
-    const location = { type: "Point", coordinates: [longitude, latitude] };
-
     const data: IAddress = {
       addressId: generateId(15),
       ...payload,
-      location,
     };
 
     user.addresses.push(data);
@@ -128,17 +108,10 @@ class UserController extends AdminController {
 
   public updateAddress = async (req: CustomRequest, res: Response) => {
     const payload = req.body as Partial<IAddress>;
-    const userId = req.user.userId;
+    const user = req.session.user;
     const { addressId: id } = req.params;
 
     if (!id) return sendError.BadRequestError("Missing address id");
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      return sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
 
     const userAddresses = user.addresses;
     const addressIndex = userAddresses.findIndex(
@@ -187,18 +160,10 @@ class UserController extends AdminController {
 
     if (payload.latitude) {
       updateData.latitude = payload.latitude;
-      updateData.location.coordinates = [
-        updateData.longitude,
-        payload.latitude,
-      ];
     }
 
     if (payload.longitude) {
       updateData.longitude = payload.longitude;
-      updateData.location.coordinates = [
-        payload.longitude,
-        updateData.latitude,
-      ];
     }
 
     user.addresses[addressIndex] = updateData;
@@ -213,17 +178,10 @@ class UserController extends AdminController {
   };
 
   public removeAddress = async (req: CustomRequest, res: Response) => {
-    const userId = req.user.userId;
     const { addressId } = req.params;
+    const user = req.session.user;
 
     if (!addressId) return sendError.BadRequestError("Missing address id");
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      return sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
 
     const userAddresses = user.addresses;
     const addressIndex = userAddresses.findIndex(

@@ -95,7 +95,7 @@ export interface IRider {
   suspendedAt: Date;
 
   /** Date when a user account should resume from suspension */
-  resumeAt: Date;
+  unsuspendAt: Date;
 
   /** Tells when/if a driver is offline or online */
   presence: "online" | "offline";

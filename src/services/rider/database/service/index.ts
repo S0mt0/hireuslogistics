@@ -1,3 +1,4 @@
+import { ObjectId, PipelineStage } from "mongoose";
 import { isEmail } from "validator";
 
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
@@ -6,7 +7,6 @@ import {
   calculateEstimatedDeliveryTime,
   getMultiPointsTravelTimes,
   sendError,
-  validateObjectId,
 } from "../../../../library";
 import { IRider, IRiderModel } from "../interface";
 import { Rider } from "../model";
@@ -15,7 +15,7 @@ import { Report } from "../../../report/database/model";
 import { IReportModel } from "../../../report/database/interface";
 import { Shipment } from "../../../shipment/database/model";
 import { IShipmentModel } from "../../../shipment/database/interface";
-import { ObjectId, PipelineStage } from "mongoose";
+import { CustomGenericDocument } from "../../../../types";
 
 /** Rider service class. */
 export class RiderService {
@@ -34,7 +34,7 @@ export class RiderService {
   }
 
   /** Creates and returns a new rider document */
-  public async createAccount(data: any, companyId?: string) {
+  public async createAccount(data: any, company?: any) {
     // step 1: check for duplicate account
     const accountExists = await this.riderModel.findOne({
       email: data?.email,
@@ -45,12 +45,10 @@ export class RiderService {
         "Email already in use. Please log in, or try again."
       );
 
-    const company = await this.companyModel.findById(companyId);
-
     // step 2: create a new rider
     const rider = await this.riderModel.create({
       ...data,
-      company: companyId,
+      company: company?._id,
       company_id: company.company_id,
       password: data.plate_number,
     });
@@ -218,15 +216,11 @@ export class RiderService {
    */
   public getShipmentsWithin = async ({
     query,
-    riderId,
+    rider,
   }: {
     query?: { [key: string]: any };
-    riderId: string;
+    rider: CustomGenericDocument<IRider>;
   }) => {
-    const rider = await this.findByRiderId(riderId);
-    if (!rider)
-      sendError.notfoundError("That rider was not found in our records.");
-
     if (rider.status === "suspended")
       sendError.unauthorizationError(
         "Your account has been suspended👊🚫! Please contact the admin."
@@ -316,16 +310,12 @@ export class RiderService {
   };
 
   public acceptShipment = async ({
-    riderId,
+    rider,
     shipmentId,
   }: {
     shipmentId: string;
-    riderId: string;
+    rider: CustomGenericDocument<IRider>;
   }) => {
-    const rider = await this.findByRiderId(riderId);
-    if (!rider)
-      sendError.notfoundError("That rider was not found in our records.");
-
     if (rider.status === "suspended")
       sendError.unauthorizationError(
         "Your account has been suspended👊🚫! Please contact the admin."
@@ -384,32 +374,25 @@ export class RiderService {
 
     shipment.status = "accepted";
     shipment.acceptedAt = acceptedAt;
-    shipment.rider = riderId as unknown as ObjectId;
+    shipment.rider = rider._id as unknown as ObjectId;
     shipment.estimatedDeliveryDuration = travelTimes.totalDuration.text;
     shipment.estimatedDeliveryTime = estimatedDeliveryTime;
     shipment.travelTimeMetadata = travelTimes;
 
-    rider.engaged = true;
-
     await shipment.save();
-    await rider.save();
 
-    return { shipment, rider };
+    return shipment;
   };
 
   public updateStatus = async ({
-    riderId,
+    rider,
     shipmentId,
     data,
   }: {
-    riderId: string;
+    rider: CustomGenericDocument<IRider>;
     shipmentId: string;
     data: { status: "ongoing" | "delivered" };
   }) => {
-    const rider = await this.findByRiderId(riderId);
-    if (!rider)
-      sendError.notfoundError("That rider was not found in our records.");
-
     if (rider.status === "suspended")
       sendError.unauthorizationError(
         "Your account has been suspended👊🚫! Please contact the admin."
@@ -432,7 +415,7 @@ export class RiderService {
 
     const shipment = await this.shipmentModel.findOne({
       _id: shipmentId,
-      rider: riderId,
+      rider: rider._id,
     });
 
     if (!shipment)
