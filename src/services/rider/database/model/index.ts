@@ -187,7 +187,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     roles: {
       type: [String],
-      default: ["user", "rider"],
+      default: ["rider"],
     },
 
     company_id: String,

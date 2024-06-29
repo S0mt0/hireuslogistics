@@ -1,12 +1,22 @@
 import { NextFunction, Response } from "express";
 
 import { CustomRequest } from "../../types";
-import { sendError, verifyAuthorization } from "../../library";
+import {
+  sendError,
+  validateObjectId,
+  verifyAuthorization,
+} from "../../library";
 import { accounts } from "../../config";
 
 import { User } from "../../services/users/database";
 import { Rider } from "../../services/rider/database";
 import { CompanyAccount } from "../../services/company/database";
+
+function reject() {
+  sendError.unauthorizationError(
+    "Sorry, we could not find that user in our records."
+  );
+}
 
 /**
  * Verify if user has correct access to resources that they try to access.
@@ -25,43 +35,37 @@ export const authenticator = async (
   if (error) sendError.unauthorizationError(error);
 
   if (typeof data !== "string") {
-    if (!data?.userId) sendError.unauthorizationError();
+    const { userId, account_type, roles } = data;
+
+    if (!userId) sendError.unauthorizationError();
+    validateObjectId(data.userId);
 
     req.user = {
-      userId: data?.userId,
-      account_type: data?.account_type,
-      roles: data?.roles,
+      userId: userId,
+      account_type: account_type,
+      roles: roles,
     };
 
     if (
-      data?.account_type === accounts.ADMIN ||
-      data?.account_type === accounts.PERSONAL ||
-      data?.account_type === accounts.VENDOR
+      account_type === accounts.ADMIN ||
+      account_type === accounts.PERSONAL ||
+      account_type === accounts.VENDOR
     ) {
-      const user = await User.findById(data?.userId);
+      const user = await User.findById(userId);
 
-      if (!user)
-        sendError.unauthorizationError(
-          "Sorry, we could not find that user in our records."
-        );
+      if (!user) reject();
 
       req.session = { ...req.session, user };
-    } else if (data?.account_type === accounts.RIDER) {
-      const rider = await Rider.findById(data?.userId);
+    } else if (account_type === accounts.RIDER) {
+      const rider = await Rider.findById(userId);
 
-      if (!rider)
-        sendError.unauthorizationError(
-          "Sorry, we could not find that user in our records."
-        );
+      if (!rider) reject();
 
       req.session = { ...req.session, rider };
-    } else if (data?.account_type === accounts.COMPANY) {
-      const company = await CompanyAccount.findById(data?.userId);
+    } else if (account_type === accounts.COMPANY) {
+      const company = await CompanyAccount.findById(userId);
 
-      if (!company)
-        sendError.unauthorizationError(
-          "Sorry, we could not find that user in our records."
-        );
+      if (!company) reject();
 
       req.session = { ...req.session, company };
     } else {

@@ -165,7 +165,6 @@ export class ShipmentController {
   public reviewShipment = async (req: CustomRequest, res: Response) => {
     const { shipmentId } = req.params;
     const { userId } = req.user;
-    const payload = req.body;
 
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
     validateObjectId(shipmentId);
@@ -175,14 +174,14 @@ export class ShipmentController {
       userId,
     });
 
-    if (!foundShipment) sendError.notfoundError("Shipment not found");
+    if (!foundShipment) sendError.notfoundError("That shipment was not found");
 
     if (foundShipment.status !== "delivered")
       sendError.BadRequestError(
         "Sorry, you can only review a completed shipment. Try again later."
       );
 
-    const data = { reviewedBy: userId, shipmentId, ...payload };
+    const data = { reviewedBy: userId, shipmentId, ...req.body };
 
     const review = await this.service.reviewService.addReview(data);
 
@@ -335,7 +334,7 @@ export class ShipmentController {
 
     const shipment = await this.service.findShipment({ shipmentId, userId });
 
-    if (!shipment) sendError.notfoundError("Shipment not found");
+    if (!shipment) sendError.notfoundError("That shipment was not found");
 
     if (shipment.status !== "cancelled" && shipment.status !== "delivered")
       sendError.BadRequestError(
@@ -349,7 +348,7 @@ export class ShipmentController {
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your shipment is active again",
+      message: "Your shipment is now pending.",
       data: { shipment },
     });
   };

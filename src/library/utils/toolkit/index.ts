@@ -342,13 +342,13 @@ export const uploadImageToCloudinary = async (
   file: Avatar,
   u_preset: string = "hireus-logistics"
 ) => {
-  const { size } = file;
-  const public_id = `IMG_${size}`;
+  const public_id = `IMG_${Date.now()}`;
 
   try {
     const uploadResponse = await cloudinary.uploader.upload(file.path, {
       upload_preset: u_preset,
       resource_type: "image",
+      public_id,
     });
 
     const avatar_url = uploadResponse.secure_url;
@@ -363,13 +363,16 @@ export const uploadImageToCloudinary = async (
   }
 };
 
-export const deleteImageFromCloudinary = async (imgUrl: string) => {
+export const deleteImageFromCloudinary = async (
+  imgUrl: string,
+  u_preset: string = "hireus-logistics"
+) => {
   const parts = imgUrl?.split("/");
   let fileName = "";
 
   if (parts) fileName = parts[parts?.length - 1].split(".")[0];
 
-  const old_public_id = `hireus-logistics/${fileName}`;
+  const old_public_id = `${u_preset}/${fileName}`;
 
   try {
     await cloudinary.uploader.destroy(old_public_id, {
@@ -416,12 +419,6 @@ export const selectivelyUpdateShipment = async (
     if (data.dropoff_location.longitude) {
       shipment.dropoff_location.longitude = data.dropoff_location.longitude;
     }
-    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
-      shipment.dropoff_location.location.coordinates = [
-        data.dropoff_location.longitude,
-        data.dropoff_location.latitude,
-      ];
-    }
   }
 
   if (data.pickup_location) {
@@ -439,20 +436,6 @@ export const selectivelyUpdateShipment = async (
 
     if (data.pickup_location.longitude) {
       shipment.pickup_location.longitude = data.pickup_location.longitude;
-    }
-
-    if (data.pickup_location.latitude && data.pickup_location.longitude) {
-      shipment.pickup_location.location.coordinates = [
-        data.pickup_location.latitude,
-        data.pickup_location.longitude,
-      ];
-    }
-
-    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
-      shipment.dropoff_location.location.coordinates = [
-        data.dropoff_location.longitude,
-        data.dropoff_location.latitude,
-      ];
     }
   }
 

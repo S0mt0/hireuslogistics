@@ -1,10 +1,9 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import { CustomRequest, IAddress } from "../../../types";
+import { CustomRequest } from "../../../types";
 import {
   deleteImageFromCloudinary,
-  generateId,
   selectivelyUpdateUserProfile,
   sendError,
   uploadImageToCloudinary,
@@ -41,7 +40,6 @@ class UserController extends AdminController {
   };
 
   public updateProfile = async (req: CustomRequest, res: Response) => {
-    let payload = req.body;
     const file = req.files;
     const user = req.session.user;
 
@@ -62,7 +60,7 @@ class UserController extends AdminController {
     }
 
     const updated_profile = await selectivelyUpdateUserProfile(user, {
-      ...payload,
+      ...req.body,
       avatarUrl,
     });
 
@@ -90,115 +88,50 @@ class UserController extends AdminController {
         "That address already exists, try again."
       );
 
-    const data: IAddress = {
-      addressId: generateId(15),
-      ...payload,
-    };
-
-    user.addresses.push(data);
-
+    user.addresses.push(payload);
     await user.save();
 
     return res.status(status.CREATED).json({
       success: true,
-      message: "Your address has been added successfully",
+      message: "You have successfully added a new address",
       data: { user },
     });
   };
 
   public updateAddress = async (req: CustomRequest, res: Response) => {
-    const payload = req.body as Partial<IAddress>;
     const user = req.session.user;
-    const { addressId: id } = req.params;
 
-    if (!id) return sendError.BadRequestError("Missing address id");
+    const { addressId } = req.params;
+    if (!addressId) return sendError.BadRequestError("Missing address id");
 
-    const userAddresses = user.addresses;
-    const addressIndex = userAddresses.findIndex(
-      (address) => address.addressId === id
+    user.addresses = user.addresses.map((address) =>
+      address.addressId === addressId ? { ...address, ...req.body } : address
     );
-
-    if (addressIndex === -1)
-      return sendError.notfoundError("That address was not found.");
-
-    const foundAddress = userAddresses[addressIndex];
-
-    if (!foundAddress)
-      return sendError.notfoundError("That address was not found.");
-
-    const {
-      addressId,
-      address_text,
-      country,
-      latitude,
-      location,
-      longitude,
-      state,
-    } = foundAddress;
-
-    let updateData: IAddress = {
-      addressId,
-      address_text,
-      country,
-      latitude,
-      location,
-      longitude,
-      state,
-    };
-
-    if (payload.state) {
-      updateData.state = payload.state;
-    }
-
-    if (payload.country) {
-      updateData.country = payload.country;
-    }
-
-    if (payload.address_text) {
-      updateData.address_text = payload.address_text;
-    }
-
-    if (payload.latitude) {
-      updateData.latitude = payload.latitude;
-    }
-
-    if (payload.longitude) {
-      updateData.longitude = payload.longitude;
-    }
-
-    user.addresses[addressIndex] = updateData;
 
     await user.save();
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your address has been updated successfully",
+      message: "Your address has been updated",
       data: { user },
     });
   };
 
   public removeAddress = async (req: CustomRequest, res: Response) => {
-    const { addressId } = req.params;
     const user = req.session.user;
 
+    const { addressId } = req.params;
     if (!addressId) return sendError.BadRequestError("Missing address id");
 
-    const userAddresses = user.addresses;
-    const addressIndex = userAddresses.findIndex(
-      (address) => address.addressId === addressId
+    user.addresses = user.addresses.filter(
+      (address) => address.addressId !== addressId
     );
-
-    if (addressIndex === -1)
-      return sendError.notfoundError("That address was not found.");
-
-    // Remove the specific address
-    user.addresses.splice(addressIndex, 1);
 
     await user.save();
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your address has been deleted successfully",
+      message: "Your address been deleted",
       data: { user },
     });
   };

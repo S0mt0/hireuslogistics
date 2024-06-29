@@ -46,7 +46,7 @@ export interface IRider {
   /** Rider's email address */
   email: string;
 
-  /** Rider's phone numnber */
+  /** Rider's phone number */
   phone: string;
 
   /** Rider's address info */

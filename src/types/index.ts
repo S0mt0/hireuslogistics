@@ -309,6 +309,8 @@ export interface IAddress {
   addressId: string;
 }
 
+export interface AddressDoc extends Document<{}, {}, IAddress> {}
+
 export interface Location {
   lat: number;
   lng: number;

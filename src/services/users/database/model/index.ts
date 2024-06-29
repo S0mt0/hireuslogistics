@@ -7,6 +7,7 @@ import { IUser, IUserModel, Virtuals } from "../../database/interface";
 
 import {
   business_category,
+  generateId,
   getRandomNumbers,
   isModelRegistered,
   transformSchema,
@@ -20,6 +21,7 @@ const AddressSchema = new mongoose.Schema<IAddress>(
       type: String,
       required: true,
       unique: true,
+      default: generateId(15),
     },
 
     location: {
@@ -66,6 +68,12 @@ const AddressSchema = new mongoose.Schema<IAddress>(
   }
 );
 
+AddressSchema.pre("save", function () {
+  if (this.isModified(["longitude", "latitude"])) {
+    this.location.coordinates = [this.longitude, this.latitude];
+  }
+});
+
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
     first_name: {
@@ -83,13 +91,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       required: [true, "Email address is required"],
       trim: true,
       unique: true,
-      validate: {
-        validator: function (email: string) {
-          return isEmail(email);
-        },
-
-        message: (props) => `${props.value} is not a valid email!`,
-      },
+      validate: [isEmail, "`{VALUE}` is not a valid email!"],
     },
 
     suspendedAt: {
