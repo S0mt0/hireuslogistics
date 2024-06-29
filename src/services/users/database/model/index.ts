@@ -60,7 +60,7 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     },
   },
   {
-    // _id: false,
+    _id: false,
     toObject: transformSchema(["location"]),
     toJSON: transformSchema(["location"]),
   }
