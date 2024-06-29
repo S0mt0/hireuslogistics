@@ -109,7 +109,6 @@ class UserController extends AdminController {
     );
 
     await user.save();
-
     return res.status(status.OK).json({
       success: true,
       message: "Your address has been updated",
