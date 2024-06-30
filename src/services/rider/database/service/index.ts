@@ -792,7 +792,7 @@ export class RiderService {
 
     // Execute the aggregation
     const result = await this.riderModel.aggregate(pipeline);
-    return result.length > 0 ? result[0] : null;
+    return result[0];
   };
 }
 
