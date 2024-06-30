@@ -29,7 +29,7 @@ import { Types } from "mongoose";
  */
 export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
-    if (schemaProps) {
+    if (schemaProps.length) {
       schemaProps.forEach((prop) => {
         if (prop.includes(".")) {
           const [parent, child] = prop.split(".");
@@ -38,13 +38,6 @@ export const removeSchemaProps = (schemaProps: string[]) => {
 
         delete ret[prop];
       });
-    }
-
-    if (ret?.account_type !== accounts.VENDOR) {
-      if (ret?.products) delete ret.products;
-      if (ret?.business_name) delete ret.business_name;
-      if (ret?.business_category) delete ret.business_category;
-      if (ret?.other_category) delete ret.other_category;
     }
 
     delete ret.id;
