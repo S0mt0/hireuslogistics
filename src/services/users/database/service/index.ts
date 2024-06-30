@@ -52,7 +52,7 @@ export class UserService {
     const rider = await this.riderModel
       .findById(riderId)
       .select(
-        "first_name last_name email phone avatarUrl bio bike_brand plate_number presence gender -_id"
+        "first_name last_name email phone avatarUrl bio bike_brand plate_number presence gender -_id -company"
       );
 
     if (!rider)

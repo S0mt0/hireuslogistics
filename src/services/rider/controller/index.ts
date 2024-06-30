@@ -531,7 +531,7 @@ export class RiderController {
     const { shipmentId } = req.params;
     const rider = req.session.rider;
 
-    if (!shipmentId) sendError.BadRequestError("Missing shipment Id");
+    if (!shipmentId) sendError.BadRequestError("Missing shipment ID");
     validateObjectId(shipmentId);
 
     const shipment = await this.service.updateStatus({
@@ -543,7 +543,7 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: `Success`,
-      data: { shipment, rider },
+      data: { shipment },
     });
   };
 }
