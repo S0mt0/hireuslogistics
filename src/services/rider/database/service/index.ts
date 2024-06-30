@@ -299,6 +299,8 @@ export class RiderService {
           currency: 1,
           shipment_cost: 1,
           commission: 1,
+          sender: { name: 1 },
+          receiver: { name: 1 },
           pickup_location: {
             longitude: 1,
             latitude: 1,
