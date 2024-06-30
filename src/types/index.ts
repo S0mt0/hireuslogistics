@@ -249,8 +249,7 @@ export type Minutes =
   | 56
   | 57
   | 58
-  | 59
-  | 60;
+  | 59;
 
 export type Hours =
   | 1

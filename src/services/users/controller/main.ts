@@ -48,9 +48,9 @@ class UserController extends AdminController {
 
     if (
       file &&
-      file.avatar &&
-      Object.keys(file?.avatar)?.length &&
-      Object.values(file?.avatar)?.length
+      file?.avatar &&
+      Object.keys(file.avatar).length &&
+      Object.values(file.avatar).length
     ) {
       avatarUrl = await uploadImageToCloudinary(file.avatar);
 

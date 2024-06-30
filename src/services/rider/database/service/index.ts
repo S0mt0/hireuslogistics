@@ -6,6 +6,7 @@ import {
   allowedShipmentStati,
   calculateEstimatedDeliveryTime,
   getMultiPointsTravelTimes,
+  reject,
   sendError,
 } from "../../../../library";
 import { IRider, IRiderModel } from "../interface";
@@ -145,12 +146,8 @@ export class RiderService {
    * @returns Rider Document
    */
   public resetPassword = async (data: any) => {
-    const foundRider = await this.riderModel.findById(data.userId);
-
-    if (!foundRider)
-      sendError.notfoundError(
-        "Sorry, we could not find this rider in our database"
-      );
+    const foundRider = await this.riderModel.findById(data?.userId);
+    if (!foundRider) reject();
 
     foundRider.password = data.new_password;
     await foundRider.save();

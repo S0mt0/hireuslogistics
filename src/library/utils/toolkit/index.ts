@@ -71,14 +71,12 @@ export const verifyJwtToken = (
   secret: string = envs.jwtSecret
 ) => {
   try {
-    const decoded = jwt.verify(token, secret);
-    return {
-      data: decoded,
-    };
+    const data = jwt.verify(token, secret);
+    if (data && typeof data !== "string") return { data };
   } catch (err) {
     let message = "Invalid Token.";
 
-    if (err.message?.toLowerCase()?.includes("expired")) {
+    if (err?.message?.toLowerCase()?.includes("expired")) {
       message =
         options.message ||
         "Hey champ! Your session expired, please login again.";
@@ -203,7 +201,7 @@ export const sum = (...args: number[]) => {
  * @description Ranges from 1 to 24 ***hours***
  */
 export const generateHours = (): TimeInMilliseconds<Hours> => {
-  const hours: TimeInMilliseconds<Hours> = {} as TimeInMilliseconds<Hours>;
+  const hours = {} as TimeInMilliseconds<Hours>;
   for (let i = 1; i <= 24; i++) {
     hours[i as keyof typeof hours] = i * 60 * 60 * 1000; // Convert hours to milliseconds
   }
@@ -214,20 +212,19 @@ export const generateHours = (): TimeInMilliseconds<Hours> => {
  * @description Ranges from 1 to 7 ***days***
  */
 export const generateDays = (): TimeInMilliseconds<Days> => {
-  const days: TimeInMilliseconds<Days> = {} as TimeInMilliseconds<Days>;
-  for (let i = 1; i <= 24; i++) {
+  const days = {} as TimeInMilliseconds<Days>;
+  for (let i = 1; i <= 7; i++) {
     days[i as keyof typeof days] = i * 24 * 60 * 60 * 1000; // Convert days to milliseconds
   }
   return days;
 };
 
 /** Generates and returns an object whose keys in number represent ***time*** in `minute` and values expressed in `milliseconds`
- * @description Ranges from 1 to 60 ***minutes***
+ * @description Ranges from 1 to 59 ***minutes***
  */
 export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
-  const minutes: TimeInMilliseconds<Minutes> =
-    {} as TimeInMilliseconds<Minutes>;
-  for (let i = 1; i <= 24; i++) {
+  const minutes = {} as TimeInMilliseconds<Minutes>;
+  for (let i = 1; i <= 59; i++) {
     minutes[i as keyof typeof minutes] = i * 60 * 1000; // Convert minutes to milliseconds
   }
   return minutes;
@@ -247,7 +244,7 @@ export const isModelRegistered = (model: string) =>
 /** Checks the validity of mongoose Id passed in from request params or body */
 export function validateObjectId(objectId: string) {
   if (!isObjectIdOrHexString(objectId))
-    sendError.BadRequestError("Invalid Id in request body or params");
+    sendError.BadRequestError("Invalid ID!");
 }
 
 /** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
@@ -750,3 +747,9 @@ export const makeObjectId = (inputId: string) => new Types.ObjectId(inputId);
 export const makeLocCoords = (lng: number, lat: number, type = "Point") => {
   return { type, coordinates: [lng, lat] };
 };
+
+export function reject() {
+  sendError.unauthorizationError(
+    "Sorry, we could not find that user in our records."
+  );
+}

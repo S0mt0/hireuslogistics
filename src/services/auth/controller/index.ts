@@ -124,36 +124,32 @@ class AuthController {
 
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.authenticateEmail({
-            ...data,
-            verification_code,
-          });
+    switch (data.account_type) {
+      case accounts.PERSONAL:
+      case accounts.VENDOR:
+      case accounts.ADMIN:
+        const u_doc = await this.services.userService.authenticateEmail({
+          ...data,
+          verification_code,
+        });
 
-          this.token = u_doc.createAccessToken();
-          this.session = u_doc;
-          break;
+        this.token = u_doc.createAccessToken();
+        this.session = u_doc;
+        break;
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.authenticateEmail(
-            {
-              ...data,
-              verification_code,
-            }
-          );
+      case accounts.COMPANY:
+        const c_doc = await this.services.companyAccService.authenticateEmail({
+          ...data,
+          verification_code,
+        });
 
-          this.token = c_doc.createAccessToken();
-          this.session = c_doc;
-          break;
+        this.token = c_doc.createAccessToken();
+        this.session = c_doc;
+        break;
 
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
     }
 
     res.setHeader("Authorization", this.token);
@@ -334,34 +330,33 @@ class AuthController {
 
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_token =
-            await this.services.userService.verifyPasswordResetCode({
-              ...data,
-              ...payload,
-            });
+    switch (data.account_type) {
+      case accounts.PERSONAL:
+      case accounts.VENDOR:
+      case accounts.ADMIN:
+        const u_token = await this.services.userService.verifyPasswordResetCode(
+          {
+            ...data,
+            ...payload,
+          }
+        );
 
-          this.token = u_token;
-          break;
+        this.token = u_token;
+        break;
 
-        case accounts.COMPANY:
-          const c_token =
-            await this.services.companyAccService.verifyPasswordResetCode({
-              ...data,
-              ...payload,
-            });
+      case accounts.COMPANY:
+        const c_token =
+          await this.services.companyAccService.verifyPasswordResetCode({
+            ...data,
+            ...payload,
+          });
 
-          this.token = c_token;
-          break;
+        this.token = c_token;
+        break;
 
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
     }
 
     res.setHeader("Authorization", this.token);
@@ -382,34 +377,32 @@ class AuthController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      if (!data.userId) sendError.unauthorizationError();
+    if (!data.userId) sendError.unauthorizationError();
 
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.resetPassword({
-            ...data,
-            ...payload,
-          });
+    switch (data.account_type) {
+      case accounts.PERSONAL:
+      case accounts.VENDOR:
+      case accounts.ADMIN:
+        const u_doc = await this.services.userService.resetPassword({
+          ...data,
+          ...payload,
+        });
 
-          this.session = u_doc;
-          break;
+        this.session = u_doc;
+        break;
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.resetPassword({
-            ...data,
-            ...payload,
-          });
+      case accounts.COMPANY:
+        const c_doc = await this.services.companyAccService.resetPassword({
+          ...data,
+          ...payload,
+        });
 
-          this.session = c_doc;
-          break;
+        this.session = c_doc;
+        break;
 
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
     }
 
     if (this.session.account_type === accounts.COMPANY) {
@@ -449,38 +442,36 @@ class AuthController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      if (!data.email) sendError.unauthorizationError();
+    if (!data.email) sendError.unauthorizationError();
 
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.findByEmail(data.email);
+    switch (data.account_type) {
+      case accounts.PERSONAL:
+      case accounts.VENDOR:
+      case accounts.ADMIN:
+        const u_doc = await this.services.userService.findByEmail(data.email);
 
-          const u_reset_data = u_doc.createResetPasswordToken();
+        const u_reset_data = u_doc.createResetPasswordToken();
 
-          this.session = u_doc;
-          this.code = u_reset_data.code;
-          this.token = u_reset_data.token;
-          break;
+        this.session = u_doc;
+        this.code = u_reset_data.code;
+        this.token = u_reset_data.token;
+        break;
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.findByEmail(
-            data.email
-          );
+      case accounts.COMPANY:
+        const c_doc = await this.services.companyAccService.findByEmail(
+          data.email
+        );
 
-          const c_reset_data = c_doc.createResetPasswordToken();
+        const c_reset_data = c_doc.createResetPasswordToken();
 
-          this.session = c_doc;
-          this.code = c_reset_data.code;
-          this.token = c_reset_data.token;
-          break;
+        this.session = c_doc;
+        this.code = c_reset_data.code;
+        this.token = c_reset_data.token;
+        break;
 
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
     }
 
     if (this.session.account_type === accounts.COMPANY) {
@@ -523,38 +514,36 @@ class AuthController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    if (typeof data !== "string") {
-      if (!data.email) sendError.unauthorizationError();
+    if (!data.email) sendError.unauthorizationError();
 
-      switch (data.account_type) {
-        case accounts.PERSONAL:
-        case accounts.VENDOR:
-        case accounts.ADMIN:
-          const u_doc = await this.services.userService.findByEmail(data.email);
+    switch (data.account_type) {
+      case accounts.PERSONAL:
+      case accounts.VENDOR:
+      case accounts.ADMIN:
+        const u_doc = await this.services.userService.findByEmail(data.email);
 
-          const u_reset_data = u_doc.createEmailVerificationToken();
+        const u_reset_data = u_doc.createEmailVerificationToken();
 
-          this.session = u_doc;
-          this.code = u_reset_data.code;
-          this.token = u_reset_data.token;
-          break;
+        this.session = u_doc;
+        this.code = u_reset_data.code;
+        this.token = u_reset_data.token;
+        break;
 
-        case accounts.COMPANY:
-          const c_doc = await this.services.companyAccService.findByEmail(
-            data.email
-          );
+      case accounts.COMPANY:
+        const c_doc = await this.services.companyAccService.findByEmail(
+          data.email
+        );
 
-          const c_reset_data = c_doc.createEmailVerificationToken();
+        const c_reset_data = c_doc.createEmailVerificationToken();
 
-          this.session = c_doc;
-          this.code = c_reset_data.code;
-          this.token = c_reset_data.token;
-          break;
+        this.session = c_doc;
+        this.code = c_reset_data.code;
+        this.token = c_reset_data.token;
+        break;
 
-        default:
-          sendError.BadRequestError("Provided account type is not supported");
-          break;
-      }
+      default:
+        sendError.BadRequestError("Provided account type is not supported");
+        break;
     }
 
     if (this.session.account_type === accounts.COMPANY) {

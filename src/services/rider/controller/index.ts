@@ -7,6 +7,7 @@ import {
   Email,
   deleteImageFromCloudinary,
   obscureEmail,
+  reject,
   selectivelyUpdateRiderProfile,
   sendError,
   template,
@@ -71,7 +72,8 @@ export class RiderController {
 
     if (error) sendError.unauthorizationError(error);
 
-    const rider = await this.service.findByEmail((data as JwtPayload)?.email);
+    const rider = await this.service.findByEmail(data?.email);
+    if (!rider) reject();
 
     if (rider.verified_email)
       return res.status(status.OK).json({
@@ -79,7 +81,7 @@ export class RiderController {
         message: "This email has been verified.",
       });
 
-    if (verification_code.toString() !== (data as JwtPayload)?.code.toString())
+    if (verification_code.toString() !== data?.code.toString())
       sendError.BadRequestError("Oops! That code was not a match, try again.");
 
     rider.verified_email = true;
@@ -151,6 +153,8 @@ export class RiderController {
     const { email } = req.body;
 
     const rider = await this.service.findByEmail(email);
+    if (!rider) reject();
+
     const { code, token } = rider.createResetPasswordToken();
 
     const mailOptions = template.others.resetPasswordTemplate(
@@ -181,7 +185,7 @@ export class RiderController {
     if (error) sendError.unauthorizationError(error);
 
     const token = await this.service.verifyPasswordResetCode({
-      ...(data as JwtPayload),
+      ...data,
       ...payload,
     });
 
@@ -200,13 +204,10 @@ export class RiderController {
     const payload = req.body;
 
     const { data, error } = verifyAuthorization(req);
-
     if (error) sendError.unauthorizationError(error);
 
-    if (!(data as JwtPayload).userId) sendError.unauthorizationError();
-
     const rider = await this.service.resetPassword({
-      ...(data as JwtPayload),
+      ...data,
       ...payload,
     });
 
@@ -235,9 +236,8 @@ export class RiderController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    const rider = await this.service.findByEmail((data as JwtPayload).email);
-    if (!rider)
-      sendError.notfoundError("We could not find this rider in our records.");
+    const rider = await this.service.findByEmail(data.email);
+    if (!rider) reject();
 
     const { code, token, email } = rider.createResetPasswordToken();
 
@@ -270,9 +270,8 @@ export class RiderController {
     const { data, error } = verifyAuthorization(req);
     if (error) sendError.unauthorizationError(error);
 
-    const rider = await this.service.findByEmail((data as JwtPayload).email);
-    if (!rider)
-      sendError.notfoundError("We could not find this rider in our records.");
+    const rider = await this.service.findByEmail(data?.email);
+    if (!rider) reject();
 
     const { code, token, email } = rider.createEmailVerificationToken();
 
@@ -325,7 +324,7 @@ export class RiderController {
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your address has been set.",
+      message: "Your address has been updated",
       data: { rider },
     });
   };
@@ -345,9 +344,9 @@ export class RiderController {
 
     if (
       file &&
-      file.avatar &&
-      Object.keys(file?.avatar)?.length &&
-      Object.values(file?.avatar)?.length
+      file?.avatar &&
+      Object.keys(file.avatar).length &&
+      Object.values(file.avatar).length
     ) {
       avatarUrl = await uploadImageToCloudinary(file.avatar);
 
