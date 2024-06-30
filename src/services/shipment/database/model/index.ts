@@ -148,16 +148,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
-      // autopopulate: function () {
-      //   if (isModelRegistered("Rider")) {
-      //     return {
-      //       select:
-      //         "first_name last_name email phone avatarUrl bike_brand plate_number address.longitude address.latitude",
-      //     };
-      //   } else {
-      //     return false;
-      //   }
-      // },
     },
 
     dropoff_location: {

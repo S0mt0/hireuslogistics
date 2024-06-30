@@ -441,7 +441,7 @@ export class RiderService {
 
     if (!shipment.rider.equals(rider._id))
       sendError.unauthorizationError(
-        "Sorry, this shipment was not assigned to you."
+        `Sorry, but you did not accept this shipment - #${shipment.tracking_number}`
       );
 
     if (shipment.status !== "accepted" && shipment.status !== "ongoing")
@@ -449,15 +449,15 @@ export class RiderService {
         "Sorry, you can only update an ongoing or recently accepted shipment."
       );
 
-    shipment.status = data.status;
-    await shipment.save();
-
-    if (shipment.status === "delivered") {
+    if (data.status === "delivered") {
       shipment.deliveredAt = new Date(Date.now());
       rider.engaged = false;
       rider.outstanding_commision += shipment.commission;
       await rider.save();
     }
+
+    shipment.status = data.status;
+    await shipment.save();
 
     return shipment;
   };
