@@ -397,7 +397,7 @@ export class RiderService {
 
     if (!rider.address || !Object.values(rider.address).length)
       sendError.BadRequestError(
-        "Hey champ, you have to update your address in order to see shipments closest to you."
+        "Hey champ, kindly update your address to continue."
       );
 
     // if (!rider.verified_kyc)

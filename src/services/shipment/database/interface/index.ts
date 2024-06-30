@@ -1,6 +1,7 @@
 import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
 
 import { IAddress, Package } from "../../../../types";
+import { Types } from "mongoose";
 
 type Person = {
   name: string;
