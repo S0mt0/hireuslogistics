@@ -35,7 +35,7 @@ export const removeSchemaProps = (schemaProps: string[]) => {
           delete ret.pickup_location.location;
 
         if (prop === "dropoff_location.location")
-          delete ret.pickup_location.location;
+          delete ret.dropoff_location.location;
 
         delete ret[prop];
       });
