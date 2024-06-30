@@ -557,6 +557,9 @@ paths:
       produces:
         - application/json
       parameters:
+        - name: id
+          in: path
+          required: true
         - name: request
           in: body
           required: true
