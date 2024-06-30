@@ -162,6 +162,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
       autopopulate: {
         select: "company_name logoUrl contact.email contact.phone about",
       },
+      select: false,
     },
 
     defaultCount: {
