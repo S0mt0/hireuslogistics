@@ -1,4 +1,4 @@
-import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 export interface IProduct {
   /** Name of product */
@@ -26,7 +26,7 @@ export interface IProduct {
   available: boolean;
 
   /** Vendor of product */
-  vendor: ObjectId;
+  vendor: Types.ObjectId;
 }
 
 /** Interface describing the `Product` model

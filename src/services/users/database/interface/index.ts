@@ -5,6 +5,7 @@ import {
   AccountTypes,
   TUserRoles,
   IAddress,
+  Virtuals,
 } from "../../../../types";
 import { ProductDoc } from "../../../product/database/interface";
 
@@ -80,11 +81,6 @@ export interface IUser {
 
   /** Status checking terms and conditions of service */
   terms_of_service: boolean;
-}
-
-export interface Virtuals {
-  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
-  fullName: string;
 }
 
 /** Interface describing custom methods associated with the `User` model */

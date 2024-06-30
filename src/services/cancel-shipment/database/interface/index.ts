@@ -1,4 +1,4 @@
-import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 export type CancellationReasons =
   | "long waiting time"
@@ -12,7 +12,7 @@ export type CancellationReasons =
 export interface ICancellationReason {
   reason: CancellationReasons;
   other_reasons: string;
-  shipmentId: ObjectId;
+  shipmentId: Types.ObjectId;
 }
 
 export interface ICancellationReasonModel extends Model<ICancellationReason> {

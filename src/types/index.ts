@@ -1,7 +1,7 @@
 import { Request } from "express";
 import { Document, Types } from "mongoose";
 
-import { IUser, IUserMethods, Virtuals } from "../services/users/database";
+import { IUser, IUserMethods } from "../services/users/database";
 import { IRider, IRiderMethods } from "../services/rider/database";
 import { ICompany, ICompanyMethods } from "../services/company/database";
 
@@ -319,3 +319,8 @@ export type CustomGenericDocument<T> = Document<unknown, {}, T> &
   T & {
     _id: Types.ObjectId;
   };
+
+export interface Virtuals {
+  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
+  fullName: string;
+}

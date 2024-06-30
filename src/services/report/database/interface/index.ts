@@ -1,4 +1,4 @@
-import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 /** Interface describing te `Report` schema */
 export interface IReport {
@@ -6,10 +6,10 @@ export interface IReport {
   message: string;
 
   /** User that made the report */
-  reportedBy: ObjectId;
+  reportedBy: Types.ObjectId;
 
   /** Rider who was reported */
-  riderId: ObjectId;
+  riderId: Types.ObjectId;
 }
 
 /** Interface describing the `Report` model and associated custom static methods */

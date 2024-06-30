@@ -12,7 +12,7 @@ import {
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
-import { IAddress } from "../../../../types";
+import { IAddress, Virtuals } from "../../../../types";
 
 const AddressSchema = new mongoose.Schema<Omit<IAddress, "addressId">>(
   {
@@ -67,7 +67,7 @@ AddressSchema.pre("save", function () {
   }
 });
 
-const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
+const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
   {
     first_name: {
       type: String,

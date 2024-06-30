@@ -228,6 +228,11 @@ export class RiderService {
         "Hey champ, you have to update your address in order to see shipments closest to you."
       );
 
+    if (rider.presence === "offline")
+      sendError.BadRequestError(
+        "Hey champ, kindly set your presence to 'online'."
+      );
+
     let radiusInMeters = 5000; // 5km radius
     let coordinates = rider.address.location.coordinates;
 
@@ -371,7 +376,7 @@ export class RiderService {
 
     shipment.status = "accepted";
     shipment.acceptedAt = acceptedAt;
-    shipment.rider = rider._id as unknown as ObjectId;
+    shipment.rider = rider._id;
     shipment.estimatedDeliveryDuration = travelTimes.totalDuration.text;
     shipment.estimatedDeliveryTime = estimatedDeliveryTime;
     shipment.travelTimeMetadata = travelTimes;
@@ -425,8 +430,11 @@ export class RiderService {
         "Sorry, you can only update an ongoing or recently accepted shipment."
       );
 
-    if (data.status === "delivered")
+    if (data.status === "delivered") {
       shipment.deliveredAt = new Date(Date.now());
+      rider.engaged = false;
+      await rider.save();
+    }
 
     shipment.status = data.status;
     await shipment.save();
@@ -480,117 +488,6 @@ export class RiderService {
     const shipments = await result;
 
     return shipments;
-
-    // Define pipeline stages
-    // const pipeline: PipelineStage[] = [
-    //   { $match: { rider: riderId } },
-    //   {
-    //     $facet: {
-    //       metadata: [
-    //         {
-    //           $group: {
-    //             _id: null,
-    //             totalShipments: { $sum: 1 },
-    //             totalCompletedShipments: {
-    //               $sum: {
-    //                 $cond: [{ $eq: ["$status", "delivered"] }, 1, 0],
-    //               },
-    //             },
-    //             totalCancelledShipments: {
-    //               $sum: {
-    //                 $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0],
-    //               },
-    //             },
-    //             totalUnpaidCommissions: {
-    //               $sum: {
-    //                 $cond: [
-    //                   {
-    //                     $and: [
-    //                       { $eq: ["$status", "delivered"] },
-    //                       { $eq: ["$isCommissionPaid", false] },
-    //                     ],
-    //                   },
-    //                   "$commission",
-    //                   0,
-    //                 ],
-    //               },
-    //             },
-    //             totalPaidCommissions: {
-    //               $sum: {
-    //                 $cond: [
-    //                   {
-    //                     $and: [
-    //                       { $eq: ["$status", "delivered"] },
-    //                       { $eq: ["$isCommissionPaid", true] },
-    //                     ],
-    //                   },
-    //                   "$commission",
-    //                   0,
-    //                 ],
-    //               },
-    //             },
-    //           },
-    //         },
-    //         {
-    //           $project: {
-    //             _id: 0,
-    //             completionRate: {
-    //               $cond: [
-    //                 { $eq: ["$totalShipments", 0] },
-    //                 0,
-    //                 {
-    //                   $multiply: [
-    //                     {
-    //                       $divide: [
-    //                         "$totalCompletedShipments",
-    //                         "$totalShipments",
-    //                       ],
-    //                     },
-    //                     100,
-    //                   ],
-    //                 },
-    //               ],
-    //             },
-    //             totalCompletedShipments: "$totalCompletedShipments",
-    //             totalCancelledShipments: "$totalCancelledShipments",
-    //             totalUnpaidCommissions: "$totalUnpaidCommissions",
-    //             totalCommissionPaid: "$totalPaidCommissions",
-    //           },
-    //         },
-    //       ],
-    //       shipments: [
-    //         { $skip: skip },
-    //         { $limit: limit },
-    //         {
-    //           $project: {
-    //             _id: 1,
-    //             tracking_number: 1,
-    //             package_category: 1,
-    //             other_category: 1,
-    //             description: 1,
-    //             payment: 1,
-    //             status: 1,
-    //             currency: 1,
-    //             shipment_cost: 1,
-    //             commission: 1,
-    //             isCommissionPaid: 1,
-    //           },
-    //         },
-    //       ],
-    //     },
-    //   },
-    //   {
-    //     $project: {
-    //       metadata: { $arrayElemAt: ["$metadata", 0] },
-    //       shipments: 1,
-    //     },
-    //   },
-    // ];
-
-    // const result = await this.shipmentModel.aggregate(pipeline);
-
-    // // Return the shipments and metadata
-    // return result.length > 0 ? result[0] : { metadata: {}, shipments: [] };
   };
 
   public getSingleHistory = async ({

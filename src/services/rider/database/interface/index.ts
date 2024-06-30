@@ -1,14 +1,12 @@
-import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 import {
   AllowedIds,
-  Contact,
   AccountTypes,
   TUserRoles,
   IAddress,
+  Virtuals,
 } from "../../../../types";
-import { ReportDoc } from "../../../report/database/interface";
-import { ReviewDoc } from "../../../review/database/interface";
 
 interface Guarantor {
   name: string;
@@ -83,7 +81,7 @@ export interface IRider {
   guarantor: Guarantor;
 
   /** Company under which rider is registered. Mostly for the purpose of population. */
-  company: ObjectId;
+  company: Types.ObjectId;
 
   /** Activity status of a rider */
   status: "suspended" | "active";
@@ -123,11 +121,6 @@ export interface IRider {
 
   /** Rider is assigned a default dummy address. This property checks if it's true or false. After rider creation, it is expected that a request be made immediately to update rider's address, then this becomes false */
   defaultAddress: boolean;
-}
-
-export interface Virtuals {
-  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
-  fullName: string;
 }
 
 /** Interface describing custom methods associated with the `Rider` model */

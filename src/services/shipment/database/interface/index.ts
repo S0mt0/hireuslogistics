@@ -1,7 +1,6 @@
-import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
+import { HydratedDocument, Model, Types, Document } from "mongoose";
 
 import { IAddress, Package } from "../../../../types";
-import { Types } from "mongoose";
 
 type Person = {
   name: string;
@@ -25,7 +24,7 @@ export interface IShipment {
   receiver: Person;
 
   /** id of user that created the shipment */
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
   /** Shipment package category */
   package_category: Package;
@@ -97,7 +96,7 @@ export interface IShipment {
   isCommissionPaid: boolean;
 
   /** Shipment's dispatch rider*/
-  rider: ObjectId;
+  rider: Types.ObjectId;
 
   /** Shipment's pickup location */
   pickup_location: Omit<IAddress, "addressId">;

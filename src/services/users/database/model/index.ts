@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { v4 as uuid } from "uuid";
 
-import { IUser, IUserModel, Virtuals } from "../../database/interface";
+import { IUser, IUserModel } from "../../database/interface";
 
 import {
   business_category,
@@ -14,7 +14,7 @@ import {
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
-import { IAddress } from "../../../../types";
+import { IAddress, Virtuals } from "../../../../types";
 
 const AddressSchema = new mongoose.Schema<IAddress>(
   {
