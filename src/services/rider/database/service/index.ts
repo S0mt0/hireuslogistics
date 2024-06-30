@@ -357,7 +357,7 @@ export class RiderService {
 
     const shipment = await this.shipmentModel.findById(shipmentId);
     if (!shipment)
-      sendError.notfoundError("That shipment was not found in our records.");
+      sendError.notfoundError("We did not find that shipment in our records.");
 
     if (shipment.status !== "pending")
       sendError.BadRequestError(
@@ -444,14 +444,15 @@ export class RiderService {
         "Sorry, you can only update an ongoing or recently accepted shipment."
       );
 
-    if (data.status === "delivered") {
-      shipment.deliveredAt = new Date(Date.now());
-      rider.engaged = false;
-      await rider.save();
-    }
-
     shipment.status = data.status;
     await shipment.save();
+
+    if (shipment.status === "delivered") {
+      shipment.deliveredAt = new Date(Date.now());
+      rider.engaged = false;
+      rider.outstanding_commision += shipment.commission;
+      await rider.save();
+    }
 
     return shipment;
   };

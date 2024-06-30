@@ -543,7 +543,7 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: `Success`,
-      data: { shipment },
+      data: { shipment, rider },
     });
   };
 }

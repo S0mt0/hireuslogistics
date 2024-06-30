@@ -61,7 +61,7 @@ export default (router: Router) => {
     .route("/r/profile")
     .get(
       authenticator,
-      validateRoles(["rider"], {
+      validateRoles(["rider", "user"], {
         message: "This route is exclusive to riders🏍️🏍️🏍️",
       }),
       controller.getProfile

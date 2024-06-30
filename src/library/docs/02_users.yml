@@ -207,6 +207,28 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/u/lookup-rider/{riderId}:
+    get:
+      tags:
+        - Users
+      description: See details of a rider after they accept a shipment
+      summary: Active rider's profile details
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: riderId
+          required: true
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: User or rider was not found
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   updatePassword:
     type: object

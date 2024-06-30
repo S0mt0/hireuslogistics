@@ -1,17 +1,17 @@
 import { accounts } from "../../../../config";
 import { sendError } from "../../../../library";
-import { IUser, IUserModel } from "../interface";
+import { IUser } from "../interface";
 import { User } from "../model";
+import { Rider } from "../../../rider/database/model";
 
 /** User service class. */
 export class UserService {
   public db = "User";
 
-  private userModel: IUserModel;
-
-  constructor() {
-    this.userModel = User;
-  }
+  constructor(
+    private userModel = User,
+    private riderModel = Rider
+  ) {}
 
   /** Creates and returns a new user document */
   public async createAccount(data: any) {
@@ -46,6 +46,19 @@ export class UserService {
     await foundUser.save();
 
     return foundUser;
+  }
+
+  public async getRider(riderId: string) {
+    const rider = await this.riderModel
+      .findById(riderId)
+      .select(
+        "first_name last_name email phone avatarUrl bio bike_brand plate_number presence gender -_id"
+      );
+
+    if (!rider)
+      sendError.notfoundError("We did not find that rider in our records.");
+
+    return rider;
   }
 
   /**

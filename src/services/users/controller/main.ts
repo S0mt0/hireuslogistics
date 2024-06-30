@@ -7,6 +7,7 @@ import {
   selectivelyUpdateUserProfile,
   sendError,
   uploadImageToCloudinary,
+  validateObjectId,
 } from "./../../../library";
 
 import { AdminController } from "./admin";
@@ -20,6 +21,15 @@ class UserController extends AdminController {
     return res
       .status(status.OK)
       .json({ success: true, data: { user: req.session.user } });
+  };
+
+  public lookupRider = async (req: CustomRequest, res: Response) => {
+    const { riderId } = req.params;
+    if (!riderId) sendError.BadRequestError("Missing rider ID");
+    validateObjectId(riderId);
+
+    const rider = await this.service.getRider(riderId);
+    return res.status(status.OK).json({ success: true, data: { rider } });
   };
 
   public changePassword = async (req: CustomRequest, res: Response) => {

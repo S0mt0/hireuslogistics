@@ -237,7 +237,7 @@ export class ShipmentController {
           rider.status !== "suspended" &&
           rider.defaultCount < MAX_DEFAULT_COUNT
         ) {
-          rider.defaultCount = rider.defaultCount + 1;
+          rider.defaultCount += 1;
 
           const now = new Date(Date.now());
 
@@ -306,9 +306,7 @@ export class ShipmentController {
 
     shipment.status = "cancelled";
 
-    const now = Date.now();
-    shipment.cancelledAt = new Date(now);
-    shipment;
+    shipment.cancelledAt = new Date(Date.now());
 
     await shipment.save({ validateBeforeSave: false });
     await this.service.addReasons({ ...req.body, shipmentId });
@@ -343,6 +341,7 @@ export class ShipmentController {
 
     shipment.status = "pending";
     shipment.cancelledAt = null;
+    shipment.rider = null;
 
     await shipment.save({ validateBeforeSave: false });
 
