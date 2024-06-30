@@ -100,7 +100,11 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
     about: { type: String, trim: true, minlength: 10, maxlength: 400 },
 
-    logoUrl: String,
+    logoUrl: {
+      type: String,
+      default:
+        "https://res.cloudinary.com/doszbexiw/image/upload/v1719770799/logoipsum-332_fx0t4a.svg",
+    },
   },
 
   {
