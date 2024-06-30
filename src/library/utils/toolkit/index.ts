@@ -31,11 +31,10 @@ export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
     if (schemaProps) {
       schemaProps.forEach((prop) => {
-        if (prop === "pickup_location.location")
-          delete ret.pickup_location.location;
-
-        if (prop === "dropoff_location.location")
-          delete ret.dropoff_location.location;
+        if (prop.includes(".")) {
+          const [parent, child] = prop.split(".");
+          if (ret[parent]) delete ret[parent][child];
+        }
 
         delete ret[prop];
       });
