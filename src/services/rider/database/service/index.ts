@@ -439,7 +439,7 @@ export class RiderService {
         "Sorry we did not find this shipment in our records."
       );
 
-    if (shipment.rider !== rider._id)
+    if (!shipment.rider.equals(rider._id))
       sendError.unauthorizationError(
         "Sorry, this shipment was not assigned to you."
       );
