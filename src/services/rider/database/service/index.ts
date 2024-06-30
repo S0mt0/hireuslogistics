@@ -299,8 +299,20 @@ export class RiderService {
           currency: 1,
           shipment_cost: 1,
           commission: 1,
-          pickup_location: 1,
-          dropoff_location: 1,
+          pickup_location: {
+            longitude: 1,
+            latitude: 1,
+            address_text: 1,
+            country: 1,
+            state: 1,
+          },
+          dropoff_location: {
+            longitude: 1,
+            latitude: 1,
+            address_text: 1,
+            country: 1,
+            state: 1,
+          },
         },
       },
     ];
