@@ -439,6 +439,11 @@ export class RiderService {
         "Sorry we did not find this shipment in our records."
       );
 
+    if (shipment.rider !== rider._id)
+      sendError.unauthorizationError(
+        "Sorry, this shipment was not assigned to you."
+      );
+
     if (shipment.status !== "accepted" && shipment.status !== "ongoing")
       sendError.BadRequestError(
         "Sorry, you can only update an ongoing or recently accepted shipment."
