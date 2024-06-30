@@ -300,6 +300,16 @@ paths:
           required: false
           type: string
 
+        - name: presence
+          in: formData
+          required: false
+          type: string
+
+        - name: username
+          in: formData
+          required: false
+          type: string
+
         - name: phone
           in: formData
           required: false
