@@ -98,7 +98,6 @@ app.use(errorHandler);
 /** Start Server only after successful connection to database */
 const startServer = async () => {
   try {
-    // {  autoIndex: false;  }
     await connect(process.env.DB_URL!);
     console.log("Connection to database established successfully".bgWhite);
 
@@ -114,5 +113,5 @@ startServer();
 
 // Quick connection to server without database
 // app.listen(PORT, () =>
-//   console.log(`Server is listening on port: ${PORT}`.bgCyan)
+//   console.log(`Server is listening on port: ${PORT}`.blue)
 // );
