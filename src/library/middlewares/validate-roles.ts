@@ -19,7 +19,6 @@ export const validateRoles =
       .some((val) => val === true);
 
     if (!isAllowed) {
-      console.log("not allowed :>> ", true);
       sendError.unauthorizationError(
         options?.message ||
           "You don't have enough permissions to access this route."

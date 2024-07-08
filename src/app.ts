@@ -102,10 +102,10 @@ const startServer = async () => {
     console.log("Connection to database established successfully".bgWhite);
 
     app.listen(PORT, () =>
-      console.log(`Server is listening on port: ${PORT}`.bgCyan)
+      console.log(`Server is listening on port: ${PORT}`.blue)
     );
   } catch (error) {
-    console.log("Something went wrong, please try again ::>>>".blue, error);
+    console.log("Something went wrong, please try again :::".rainbow, error);
   }
 };
 

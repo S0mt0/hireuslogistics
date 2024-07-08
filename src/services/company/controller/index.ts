@@ -102,15 +102,18 @@ class CompanyController {
     if (!riderId) sendError.BadRequestError("Missing rider ID");
     validateObjectId(riderId);
 
-    const rider = await this.service.updateRiderStatus(
-      riderId,
-      Boolean(suspended)
-    );
+    let stat = false;
+    if (typeof suspended === "string" && suspended === "true") stat = true;
+
+    if (typeof suspended !== "string" && typeof suspended === "boolean")
+      stat = suspended;
+
+    const rider = await this.service.updateRiderStatus(riderId, stat);
 
     const message =
       rider.status === "suspended"
-        ? `${rider.rider_id} has been suspended👊`
-        : `${rider.rider_id} is active again😊🌻🪴`;
+        ? `Yo, rider "${rider.rider_id}" has just been suspended👊`
+        : `Rider "${rider.rider_id}" is active again😊🌻🪴`;
 
     return res.status(status.OK).json({
       success: true,
