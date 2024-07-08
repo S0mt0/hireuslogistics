@@ -1,12 +1,15 @@
+import { Rider } from "../../../../services/rider/database";
 import { sendError } from "../../../../library";
-import { ICompanyModel } from "../interface";
+import { ICompany, ICompanyModel } from "../interface";
 import { CompanyAccount } from "../model";
+import { CustomGenericDocument } from "types";
 
 /** Company account service. */
 export class CompanyAccService {
   public db = "Company";
 
   private companyAccModel: ICompanyModel;
+  private rider = Rider;
 
   constructor() {
     this.companyAccModel = CompanyAccount;
@@ -143,6 +146,86 @@ export class CompanyAccService {
 
     return foundUser;
   };
+
+  public async getRider(riderId: string) {
+    const rider = await this.rider.findById(riderId);
+    // .select(
+    //   "first_name last_name email phone avatarUrl bio bike_brand plate_number presence gender -_id -company"
+    // );
+
+    if (!rider)
+      sendError.notfoundError("We did not find that rider in our records.");
+
+    return rider;
+  }
+
+  public async getRiders({
+    company,
+    query,
+  }: {
+    company: CustomGenericDocument<ICompany>;
+    query?: Record<string, any>;
+  }) {
+    const { sort, fields, status } = query;
+
+    if (query?.page < 1 || query?.limit < 1)
+      sendError.BadRequestError(
+        "'limit' or 'page' query params must be positive numbers"
+      );
+
+    const queryObject = {
+      company: company._id,
+      company_id: company.company_id,
+    };
+
+    let result = this.rider.find(queryObject);
+
+    // filtering
+    if (status) {
+      result = result.where("status").equals(status);
+    }
+
+    // sorting
+    if (sort) {
+      const sortList = sort.split(",").join(" ");
+      result = result.sort(sortList);
+    } else {
+      result = result.sort("createdAt"); // By default, riders will be sorted by time of creation
+    }
+
+    // fields selection
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList) as any;
+    } else {
+      result = result.select(
+        "first_name last_name email avatarUrl bike_brand plate_number presence -company"
+      ) as any; // By default, riders will not be returned with their company details
+    }
+
+    // pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
+
+    const riders = await result;
+
+    return riders;
+  }
+
+  public async updateRiderStatus(riderId: string, suspended: boolean = false) {
+    const rider = await this.rider.findById(riderId);
+
+    if (!rider)
+      sendError.notfoundError("We did not find that rider in our records.");
+
+    rider.status = suspended === true ? "suspended" : "active";
+    await rider.save();
+
+    return rider;
+  }
 }
 
 /**

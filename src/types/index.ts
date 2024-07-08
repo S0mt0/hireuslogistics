@@ -164,8 +164,7 @@ export interface Contact {
     postal_code: string;
 
     /** Plain text name or label of address
-     * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."
-     */
+     * @example "No. 12 Sheik'Handam Avenue, Gwagwalada, Abuja."*/
     address_text: string;
   };
 }

@@ -18,6 +18,10 @@ export const validateProfilePayload =
       payload = { ...payload, phone: JSON.parse(payload.phone) };
     }
 
+    if (payload?.contact) {
+      payload = { ...payload, contact: JSON.parse(payload?.contact) };
+    }
+
     const { error, value } = fieldsSchema.validate(payload);
 
     if (error) sendError.BadRequestError(error.message);

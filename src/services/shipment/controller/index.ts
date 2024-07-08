@@ -213,6 +213,10 @@ export class ShipmentController {
         userId,
       });
 
+    console.log("shipment :>> ", shipment);
+    console.log("ridersCompany :>> ", ridersCompany);
+    console.log("rider :>> ", rider);
+
     if (shipment.status === "cancelled")
       sendError.duplicateRequestError("This shipment is already cancelled");
 

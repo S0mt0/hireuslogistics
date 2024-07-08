@@ -1,7 +1,7 @@
 import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-import mongoose, { isObjectIdOrHexString } from "mongoose";
+import mongoose, { isObjectIdOrHexString, Types } from "mongoose";
 
 import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
 import { sendError } from "../../../library/errors";
@@ -20,7 +20,7 @@ import {
 import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
-import { Types } from "mongoose";
+import { ICompany } from "../../../services/company/database";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -634,6 +634,77 @@ export const selectivelyUpdateRiderProfile = async (
   await rider.save({ validateBeforeSave: true });
 
   return rider;
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param rider
+ * @param data
+ * @returns updated rider document
+ */
+export const selectivelyUpdateCompanyProfile = async (
+  company: CustomGenericDocument<ICompany>,
+  data: Partial<ICompany>
+) => {
+  if (data.logoUrl) {
+    company.logoUrl = data.logoUrl;
+  }
+
+  if (data.about) {
+    company.about = data.about;
+  }
+
+  if (data.company_name) {
+    company.company_name = data.company_name;
+  }
+
+  if (data.contact) {
+    if (data.contact.email) {
+      if (data.contact.email) {
+        company.contact.email = data.contact.email;
+      }
+    }
+
+    if (data.contact.phone && data.contact.phone.length) {
+      const oldPhoneNumbers = company.contact.phone;
+      const newPhoneNumbers = new Set([
+        ...oldPhoneNumbers,
+        ...data.contact.phone,
+      ]);
+
+      company.contact.phone = [...newPhoneNumbers];
+    }
+    if (data.contact.address) {
+      if (data.contact.address) {
+        if (data.contact.address.address_text) {
+          company.contact.address.address_text =
+            data.contact.address.address_text;
+        }
+
+        if (data.contact.address.country) {
+          company.contact.address.country = data.contact.address.country;
+        }
+
+        if (data.contact.address.city) {
+          company.contact.address.city = data.contact.address.city;
+        }
+
+        if (data.contact.address.postal_code) {
+          company.contact.address.postal_code =
+            data.contact.address.postal_code;
+        }
+
+        if (data.contact.address.state) {
+          company.contact.address.state = data.contact.address.state;
+        }
+      }
+    }
+  }
+
+  // update company profile
+  await company.save({ validateBeforeSave: true });
+
+  return company;
 };
 
 export function calculateEstimatedDeliveryTime(

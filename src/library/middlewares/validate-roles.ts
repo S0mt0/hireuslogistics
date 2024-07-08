@@ -6,11 +6,11 @@ import { sendError } from "../../library/errors";
 export const validateRoles =
   (allowedRoles: TUserRoles[], options?: { message?: string }) =>
   (req: CustomRequest, _: Response, next: NextFunction) => {
-    const roles = req.user.roles;
+    const roles = req.user?.roles;
 
-    if (!roles || !roles.length)
+    if (!roles || !roles?.length)
       sendError.unauthorizationError(
-        options.message ||
+        options?.message ||
           "You don't have enough permissions to access this route."
       );
 
@@ -18,11 +18,13 @@ export const validateRoles =
       .map((role) => roles.includes(role))
       .some((val) => val === true);
 
-    if (!isAllowed)
+    if (!isAllowed) {
+      console.log("not allowed :>> ", true);
       sendError.unauthorizationError(
-        options.message ||
+        options?.message ||
           "You don't have enough permissions to access this route."
       );
+    }
 
     next();
   };
