@@ -3,6 +3,7 @@ import { sendError } from "../../../../library";
 import { ICompany, ICompanyModel } from "../interface";
 import { CompanyAccount } from "../model";
 import { CustomGenericDocument } from "types";
+import { PipelineStage } from "mongoose";
 
 /** Company account service. */
 export class CompanyAccService {
@@ -149,9 +150,6 @@ export class CompanyAccService {
 
   public async getRider(riderId: string) {
     const rider = await this.rider.findById(riderId);
-    // .select(
-    //   "first_name last_name email phone avatarUrl bio bike_brand plate_number presence gender -_id -company"
-    // );
 
     if (!rider)
       sendError.notfoundError("We did not find that rider in our records.");
@@ -166,51 +164,64 @@ export class CompanyAccService {
     company: CustomGenericDocument<ICompany>;
     query?: Record<string, any>;
   }) {
-    const { sort, fields, status } = query;
+    const { sort, status } = query;
 
     if (query?.page < 1 || query?.limit < 1)
       sendError.BadRequestError(
         "'limit' or 'page' query params must be positive numbers"
       );
 
-    const queryObject = {
-      company: company._id,
-      company_id: company.company_id,
-    };
-
-    let result = this.rider.find(queryObject);
-
-    // filtering
-    if (status) {
-      result = result.where("status").equals(status);
-    }
-
-    // sorting
-    if (sort) {
-      const sortList = sort.split(",").join(" ");
-      result = result.sort(sortList);
-    } else {
-      result = result.sort("createdAt"); // By default, riders will be sorted by time of creation
-    }
-
-    // fields selection
-    if (fields) {
-      const fieldsList = fields.split(",").join(" ");
-      result = result.select(fieldsList) as any;
-    } else {
-      result = result.select(
-        "first_name last_name email avatarUrl bike_brand plate_number presence -company"
-      ) as any; // By default, riders will not be returned with their company details
-    }
-
     // pagination
     const page = Number(query?.page) || 1;
     const limit = Number(query?.limit) || 10;
     const skip = (page - 1) * limit;
 
-    result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
+    let queryObject: Record<string, any> = {
+      company: company._id,
+      company_id: company.company_id,
+    };
 
-    const riders = await result;
+    if (status) {
+      queryObject = { ...queryObject, status };
+    }
+
+    let sortObject: Record<string, any> = { createdAt: -1 };
+
+    if (sort) {
+      const sortList = sort.split(",") as string[];
+
+      sortList.forEach((val) => {
+        const order = val.trim().startsWith("-") ? -1 : 1;
+        const field = val.trim().startsWith("-")
+          ? val.trim().substring(1)
+          : val.trim();
+        sortObject[field] = order;
+      });
+    }
+
+    const pipeline: PipelineStage[] = [
+      {
+        $match: queryObject,
+      },
+      { $skip: skip },
+      { $limit: limit },
+      { $sort: sortObject },
+
+      {
+        $project: {
+          _id: 1,
+          first_name: 1,
+          last_name: 1,
+          email: 1,
+          avatarUrl: 1,
+          bike_brand: 1,
+          plate_number: 1,
+          status: 1,
+        },
+      },
+    ];
+
+    const riders = await this.rider.aggregate(pipeline);
 
     return riders;
   }

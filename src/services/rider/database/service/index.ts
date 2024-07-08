@@ -192,22 +192,6 @@ export class RiderService {
     return foundRider;
   };
 
-  /** Updates rider profile
-   * @returns Rider Document
-   */
-  public updateRider = async (riderId: string, data: Partial<IRider>) => {
-    const updated_rider = await this.riderModel.findByIdAndUpdate(
-      riderId,
-      data,
-      {
-        runValidators: true,
-        new: true,
-      }
-    );
-
-    return updated_rider;
-  };
-
   /** Finds all shipment close to a rider
    * @returns Shipment Documents
    */

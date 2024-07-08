@@ -103,11 +103,6 @@ paths:
       security:
         - session: []
       parameters:
-        - name: fields
-          in: query
-          description: Specify which fields from the rider document to return.
-          required: false
-          type: string
         - name: status
           in: query
           description: Finds all riders filtered by their status. Valid stati include - `suspended` and `active`.
