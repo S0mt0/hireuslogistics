@@ -577,6 +577,7 @@ export class RiderController {
         await transactionDetails.save();
 
         rider.outstanding_commision -= response.data.amount;
+        rider;
 
         await rider.save();
 
