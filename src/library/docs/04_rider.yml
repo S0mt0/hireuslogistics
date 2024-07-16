@@ -596,6 +596,50 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/r/initiate-commission-payment:
+    get:
+      tags:
+        - Riders
+      summary: Handles initiation of commission-payment by riders
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: redirect_url
+          required: true
+      responses:
+        "200":
+          description: success
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/commission-callback:
+    post:
+      tags:
+        - Riders
+      summary: Verifies riders commission payment transaction and returns updated rider document and transaction details
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/paymentCallback"
+      responses:
+        "200":
+          description: Transaction confirmed
+        "400":
+          description: Failed schema validation or code was not a match
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   signupRider:
     type: object

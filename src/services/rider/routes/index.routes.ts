@@ -158,4 +158,23 @@ export default (router: Router) => {
     }),
     controller.lookupInsight
   );
+
+  router.get(
+    "/r/initiate-commission-payment",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    controller.initiatePayment
+  );
+
+  router.post(
+    "/r/commission-callback",
+    authenticator,
+    validateRoles(["rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    validate(_.PaymentCallbackSchema),
+    controller.handlePaymentcallBack
+  );
 };

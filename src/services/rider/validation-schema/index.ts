@@ -165,3 +165,9 @@ export const ReportRiderDataSchema = Joi.object({
 export const ShipmentStatusSchema = Joi.object({
   status: Joi.string().trim().valid("ongoing", "delivered").required(),
 }).required();
+
+export const PaymentCallbackSchema = Joi.object({
+  status: Joi.string().required(),
+  tx_ref: Joi.string().required(),
+  transaction_id: Joi.string().required(),
+});

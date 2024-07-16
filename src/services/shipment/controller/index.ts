@@ -3,6 +3,7 @@ import { StatusCodes as status } from "http-status-codes";
 import { addWeeks } from "date-fns";
 
 import { ShipmentService, shipmentService } from "../database/service";
+import { User } from "../../users/database/model";
 
 import { CustomRequest } from "../../../types";
 
@@ -33,15 +34,17 @@ export class ShipmentController {
   public createShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
     validateObjectId(userId);
+    const user = await User.findById(userId);
+    if (!user) return sendError.unauthorizationError("User not found");
 
     const originLat = req.body.pickup_location.latitude;
-    const originLong = req.body.pickup_location.longitude;
+    const originLng = req.body.pickup_location.longitude;
 
     const destinationLat = req.body.dropoff_location.latitude;
-    const destinationLong = req.body.dropoff_location.longitude;
+    const destinationLng = req.body.dropoff_location.longitude;
 
-    const origin = `${originLat},${originLong}`;
-    const destination = `${destinationLat},${destinationLong}`;
+    const origin = `${originLat},${originLng}`;
+    const destination = `${destinationLat},${destinationLng}`;
 
     if (origin == destination)
       sendError.BadRequestError(
@@ -52,7 +55,14 @@ export class ShipmentController {
       time: { valueInMinutes },
     } = await getTravelTime(origin, destination);
 
-    const shipment_cost = getCostFactor(valueInMinutes);
+    let shipment_cost = getCostFactor(valueInMinutes);
+
+    if (user.subscription && user.subscription.active) {
+      shipment_cost = getCostFactor(
+        valueInMinutes,
+        +user.subscription.discount
+      );
+    }
 
     // update shipment's intrinsic properties
     const data: Partial<IShipment> = {

@@ -6,6 +6,8 @@ import { CustomRequest } from "../../../types";
 import {
   Email,
   deleteImageFromCloudinary,
+  generateId,
+  initiateFlwPayment,
   obscureEmail,
   reject,
   selectivelyUpdateRiderProfile,
@@ -14,6 +16,7 @@ import {
   uploadImageToCloudinary,
   validateObjectId,
   verifyAuthorization,
+  verifyFlwPayment,
 } from "./../../../library";
 
 import { RiderService, riderService } from "../database/service";
@@ -21,6 +24,9 @@ import { IRiderModel } from "../database/interface";
 import { Rider } from "../database/model";
 
 import { envs, timeIn } from "../../../config";
+
+import { Transaction } from "../../../models/transactions";
+import { PaymentInitializationPayload } from "../../../types/utils";
 
 export class RiderController {
   public db = "Rider";
@@ -493,6 +499,99 @@ export class RiderController {
       message,
       data: { insight },
     });
+  };
+
+  public async initiatePayment(req: CustomRequest, res: Response) {
+    const { userId } = req.user;
+    const rider = await Rider.findById(userId);
+    if (!rider) reject();
+
+    const { redirect_url } = req.query;
+    if (!redirect_url) sendError.BadRequestError("No redirect_url provided!");
+
+    const tx_ref = generateId(6);
+
+    const payload: PaymentInitializationPayload = {
+      tx_ref,
+      redirect_url: redirect_url as string,
+      amount: rider.outstanding_commision.toString(),
+      customer: {
+        email: rider.email,
+        name: `${rider.fullName}`,
+        phonenumber: `${rider.phone}`,
+      },
+      payload_hash: "",
+      meta: {
+        consumer_id: rider.id,
+      },
+      customizations: {
+        logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1718602956/hireus-logistics/hireus_logo_dmykcz.png",
+        title: "HireUs Logistics",
+      },
+      payment_options: "card banktransfer nqr account",
+      currency: "NGN",
+    };
+
+    const paymentUrl = await initiateFlwPayment(payload);
+
+    await Transaction.create({
+      type: "rider-payment",
+      customer_id: rider.id,
+      amount: rider.outstanding_commision.toString(),
+      ref: tx_ref,
+    });
+
+    res.status(status.OK).json({
+      success: true,
+      message: "Redirect to the provided url to complete checkout",
+      data: { paymentUrl },
+    });
+  }
+
+  /**
+   * @payload {status, tx_ref, transaction_id}
+   */
+  public handlePaymentcallBack = async (req: CustomRequest, res: Response) => {
+    const { status, tx_ref, transaction_id } = req.body;
+    const rider = await Rider.findById(req.user.userId);
+    if (!rider) reject();
+
+    if (status === "successful") {
+      const transactionDetails = await Transaction.findOne({
+        ref: tx_ref,
+      });
+
+      if (!transactionDetails)
+        sendError.notfoundError("This transaction was not found");
+
+      const response = await verifyFlwPayment(transaction_id);
+
+      if (
+        response.data.status === "successful" &&
+        response.data.amount === +transactionDetails.amount &&
+        response.data.currency === "NGN"
+      ) {
+        //   Send rider a confirmation email
+        transactionDetails.status = true;
+        transactionDetails.transaction_id = transaction_id;
+        await transactionDetails.save();
+
+        rider.outstanding_commision -= response.data.amount;
+
+        await rider.save();
+
+        return res.status(200).json({
+          success: "true",
+          message: "Tranaction successful",
+          data: { rider, transaction: transactionDetails },
+        });
+      } else {
+        // Inform the rider their payment was unsuccessful
+        sendError.BadRequestError(
+          "Sorry, we could not verify this transaction, please try again."
+        );
+      }
+    }
   };
 
   /**

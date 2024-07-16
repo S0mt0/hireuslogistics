@@ -6,7 +6,6 @@ import { IShipment, IShipmentModel } from "..";
 import {
   allowedPaymentMethods,
   allowedShipmentStati,
-  isModelRegistered,
   transformSchema,
 } from "../../../../library";
 

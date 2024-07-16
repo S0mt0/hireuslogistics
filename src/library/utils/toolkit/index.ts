@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import axios from "axios";
 import mongoose, { isObjectIdOrHexString, Types } from "mongoose";
 
-import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
+import { cloudinary, envs, shipmentCosts } from "../../../config";
 import { sendError } from "../../../library/errors";
 
 import {
@@ -21,6 +21,11 @@ import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
 import { ICompany } from "../../../services/company/database";
+import {
+  PaymentInitializationPayload,
+  PaymentInitializationResponse,
+  PaymentVerificationResponse,
+} from "../../../types/utils";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -313,15 +318,25 @@ export const getTravelTime = async (
 };
 
 /** Returns shipment cost factor based on the travel time
- * @param travelTime in minutes */
-export const getCostFactor = (travelTime: number) => {
+ * @param travelTime in minutes
+ * @param discount optional discount in percentage
+ */
+export const getCostFactor = (travelTime: number, discount?: number) => {
+  let cost;
+
   if (travelTime <= 1) {
-    return shipmentCosts.COST_PER_MINUTE;
+    cost = shipmentCosts.COST_PER_MINUTE;
   } else if (travelTime > 1 && travelTime <= 5) {
-    return shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
+    cost = shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
   } else if (travelTime > 5) {
-    return shipmentCosts.COST_ABOVE_5_MINUTES;
+    cost = shipmentCosts.COST_ABOVE_5_MINUTES;
   }
+
+  if (discount) {
+    cost = cost * (1 - discount / 100);
+  }
+
+  return cost;
 };
 
 /**
@@ -787,6 +802,46 @@ export const getMultiPointsTravelTimes = async ({
 
 /** Converts a `string` or `number` or `ObjectId` or `ObjectIdLike` into an **ObjectId Type** */
 export const makeObjectId = (inputId: string) => new Types.ObjectId(inputId);
+
+export const initiateFlwPayment = async (
+  payload: PaymentInitializationPayload
+) => {
+  try {
+    const { data } = await axios.post<PaymentInitializationResponse>(
+      "https://api.flutterwave.com/v3/payments",
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${envs.flwSecKey}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return data.data.link;
+  } catch (error) {
+    sendError.badGatewayError("An error occurred");
+  }
+};
+
+export const verifyFlwPayment = async (id: string) => {
+  try {
+    const { data } = await axios.get<PaymentVerificationResponse>(
+      `https://api.flutterwave.com/v3/transactions/${id}/verify
+PATH PARAMS`,
+      {
+        headers: {
+          Authorization: `Bearer ${envs.flwSecKey}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return data;
+  } catch (error) {
+    sendError.badGatewayError("An error occurred");
+  }
+};
 
 // // Example usage
 // (async () => {

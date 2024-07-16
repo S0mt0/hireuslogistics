@@ -1,4 +1,4 @@
-import { Document, HydratedDocument, Model } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 import {
   Business,
@@ -81,6 +81,15 @@ export interface IUser {
 
   /** Status checking terms and conditions of service */
   terms_of_service: boolean;
+
+  subscription: {
+    subscriptionId: string;
+    plan: "monthly" | "annual";
+    subscribedAt: Date | null;
+    expiresAt: Date | null;
+    active: boolean;
+    discount: string;
+  } | null;
 }
 
 /** Interface describing custom methods associated with the `User` model */
@@ -118,6 +127,9 @@ export interface IUserMethods {
     email: string;
     account_type: Omit<AccountTypes, "company" | "rider">;
   };
+
+  /** Check for user's subscription status and updates accordingly if it's due */
+  _updateSubscriptionStatus: () => Promise<void>;
 }
 
 /** Interface describing the `User` model

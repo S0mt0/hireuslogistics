@@ -11,6 +11,7 @@ import companyService from "../services/company/routes/index.routes";
 import adminService from "../services/users/routes/admin.routes";
 import riderService from "../services/rider/routes/index.routes";
 import appListService from "../services/app-lists/routes/admin.routes";
+import subscriptionService from "../routes/subscription/index.routes";
 
 const router = Router();
 
@@ -21,6 +22,8 @@ export default () => {
   authService(router);
 
   riderService(router);
+
+  subscriptionService(router);
 
   /** user routes */
   userService(router);

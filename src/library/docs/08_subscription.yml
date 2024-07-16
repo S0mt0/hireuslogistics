@@ -1,0 +1,261 @@
+paths:
+  /api/v1/subscriptions:
+    post:
+      tags:
+        - Subscription
+      summary: Adds new subscription plan
+      description: Accessible only by admins
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/newSubscription"
+      responses:
+        "201":
+          description: success
+        "400":
+          description: Failed schema validation
+        "500":
+          description: An unexpected error occurred
+
+    get:
+      tags:
+        - Subscription
+      summary: Get all available subscription plans
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: success
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/subscriptions/{subscriptionId}:
+    # patch:
+    #   tags:
+    #     - Subscription
+    #   summary: Updates a subscription plan
+    #   description: Accessible only by admins
+    #   security:
+    #     - session: []
+    #   produces:
+    #     - application/json
+    #   parameters:
+    #     - name: subscriptionId
+    #       in: path
+    #       description: ID of the subscription plan
+    #     - in: body
+    #       name: request
+    #       required: true
+    #       schema:
+    #         $ref: "#/definitions/updateSubscription"
+    #   responses:
+    #     "200":
+    #       description: success
+    #     "400":
+    #       description: Failed schema validation
+    #     "500":
+    #       description: An unexpected error occurred
+
+    delete:
+      tags:
+        - Subscription
+      summary: Deletes a subscription plan
+      description: Accessible only by admins
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: subscriptionId
+          in: path
+          description: ID of the subscription plan
+      responses:
+        "200":
+          description: success
+        "400":
+          description: Failed schema validation
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/initiate-subscription:
+    post:
+      tags:
+        - Subscription
+      summary: Handles users subscription
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/userSubscription"
+      responses:
+        "200":
+          description: successful
+        "400":
+          description: Failed schema validation
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/subscription-callback:
+    post:
+      tags:
+        - Subscription
+      summary: Verifies user subscription payment and returns updated user and transaction details
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/paymentCallback"
+      responses:
+        "200":
+          description: Transaction confirmed
+        "400":
+          description: Failed schema validation or code was not a match
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  userSubscription:
+    type: object
+    properties:
+      subscription_plan:
+        type: string
+        required: true
+        default: monthly
+        enum:
+          items:
+            - monthly
+            - annual
+      subscription_id:
+        type: string
+        default: a-valid-subscription-id
+        required: true
+      redirect_url:
+        type: string
+        default: myapp://payment-complete
+        required: true
+
+  newSubscription:
+    type: object
+    properties:
+      name:
+        type: string
+        required: true
+        default: vendor plan
+      description:
+        type: string
+        required: true
+        default: Get exclusive access to cool features
+      discount:
+        type: string
+        required: true
+        default: "20"
+
+      plans:
+        type: array
+        items:
+          type: string
+          enum:
+            - monthly
+            - annual
+        required: true
+        default: ["monthly", "annual"]
+
+      features:
+        type: array
+        items:
+          type: string
+        required: true
+        default:
+          [
+            "Get 20% off every shipment created",
+            "Get to see available riders and choose your rider (coming soon)",
+            "Effortlessly chat with your rider in-app (coming soon)",
+            "Faster shipment delivery",
+          ]
+
+      plan_data:
+        required: true
+        type: object
+        properties:
+          monthly:
+            type: object
+            properties:
+              price:
+                type: string
+                default: "3000"
+              currency:
+                type: string
+                default: "NGN"
+          annual:
+            type: object
+            properties:
+              price:
+                type: string
+                default: "29999"
+              currency:
+                type: string
+                default: "NGN"
+
+  updateSubscription:
+    type: object
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      discount:
+        type: string
+
+      features:
+        type: array
+        items:
+          type: string
+
+      plan_data:
+        type: object
+        properties:
+          monthly:
+            type: object
+            properties:
+              price:
+                type: string
+              currency:
+                type: string
+          annual:
+            type: object
+            properties:
+              price:
+                type: string
+              currency:
+                type: string
+
+  paymentCallback:
+    type: object
+    properties:
+      tx_ref:
+        type: string
+        required: true
+      status:
+        type: string
+        required: true
+      transaction_id:
+        type: string
+        required: true

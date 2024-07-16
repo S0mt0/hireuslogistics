@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { v4 as uuid } from "uuid";
 
-import { IUser, IUserModel } from "../../database/interface";
+import { IUser, IUserMethods, IUserModel } from "../../database/interface";
 
 import {
   business_category,
@@ -207,6 +207,26 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     bio: { type: String, trim: true, minlength: 5, maxlength: 400 },
 
     refresh_token: String,
+
+    subscription: {
+      subscriptionId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Subscription",
+      },
+
+      plan: {
+        type: String,
+        enum: ["monthly", "annual"],
+      },
+
+      subscribedAt: { type: Date, default: null },
+
+      expiresAt: { type: Date, default: null },
+
+      active: { type: Boolean, default: false },
+
+      discount: String,
+    },
   },
 
   {
@@ -248,6 +268,21 @@ userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
+});
+
+// Middleware to update subscription status after finding documents
+const updateSubscriptionStatus = async function (doc: IUser & IUserMethods) {
+  if (doc) {
+    await doc._updateSubscriptionStatus();
+  }
+};
+
+userSchema.post("findOne", updateSubscriptionStatus);
+userSchema.post("find", function (docs) {
+  docs.forEach(updateSubscriptionStatus);
+});
+userSchema.post("save", async function (doc) {
+  await updateSubscriptionStatus(doc as any);
 });
 
 // Schema statics
@@ -312,6 +347,16 @@ userSchema.methods.createEmailVerificationToken = function (
   });
 
   return { ...data, token };
+};
+
+// Method to update subscription status
+userSchema.methods._updateSubscriptionStatus = function () {
+  if (this.subscription && this.subscription.expiresAt) {
+    const currentDate = new Date();
+    if (currentDate >= this.subscription.expiresAt) {
+      this.subscription = null;
+    }
+  }
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);
