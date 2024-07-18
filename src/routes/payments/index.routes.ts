@@ -17,6 +17,6 @@ export default (router: Router) => {
     "/payment-callback",
     authenticator,
     validate(_.PaymentCallbackSchema),
-    controller.handlePaymentcallBack
+    controller.handlePaymentCallBack
   );
 };

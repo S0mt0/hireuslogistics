@@ -75,3 +75,5 @@ export const account_type = "account_type";
 export const APP_NAME = "HireUs Logistics";
 
 export const MAX_DEFAULT_COUNT = 3;
+
+export const SUBSCRIPTION_HASH = "hireus-logistics-vendor-subscription";

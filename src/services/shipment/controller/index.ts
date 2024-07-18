@@ -32,10 +32,7 @@ export class ShipmentController {
    * @access protected
    */
   public createShipment = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-    validateObjectId(userId);
-    const user = await User.findById(userId);
-    if (!user) return sendError.unauthorizationError("User not found");
+    const user = req.session.user;
 
     const originLat = req.body.pickup_location.latitude;
     const originLng = req.body.pickup_location.longitude;
@@ -67,7 +64,7 @@ export class ShipmentController {
     // update shipment's intrinsic properties
     const data: Partial<IShipment> = {
       ...req.body,
-      createdBy: userId,
+      createdBy: user._id,
       tracking_number: getRandomNumbers(10).code.toString(),
       shipment_cost,
       commission: getCommission(shipment_cost),

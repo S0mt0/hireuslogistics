@@ -175,6 +175,6 @@ export default (router: Router) => {
       message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     validate(_.PaymentCallbackSchema),
-    controller.handlePaymentcallBack
+    controller.handlePaymentCallBack
   );
 };

@@ -551,7 +551,7 @@ export class RiderController {
   /**
    * @payload {status, tx_ref, transaction_id}
    */
-  public handlePaymentcallBack = async (req: CustomRequest, res: Response) => {
+  public handlePaymentCallBack = async (req: CustomRequest, res: Response) => {
     const { status, tx_ref, transaction_id } = req.body;
     const rider = await Rider.findById(req.user.userId);
     if (!rider) reject();

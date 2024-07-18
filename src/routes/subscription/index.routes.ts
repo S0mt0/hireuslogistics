@@ -51,6 +51,6 @@ export default (router: Router) => {
     "/subscription-callback",
     authenticator,
     validate(_.PaymentCallbackSchema),
-    controller.handlePaymentcallBack
+    controller.handlePaymentCallBack
   );
 };

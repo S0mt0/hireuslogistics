@@ -15,12 +15,9 @@ import {
 } from "../library";
 import { PaymentInitializationPayload } from "../types/utils";
 import { Transaction } from "../models/transactions";
+import { SUBSCRIPTION_HASH } from "../config";
 
 export const createSubscription = async (req: CustomRequest, res: Response) => {
-  const { userId } = req.user;
-  const user = await User.findById(userId);
-  if (!user) reject();
-
   const exists = await Subscription.findOne({
     name: { $regex: new RegExp(`^${req.body.name}$`, "i") },
   });
@@ -37,18 +34,6 @@ export const createSubscription = async (req: CustomRequest, res: Response) => {
 };
 
 export const updateSubscription = async (req: CustomRequest, res: Response) => {
-  // const { userId } = req.user;
-  // const user = await User.findById(userId);
-  // if (!user) reject();
-
-  // const exists = await Subscription.findOne({
-  //   name: { $regex: new RegExp(`^${req.body.name}$`, "i") },
-  // });
-
-  // if (exists) sendError.duplicateRequestError();
-
-  // const subscription = await Subscription.create(req.body);
-
   res.status(status.CREATED).json({
     success: true,
     message: "Coming soon",
@@ -57,10 +42,6 @@ export const updateSubscription = async (req: CustomRequest, res: Response) => {
 };
 
 export const deletePlan = async (req: CustomRequest, res: Response) => {
-  const { userId } = req.user;
-  const user = await User.findById(userId);
-  if (!user) reject();
-
   const { subscriptionId } = req.params;
   if (!subscriptionId) sendError.BadRequestError("Missing subscription Id");
 
@@ -90,9 +71,7 @@ export const getAllPlans = async (_: CustomRequest, res: Response) => {
 @payload {subscription_id, subscription_plan,redirect_url}
  */
 export async function initiateSubscription(req: CustomRequest, res: Response) {
-  const { userId } = req.user;
-  const user = await User.findById(userId);
-  if (!user) reject();
+  const user = req.session.user;
 
   const { subscription_id, subscription_plan, redirect_url } = req.body;
   const subscription = await Subscription.findOne({
@@ -125,7 +104,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
       phonenumber: `${user.phone[0]}`,
     },
     payment_plan: subscription_id,
-    payload_hash: "",
+    payload_hash: SUBSCRIPTION_HASH,
     meta: {
       consumer_id: user.id,
       subscription_id,
@@ -161,7 +140,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
  * `POST` /subscription-callback
  * @payload {status, tx_ref, transaction_id}
  */
-export const handlePaymentcallBack = async (
+export const handlePaymentCallBack = async (
   req: CustomRequest,
   res: Response
 ) => {

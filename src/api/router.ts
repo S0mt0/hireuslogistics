@@ -12,6 +12,7 @@ import adminService from "../services/users/routes/admin.routes";
 import riderService from "../services/rider/routes/index.routes";
 import appListService from "../services/app-lists/routes/admin.routes";
 import subscriptionService from "../routes/subscription/index.routes";
+import shipmentV2 from "../routes/shipment/index.routes";
 
 const router = Router();
 
@@ -22,6 +23,8 @@ export default () => {
   authService(router);
 
   riderService(router);
+
+  shipmentV2(router);
 
   subscriptionService(router);
 

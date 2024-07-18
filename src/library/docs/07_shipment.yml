@@ -232,6 +232,29 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/shipment-cost:
+    post:
+      tags:
+        - Shipment
+      summary: Calculates and returns cost of a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/cost"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed validation
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   newShipment:
     type: object
@@ -394,6 +417,27 @@ definitions:
         type: string
       other_category:
         type: string
+
+  cost:
+    type: object
+    properties:
+      pickup_location:
+        type: object
+        required: true
+        properties:
+          latitude:
+            type: number
+          longitude:
+            type: number
+      dropoff_location:
+        type: object
+        required: true
+        properties:
+          latitude:
+            type: number
+          longitude:
+            type: number
+
   review:
     type: object
     properties:
@@ -405,6 +449,7 @@ definitions:
         maximum: 5
         minimum: 0
         required: true
+
   cancel:
     type: object
     properties:
