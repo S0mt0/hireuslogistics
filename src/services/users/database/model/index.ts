@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { v4 as uuid } from "uuid";
 
 import { IUser, IUserMethods, IUserModel } from "../../database/interface";
 
@@ -22,8 +21,7 @@ const AddressSchema = new mongoose.Schema<IAddress>(
       type: String,
       required: true,
       unique: true,
-      default: uuid(),
-      // default: generateId(15),
+      default: generateId(8),
     },
 
     location: {
@@ -172,7 +170,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     account_type: {
       type: String,
-      enum: ["admin", "personal", "vendor"],
+      enum: ["admin", "personal", "vendor", "agent"],
       required: true,
     },
 

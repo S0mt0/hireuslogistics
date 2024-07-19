@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { authenticator, validate } from "../../library/middlewares";
+import { authenticator, validate } from "../../library";
 import * as controller from "../../controllers";
 
 import * as _ from "./validation-schema";

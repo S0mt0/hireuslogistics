@@ -23,6 +23,7 @@ export const userRoles = {
   /** (CRO) Customer Relations Officer */
   CRO: "cro",
   USER: "user",
+  AGENT: "agent",
 };
 
 /** User roles list */
@@ -35,6 +36,7 @@ export const userRolesList = [
   "cro",
   "user",
   "company",
+  "agent",
 ];
 
 /** **Account Types** object */
@@ -53,10 +55,20 @@ export const accounts = {
 
   /** `rider` account type */
   RIDER: "rider",
+
+  /** `rider` account type */
+  AGENT: "agent",
 };
 
 /** List of account types */
-export const accountsList = ["admin", "personal", "vendor", "company", "rider"];
+export const accountsList = [
+  "admin",
+  "personal",
+  "vendor",
+  "company",
+  "rider",
+  "agent",
+];
 
 /** Time in `minute`, ` hour` and `day` expressed in `milliseconds` */
 export const timeIn = {
@@ -77,3 +89,5 @@ export const APP_NAME = "HireUs Logistics";
 export const MAX_DEFAULT_COUNT = 3;
 
 export const SUBSCRIPTION_HASH = "hireus-logistics-vendor-subscription";
+
+export const RIDER_SHIPMENT_PROXIMITY = 5000;

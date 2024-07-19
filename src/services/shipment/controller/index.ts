@@ -188,7 +188,12 @@ export class ShipmentController {
         "Sorry, you can only review a completed shipment. Try again later."
       );
 
-    const data = { reviewedBy: userId, shipmentId, ...req.body };
+    const data = {
+      reviewedBy: userId,
+      shipmentId,
+      ...req.body,
+      riderId: foundShipment.rider,
+    };
 
     const review = await this.service.reviewService.addReview(data);
 

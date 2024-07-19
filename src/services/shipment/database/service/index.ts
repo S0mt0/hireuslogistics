@@ -302,7 +302,7 @@ export class ShipmentService {
       const sortList = sort.split(",").join(" ");
       result = result.sort(sortList);
     } else {
-      result = result.sort("createdAt"); // By default, shipments will be sorted by time of creation
+      result = result.sort("-createdAt"); // By default, shipments will be sorted by time of creation in descending order
     }
 
     // fields selection

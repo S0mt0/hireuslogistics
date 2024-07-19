@@ -1,6 +1,5 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
-import { JwtPayload } from "jsonwebtoken";
 
 import { CustomRequest } from "../../../types";
 import {
@@ -487,9 +486,21 @@ export class RiderController {
    * @access protected
    */
   public lookupInsight = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
+    const rider = req.session.rider;
+    const query = req.query;
 
-    const insight = await this.service.lookupRider(userId);
+    const insight = await this.service.lookupRiderReportsAndReview(
+      rider._id,
+      query
+    );
+
+    const summary = {
+      total_reviews: await this.service.countReviewsByRider(rider._id),
+      total_reports: await this.service.countReportsByRider(rider._id),
+      total_delivered_shipments: await this.service.countDeliveredShipments(
+        rider._id
+      ),
+    };
 
     let message = "Success";
     if (!insight) message = "You have no recorded activities yet.";
@@ -497,14 +508,12 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message,
-      data: { insight },
+      data: { summary, ...insight },
     });
   };
 
   public async initiatePayment(req: CustomRequest, res: Response) {
-    const { userId } = req.user;
-    const rider = await Rider.findById(userId);
-    if (!rider) reject();
+    const rider = req.session.rider;
 
     const { redirect_url } = req.query;
     if (!redirect_url) sendError.BadRequestError("No redirect_url provided!");
@@ -553,8 +562,7 @@ export class RiderController {
    */
   public handlePaymentCallBack = async (req: CustomRequest, res: Response) => {
     const { status, tx_ref, transaction_id } = req.body;
-    const rider = await Rider.findById(req.user.userId);
-    if (!rider) reject();
+    const rider = req.session.rider;
 
     if (status === "successful") {
       const transactionDetails = await Transaction.findOne({

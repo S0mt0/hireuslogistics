@@ -5,6 +5,8 @@ export interface IReview {
   /** star rating  */
   rating: number;
 
+  riderId: Types.ObjectId;
+
   /** description or message of review */
   description: string;
 

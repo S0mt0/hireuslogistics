@@ -73,7 +73,7 @@ export class UserService {
     email: string;
     password: string;
   }) {
-    const foundUser = await this.userModel.findByEmail(email);
+    const foundUser = await this.userModel.findOne({ email });
 
     if (!foundUser)
       sendError.unauthorizationError(`Invalid email or password!`);
