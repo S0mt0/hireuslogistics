@@ -441,7 +441,7 @@ export class RiderController {
     const query = req.query;
     const riderId = req.user?.userId;
 
-    const shipments = await this.service.getAllHistory({
+    const result = await this.service.getAllHistory({
       query,
       riderId,
     });
@@ -449,7 +449,7 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: "success",
-      data: { shipments },
+      data: result,
     });
   };
 
@@ -489,26 +489,11 @@ export class RiderController {
     const rider = req.session.rider;
     const query = req.query;
 
-    const insight = await this.service.lookupRiderReportsAndReview(
-      rider._id,
-      query
-    );
-
-    const summary = {
-      total_reviews: await this.service.countReviewsByRider(rider._id),
-      total_reports: await this.service.countReportsByRider(rider._id),
-      total_delivered_shipments: await this.service.countDeliveredShipments(
-        rider._id
-      ),
-    };
-
-    let message = "Success";
-    if (!insight) message = "You have no recorded activities yet.";
+    const insight = await this.service.lookupRider(rider._id, query);
 
     return res.status(status.OK).json({
       success: true,
-      message,
-      data: { summary, ...insight },
+      data: insight,
     });
   };
 

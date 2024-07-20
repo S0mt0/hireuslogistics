@@ -5,12 +5,17 @@ import { CustomRequest } from "../types";
 import { User, userService } from "../services/users/database";
 import { accounts, envs, timeIn, userRoles } from "../config";
 import {
+  deleteImageFromCloudinary,
   Email,
   obscureEmail,
+  selectivelyUpdateRiderProfile,
   sendError,
   template,
+  uploadImageToCloudinary,
   verifyAuthorization,
 } from "../library";
+import { Rider } from "../services/rider/database";
+import { CompanyAccount } from "../services/company/database";
 
 const mail = new Email();
 
@@ -27,7 +32,7 @@ export const signUp = async (req: CustomRequest, res: Response) => {
       "Email already in use. Please log in, or try again."
     );
 
-  if (allowed_admins_list.includes(payload.emai)) {
+  if (allowed_admins_list.includes(payload.email)) {
     payload = {
       ...payload,
       roles: [
@@ -180,7 +185,6 @@ export const verifyPasswordResetCode = async (
 /**
  * Handles resetting forgotten password
  * @route {PUT} /api/v1/auth/reset-password
- * @access export const
  */
 export const resetPassword = async (req: CustomRequest, res: Response) => {
   const payload = req.body;
@@ -210,7 +214,6 @@ export const resetPassword = async (req: CustomRequest, res: Response) => {
 /**
  * Handles request to resend code used to initiate resetting forgotten password
  * @route {GET} /api/v1/auth/password/resend-code
- * @access export const
  */
 export const resendPasswordResetCode = async (
   req: CustomRequest,
@@ -245,7 +248,6 @@ export const resendPasswordResetCode = async (
 /**
  * Handles request to resend email verification code
  * @route {GET} /api/v1/auth/email/resend-code
- * @access export const
  */
 export const resendEmailVerificationCode = async (
   req: CustomRequest,
@@ -273,5 +275,226 @@ export const resendEmailVerificationCode = async (
   return res.status(status.OK).json({
     success: true,
     message: `A code has been sent to ${obscureEmail(email)}`,
+  });
+};
+
+/**
+ * Handles request to regiter a new rider by an admin or an agent
+ * @route {POST} /api/v1/a/riders
+ */
+export const addRider = async (req: CustomRequest, res: Response) => {
+  const payload = req.body;
+  const agent = req.session.user;
+
+  const accountExists = await Rider.findOne({
+    email: payload?.email,
+  });
+
+  if (accountExists)
+    sendError.duplicateRequestError("Email already in use, try another one.");
+
+  const company = await CompanyAccount.findOne({
+    company_id: payload.company_id,
+  });
+
+  if (!company)
+    sendError.notfoundError(
+      "The company with which you are trying to register this rider was not found."
+    );
+
+  const rider = await Rider.create({
+    ...payload,
+    company: company._id,
+    company_id: company.company_id,
+    password: payload.plate_number,
+    referrer: agent.referrer_code,
+  });
+
+  const { code, token, email } = rider.createEmailVerificationToken();
+
+  const mailOptions = template.others.emailVerificationResendTemplate(
+    rider.fullName,
+    code
+  );
+
+  await mail.viaNodemailer({
+    ...mailOptions,
+    to: rider.email,
+  });
+
+  res.setHeader("Authorization", token);
+  return res.status(status.OK).json({
+    success: true,
+    message: `Booyah! You have just added one new rider! Activate their account using the code that was sent to ${obscureEmail(email)}`,
+  });
+};
+
+/**
+ * Returns all riders registered by an agent if session is an agent, and returns the entire rider documents if session is an admin
+ * @route {GET} /api/v1/a/riders
+ */
+export const getAllRiders = async (req: CustomRequest, res: Response) => {
+  const query = req.query as Record<string, any>;
+  const { sort, status } = query;
+  const user = req.session.user;
+
+  if (query?.page < 1 || query?.limit < 1)
+    sendError.BadRequestError(
+      "'limit' or 'page' query params must be positive numbers"
+    );
+
+  let filterQuery: Record<string, any> = {};
+
+  if (user.account_type === accounts.AGENT) {
+    filterQuery = { ...filterQuery, referrer: user.referrer_code };
+  }
+
+  let result = Rider.find(filterQuery);
+
+  // sorting
+  if (sort) {
+    const sortList = sort.split(",").join(" ");
+    result = result.sort(sortList);
+  } else {
+    result = result.sort("-createdAt"); // By default, shipments will be sorted by time of creation in descending order
+  }
+
+  // select fields
+  result = result.select(
+    "fullName avatarUrl status email phone first_name last_name presence rider_id -_id"
+  ) as any;
+
+  // pagination
+  const page = Number(query?.page) || 1;
+  const limit = Number(query?.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
+
+  const riders = await result;
+  const totalDocsInDB = await Rider.countDocuments(filterQuery);
+
+  return res.status(status.OK).json({
+    success: true,
+    data: {
+      metadata: { totalDocsInDB, nbHits: riders.length, page, limit },
+      riders,
+    },
+  });
+};
+
+export const updateRider = async (req: CustomRequest, res: Response) => {
+  const { riderId } = req.params;
+  if (!riderId) sendError.BadRequestError("Missing rider ID");
+
+  const file = req.files;
+  const user = req.session.user;
+  let payload = req.body;
+
+  if (user.account_type !== accounts.ADMIN && user.status === "suspended")
+    sendError.unauthorizationError(
+      "Your account has been suspended👊🚫! Please contact the admin."
+    );
+
+  let filterQuery: Record<string, any> = { rider_id: riderId };
+
+  if (user.account_type === accounts.AGENT) {
+    filterQuery = { ...filterQuery, referrer: user.referrer_code };
+  }
+
+  const rider = await Rider.findOne(filterQuery);
+  if (!rider)
+    sendError.notfoundError(
+      "That rider does not exist in our database, please try again."
+    );
+
+  const oldAvatarUrl = rider.avatarUrl;
+  let avatarUrl = rider.avatarUrl;
+
+  if (
+    file &&
+    file?.avatar &&
+    Object.keys(file.avatar).length &&
+    Object.values(file.avatar).length
+  ) {
+    avatarUrl = await uploadImageToCloudinary(file.avatar);
+
+    // Delete rider's old profile avatar after successful profile update and image upload to save cloud storage
+    if (avatarUrl !== oldAvatarUrl)
+      await deleteImageFromCloudinary(oldAvatarUrl);
+  }
+
+  const updated_profile = await selectivelyUpdateRiderProfile(rider, {
+    ...payload,
+    avatarUrl,
+  });
+
+  return res.status(status.OK).json({
+    success: true,
+    message: "Profile updated successfully",
+    data: { rider: updated_profile },
+  });
+};
+
+export const getRider = async (req: CustomRequest, res: Response) => {
+  const { riderId } = req.params;
+  if (!riderId) sendError.BadRequestError("Missing rider ID");
+
+  const user = req.session.user;
+
+  if (user.account_type !== accounts.ADMIN && user.status === "suspended")
+    sendError.unauthorizationError(
+      "Your account has been suspended👊🚫! Please contact the admin."
+    );
+
+  let filterQuery: Record<string, any> = { rider_id: riderId };
+
+  if (user.account_type === accounts.AGENT) {
+    filterQuery = { ...filterQuery, referrer: user.referrer_code };
+  }
+
+  let result = Rider.findOne(filterQuery);
+
+  if (user.account_type === accounts.AGENT) {
+    // select fields
+    result = result.select(
+      "fullName first_name last_name email phone avatarUrl bio rider_id company_id bike_brand plate_number referrer guarantor company status presence engaged gender verified_email -_id"
+    ) as any;
+  }
+
+  const rider = await result;
+
+  return res.status(status.OK).json({
+    success: true,
+    data: {
+      rider,
+    },
+  });
+};
+
+export const removeRider = async (req: CustomRequest, res: Response) => {
+  const { riderId } = req.params;
+  if (!riderId) sendError.BadRequestError("Missing rider ID");
+
+  const user = req.session.user;
+
+  if (user.account_type !== accounts.ADMIN && user.status === "suspended")
+    sendError.unauthorizationError(
+      "Your account has been suspended👊🚫! Please contact the admin."
+    );
+
+  let filterQuery: Record<string, any> = { rider_id: riderId };
+
+  if (user.account_type === accounts.AGENT) {
+    filterQuery = { ...filterQuery, referrer: user.referrer_code };
+  }
+
+  const rider = await Rider.findOneAndDelete(filterQuery);
+
+  if (!rider) sendError.serverError(`Error deleting rider`);
+
+  return res.status(status.OK).json({
+    success: true,
+    message: `Rider ${rider?.value?.rider_id ?? ""} deleted successfully`,
   });
 };

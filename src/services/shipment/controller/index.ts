@@ -161,11 +161,18 @@ export class ShipmentController {
     const { userId } = req.user;
     const query = req.query;
 
-    const all_shipment = await this.service.findAllShipment(userId, query);
+    const { shipments, totalDocsInDB } = await this.service.findAllShipment(
+      userId,
+      query
+    );
 
     return res.status(status.OK).json({
       success: true,
-      data: { nbHits: all_shipment.length, all_shipment },
+      data: {
+        totalDocsInDB,
+        nbHits: shipments.length,
+        all_shipment: shipments,
+      },
     });
   };
 

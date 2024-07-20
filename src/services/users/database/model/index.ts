@@ -94,6 +94,12 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       validate: [isEmail, "`{VALUE}` is not a valid email!"],
     },
 
+    referrer_code: {
+      type: String,
+      unique: true,
+      default: generateId(8),
+    },
+
     suspendedAt: {
       type: Date,
       validate: [isDate, "Invalid Date"],

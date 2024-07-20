@@ -56,7 +56,7 @@ export const accounts = {
   /** `rider` account type */
   RIDER: "rider",
 
-  /** `rider` account type */
+  /** `agent` account type */
   AGENT: "agent",
 };
 

@@ -266,6 +266,9 @@ export class RiderService {
             kilometers: { $divide: ["$distanceInMeters", 1000] }, // Distance in kilometers
             meters: "$distanceInMeters", // Distance in meters
           },
+          // totalDocsInDB: {
+          //   $countDocuments: "$",
+          // },
         },
       },
       { $match: { status: "pending" } },
@@ -492,7 +495,9 @@ export class RiderService {
 
     const shipments = await result;
 
-    return shipments;
+    const totalDocsInDB = await Shipment.countDocuments({ rider: riderId });
+
+    return { totalDocsInDB, nbHits: shipments.length, page, shipments };
   };
 
   public getSingleHistory = async ({
@@ -512,74 +517,7 @@ export class RiderService {
     return shipment;
   };
 
-  public countReviewsByRider = async (userId: Types.ObjectId) => {
-    const result = await Review.aggregate([
-      {
-        $match: { riderId: userId },
-      },
-      {
-        $count: "totalReviews",
-      },
-    ]);
-
-    // Extract the total number of reviews from the result
-    const totalReviews = (
-      result.length > 0 ? result[0].totalReviews : 0
-    ) as number;
-
-    return totalReviews;
-  };
-
-  public countReportsByRider = async (userId: Types.ObjectId) => {
-    const result = await Report.aggregate([
-      {
-        $match: { riderId: userId },
-      },
-      {
-        $count: "totalReports",
-      },
-    ]);
-
-    // Extract the total number of reviews from the result
-    const totalReports = (
-      result.length > 0 ? result[0].totalReports : 0
-    ) as number;
-
-    return totalReports;
-  };
-
-  public countDeliveredShipments = async (userId: Types.ObjectId) => {
-    const result = await Shipment.aggregate([
-      {
-        $match: { rider: userId },
-      },
-      {
-        $group: {
-          _id: null,
-          totalDeliveredShipments: {
-            $sum: {
-              $cond: [{ $eq: ["$status", "delivered"] }, 1, 0],
-            },
-          },
-        },
-      },
-      {
-        $project: {
-          _id: 0,
-          totalDeliveredShipments: 1,
-        },
-      },
-    ]);
-
-    // Extract the total number of delivered shipments from the result
-    const totalDeliveredShipments = (
-      result.length > 0 ? result[0].totalDeliveredShipments : 0
-    ) as number;
-
-    return totalDeliveredShipments;
-  };
-
-  public lookupRiderReportsAndReview = async (
+  public lookupRider = async (
     userId: Types.ObjectId,
     query?: Record<string, any>
   ) => {
@@ -598,16 +536,30 @@ export class RiderService {
       reportResult = reportResult.sort(sortList);
       reviewResult = reviewResult.sort(sortList);
     } else {
-      reportResult = reportResult.sort("-createdAt"); // By default, reports will be sorted by time of creation in descending order
-      reviewResult = reviewResult.sort("-createdAt"); // By default, reports will be sorted by time of creation in descending order
+      reportResult = reportResult.sort("-createdAt");
+      reviewResult = reviewResult.sort("-createdAt");
     }
 
-    reportResult = reportResult.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
-    reviewResult = reviewResult.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
+    reportResult = reportResult.skip(skip).limit(limit);
+    reviewResult = reviewResult.skip(skip).limit(limit);
 
     const reports = await reportResult;
     const reviews = await reviewResult;
-    return { reports, reviews };
+
+    const total_reviews = await Review.countDocuments({ riderId: userId });
+    const total_reports = await Report.countDocuments({ riderId: userId });
+    const total_delivered_shipments = await Shipment.countDocuments({
+      rider: userId,
+      status: "delivered",
+    });
+
+    const summary = {
+      total_reviews,
+      total_reports,
+      total_delivered_shipments,
+    };
+
+    return { summary, reports, reviews };
   };
 }
 

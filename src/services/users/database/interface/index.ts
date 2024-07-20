@@ -61,6 +61,9 @@ export interface IUser {
   /** Refferer of user */
   referrer: string;
 
+  /** Unique code used to invite other users. This code will be associated to each user */
+  referrer_code: string;
+
   /** Array of addresses associated with a user */
   addresses: IAddress[];
 

@@ -43,6 +43,7 @@ export const authenticator = async (
   if (
     account_type === accounts.ADMIN ||
     account_type === accounts.PERSONAL ||
+    account_type === accounts.AGENT ||
     account_type === accounts.VENDOR
   ) {
     const user = await User.findById(userId);

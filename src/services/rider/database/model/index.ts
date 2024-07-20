@@ -192,6 +192,8 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
 
     company_id: String,
 
+    referrer: String,
+
     rider_id: {
       type: String,
       default: generateId(6),

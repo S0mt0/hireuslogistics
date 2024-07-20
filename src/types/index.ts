@@ -176,7 +176,8 @@ export type AccountTypes =
   | "personal"
   | "vendor"
   | "company"
-  | "rider";
+  | "rider"
+  | "agent";
 
 export type TUserRoles =
   | "x-admin"
@@ -187,7 +188,8 @@ export type TUserRoles =
   | "marketer"
   | "cro"
   | "user"
-  | "rider";
+  | "rider"
+  | "agent";
 
 export type Minutes =
   | 1

@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import * as controller from "../../controllers";
-import { validate } from "../../library";
+import { authenticator, validate, validateRoles } from "../../library";
 import * as _ from "./validation-schema";
 
 /**  Auth Services */
@@ -56,4 +56,38 @@ export default (router: Router) => {
     validate(_.NewPasswordSchema),
     controller.resetPassword
   );
+
+  /* ************* DASHBOARD ROUTES ************* */
+  router
+    .route("/a/riders")
+    .post(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      validate(_.RiderSignUpSchema),
+      controller.addRider
+    )
+    .get(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      controller.getAllRiders
+    );
+
+  router
+    .route("/a/riders/:riderId")
+    .patch(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      validate(_.ProfileUpdateDataSchema, _.ProfileAvatarSchema),
+      controller.updateRider
+    )
+    .get(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      controller.getRider
+    )
+    .delete(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      controller.removeRider
+    );
 };

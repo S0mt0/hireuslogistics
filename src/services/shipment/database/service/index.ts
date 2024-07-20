@@ -319,8 +319,9 @@ export class ShipmentService {
     result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
 
     const shipments = await result;
+    const totalDocsInDB = await Shipment.countDocuments({ createdBy });
 
-    return shipments;
+    return { totalDocsInDB, shipments };
   }
 
   /** Updates a shipment */

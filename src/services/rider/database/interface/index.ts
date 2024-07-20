@@ -77,6 +77,9 @@ export interface IRider {
   /** A rider's vehicle plate number */
   plate_number: string;
 
+  /** User/agent id who referred/registered the rider */
+  referrer: string;
+
   /** Details of a rider's guarantor */
   guarantor: Guarantor;
 
