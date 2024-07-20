@@ -7,7 +7,7 @@ import * as _ from "./validation-schema";
 
 export default (router: Router) => {
   router.post(
-    "/shipment-cost",
+    "/shipment/calculate-cost",
     authenticator,
     validate(_.CoordinatesSchema),
     controller.calculateShipmentCost

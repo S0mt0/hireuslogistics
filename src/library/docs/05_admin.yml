@@ -2,7 +2,7 @@ paths:
   /api/v1/auth/a/sign-up:
     post:
       tags:
-        - Authentication
+        - Admin
       description: Handles signup requests for `admin`, and `agent` accounts.
       summary: Register new account
       produces:
@@ -30,7 +30,7 @@ paths:
   /api/v1/auth/a/verify-email:
     post:
       tags:
-        - Authentication
+        - Admin
       description: Verifies email after sign up.
       summary: Email Verification
       security:
@@ -62,7 +62,7 @@ paths:
   /api/v1/auth/a/email/resend-code:
     get:
       tags:
-        - Authentication
+        - Admin
       summary: Resends email verification code
       security:
         - jwtAuth: []
@@ -87,7 +87,7 @@ paths:
   /api/v1/auth/a/login:
     post:
       tags:
-        - Authentication
+        - Admin
       summary: User Login
       produces:
         - application/json
@@ -115,7 +115,7 @@ paths:
   /api/v1/auth/a/forgot-password:
     post:
       tags:
-        - Authentication
+        - Admin
       description: Handles forgot password request
       summary: Forgot Password
       produces:
@@ -144,7 +144,7 @@ paths:
   /api/v1/auth/a/password/resend-code:
     get:
       tags:
-        - Authentication
+        - Admin
       description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
       summary: Resends password reset code
       security:
@@ -170,7 +170,7 @@ paths:
   /api/v1/auth/a/verify-password-reset-code:
     post:
       tags:
-        - Authentication
+        - Admin
       description: Handles verification of password reset code
       summary: Verifies password reset code
       security:
@@ -202,7 +202,7 @@ paths:
   /api/v1/auth/a/reset-password:
     put:
       tags:
-        - Authentication
+        - Admin
       description: Handles resetting password after is was forgotten
       summary: Resets forgotten password
       security:
@@ -235,7 +235,7 @@ paths:
           description: An unexpected error occurred
 
 definitions:
-  signUp:
+  signUpAdmin:
     type: object
     properties:
       first_name:
@@ -256,7 +256,7 @@ definitions:
       password:
         type: string
         default: Password123!
-  logIn:
+  logInAdmin:
     type: object
     properties:
       email:
@@ -265,7 +265,8 @@ definitions:
       password:
         type: string
         required: true
-  resetPassword:
+
+  resetPasswordAdmin:
     type: object
     properties:
       new_password:
@@ -274,19 +275,22 @@ definitions:
       confirm_password:
         type: string
         required: true
-  forgotPassword:
+
+  forgotPasswordAdmin:
     type: object
     properties:
       email:
         type: string
         required: true
-  verifyEmail:
+
+  verifyEmailAdmin:
     type: object
     properties:
       verification_code:
         type: string
         required: true
-  verifyPasswordResetCode:
+
+  verifyPasswordResetCodeAdmin:
     type: object
     properties:
       password_reset_code:
