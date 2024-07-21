@@ -2,8 +2,8 @@ import { CorsOptions } from "cors";
 
 /** Production origins */
 const prodOrigin = [
-  "https://hireus-logistics-be0a8c34296c.herokuapp.com",
-  "https://www.hireus-logistics-be0a8c34296c.herokuapp.com",
+  "https://hireuslogistics-6a4b0c480992.herokuapp.com",
+  "https://www.hireuslogistics-6a4b0c480992.herokuapp.com",
 ];
 
 /** Development origins */
