@@ -577,7 +577,7 @@ export class RiderController {
 
         return res.status(200).json({
           success: "true",
-          message: "Tranaction successful",
+          message: "Transaction successful",
           data: { rider, transaction: transactionDetails },
         });
       } else {

@@ -55,6 +55,7 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
   {
     timestamps: {
       createdAt: "initiatedAt",
+      updatedAt: "completedAt",
     },
     toJSON: transformSchema(["_id"]),
     toObject: transformSchema(["_id"]),
