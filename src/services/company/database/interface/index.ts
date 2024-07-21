@@ -40,6 +40,8 @@ export interface ICompany {
   /** Status checking agreement to terms of service */
   terms_of_service: boolean;
 
+  referrer: string;
+
   /** Account type */
   account_type: "company";
 

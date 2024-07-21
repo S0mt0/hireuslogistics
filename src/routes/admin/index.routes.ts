@@ -58,6 +58,7 @@ export default (router: Router) => {
   );
 
   /* ************* DASHBOARD ROUTES ************* */
+  // Riders section
   router
     .route("/a/riders")
     .post(
@@ -84,6 +85,34 @@ export default (router: Router) => {
       authenticator,
       validateRoles(["admin", "x-admin", "agent", "editor"]),
       controller.getRider
+    )
+    .delete(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      controller.removeRider
+    );
+
+  // Company section
+  router
+    .route("/a/company")
+    .post(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      validate(_.CompanySignUpSchema),
+      controller.addCompany
+    )
+    .get(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      controller.getAllCompanies
+    );
+
+  router
+    .route("/a/company/:companyId")
+    .get(
+      authenticator,
+      validateRoles(["admin", "x-admin", "agent", "editor"]),
+      controller.getCompany
     )
     .delete(
       authenticator,

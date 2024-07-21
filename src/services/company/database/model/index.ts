@@ -55,6 +55,8 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       default: false,
     },
 
+    referrer: String,
+
     terms_of_service: {
       type: Boolean,
       default: false,

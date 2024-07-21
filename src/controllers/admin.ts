@@ -312,7 +312,7 @@ export const addRider = async (req: CustomRequest, res: Response) => {
 
   const { code, token, email } = rider.createEmailVerificationToken();
 
-  const mailOptions = template.others.emailVerificationResendTemplate(
+  const mailOptions = template.others.emailVerificationTemplate(
     rider.fullName,
     code
   );
@@ -496,5 +496,163 @@ export const removeRider = async (req: CustomRequest, res: Response) => {
   return res.status(status.OK).json({
     success: true,
     message: `Rider ${rider?.value?.rider_id ?? ""} deleted successfully`,
+  });
+};
+
+// company section
+/**
+ * Handles request to regiter a new rider by an admin or an agent
+ * @route {POST} /api/v1/a/company
+ */
+export const addCompany = async (req: CustomRequest, res: Response) => {
+  const payload = req.body;
+  const agent = req.session.user;
+
+  const companyNameExists = await CompanyAccount.findByCompanyName(
+    payload.company_name
+  );
+
+  if (companyNameExists)
+    sendError.duplicateRequestError(
+      "An account with that company name already exists. Please log in, or try again."
+    );
+
+  const companyEmailExists = await CompanyAccount.findByEmail(
+    payload.contact?.email
+  );
+
+  if (companyEmailExists)
+    sendError.duplicateRequestError(
+      "An account already exists for that email. Please log in, or try again."
+    );
+
+  const company = await CompanyAccount.create({
+    ...payload,
+    referrer: agent.referrer_code,
+  });
+
+  const { code, token, email } = company.createEmailVerificationToken();
+
+  const mailOptions = template.company.emailVerificationCompanyTemplate(
+    company.company_name,
+    code
+  );
+
+  await mail.viaNodemailer({
+    ...mailOptions,
+    to: company.contact.email,
+  });
+
+  res.setHeader("Authorization", token);
+  return res.status(status.OK).json({
+    success: true,
+    message: `Booyah! You have just added one new company! Activate their account using the code that was sent to ${obscureEmail(email)}`,
+  });
+};
+
+export const getAllCompanies = async (req: CustomRequest, res: Response) => {
+  const query = req.query as Record<string, any>;
+  const { sort, status } = query;
+  const user = req.session.user;
+
+  if (query?.page < 1 || query?.limit < 1)
+    sendError.BadRequestError(
+      "'limit' or 'page' query params must be positive numbers"
+    );
+
+  let filterQuery: Record<string, any> = {};
+
+  if (user.account_type === accounts.AGENT) {
+    filterQuery = { ...filterQuery, referrer: user.referrer_code };
+  }
+
+  let result = CompanyAccount.find(filterQuery);
+
+  // sorting
+  if (sort) {
+    const sortList = sort.split(",").join(" ");
+    result = result.sort(sortList);
+  } else {
+    result = result.sort("-createdAt"); // By default, shipments will be sorted by time of creation in descending order
+  }
+
+  // select fields
+  result = result.select(
+    "company_name company_id logoUrl contact.email -_id"
+  ) as any;
+
+  // pagination
+  const page = Number(query?.page) || 1;
+  const limit = Number(query?.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  result = result.skip(skip).limit(limit); // By default, only the first page of 10 documents will be returned
+
+  const companies = await result;
+  const totalDocsInDB = await CompanyAccount.countDocuments(filterQuery);
+
+  return res.status(status.OK).json({
+    success: true,
+    data: {
+      metadata: { totalDocsInDB, nbHits: companies.length, page, limit },
+      companies,
+    },
+  });
+};
+
+export const getCompany = async (req: CustomRequest, res: Response) => {
+  const { companyId } = req.params;
+  if (!companyId) sendError.BadRequestError("Missing company ID");
+
+  const user = req.session.user;
+
+  if (user.account_type !== accounts.ADMIN && user.status === "suspended")
+    sendError.unauthorizationError(
+      "Your account has been suspended👊🚫! Please contact the admin."
+    );
+
+  let filterQuery: Record<string, any> = { company_id: companyId };
+
+  if (user.account_type === accounts.AGENT) {
+    filterQuery = { ...filterQuery, referrer: user.referrer_code };
+  }
+
+  let result = CompanyAccount.findOne(filterQuery);
+
+  if (user.account_type === accounts.AGENT) {
+    // select fields
+    result = result.select(
+      "company_name company_id contact logoUrl about status verified_email -_id"
+    ) as any;
+  }
+
+  const company = await result;
+
+  return res.status(status.OK).json({
+    success: true,
+    data: {
+      company,
+    },
+  });
+};
+
+export const removeCompany = async (req: CustomRequest, res: Response) => {
+  const { companyId } = req.params;
+  if (!companyId) sendError.BadRequestError("Missing company ID");
+
+  const user = req.session.user;
+
+  if (user.account_type !== accounts.ADMIN)
+    sendError.unauthorizationError("Unauthorized! Please contact admin👷‍♂️");
+
+  const company = await CompanyAccount.findOneAndDelete({
+    company_id: companyId,
+  });
+
+  if (!company) sendError.serverError(`Error deleting company`);
+
+  return res.status(status.OK).json({
+    success: true,
+    message: `"${company?.value?.company_name ?? ""}" was deleted successfully`,
   });
 };
