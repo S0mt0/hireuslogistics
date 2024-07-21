@@ -419,10 +419,12 @@ export class RiderService {
         "Hey champ, kindly set your presence to 'online'."
       );
 
-    const shipment = await this.shipmentModel.findOne({
-      _id: shipmentId,
-      rider: rider._id,
-    });
+    const shipment = await this.shipmentModel
+      .findOne({
+        _id: shipmentId,
+        rider: rider._id,
+      })
+      .select("commission");
 
     if (!shipment)
       sendError.notfoundError(
