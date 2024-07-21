@@ -241,7 +241,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     commission: {
       type: Number,
       default: 0,
-      select: false,
     },
   },
 

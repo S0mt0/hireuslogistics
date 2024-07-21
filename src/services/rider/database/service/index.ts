@@ -343,9 +343,8 @@ export class RiderService {
     if (rider.engaged)
       sendError.BadRequestError("You are currently engaged with a shipment.");
 
-    const shipment = await this.shipmentModel
-      .findById(shipmentId)
-      .select("commission");
+    const shipment = await this.shipmentModel.findById(shipmentId);
+
     if (!shipment)
       sendError.notfoundError("We did not find that shipment in our records.");
 
@@ -419,12 +418,10 @@ export class RiderService {
         "Hey champ, kindly set your presence to 'online'."
       );
 
-    const shipment = await this.shipmentModel
-      .findOne({
-        _id: shipmentId,
-        rider: rider._id,
-      })
-      .select("commission");
+    const shipment = await this.shipmentModel.findOne({
+      _id: shipmentId,
+      rider: rider._id,
+    });
 
     if (!shipment)
       sendError.notfoundError(
@@ -440,6 +437,8 @@ export class RiderService {
       sendError.BadRequestError(
         "Sorry, you can only update an ongoing or recently accepted shipment."
       );
+
+    console.log("shipment", shipment);
 
     if (data.status === "delivered") {
       shipment.deliveredAt = new Date(Date.now());
