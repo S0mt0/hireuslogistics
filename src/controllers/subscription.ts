@@ -148,9 +148,7 @@ export const handlePaymentCallBack = async (
   const user = await User.findById(req.user.userId);
   if (!user) reject();
 
-  console.log("req.body", req.body);
-
-  if (status === "successful") {
+  if (status === "successful" || status === "completed") {
     const transactionDetails = await Transaction.findOne({
       ref: tx_ref,
     });
@@ -212,5 +210,10 @@ export const handlePaymentCallBack = async (
         "Sorry, we could not verify this transaction, please try again."
       );
     }
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong, try again later.",
+    });
   }
 };

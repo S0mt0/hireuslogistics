@@ -549,7 +549,7 @@ export class RiderController {
     const { status, tx_ref, transaction_id } = req.body;
     const rider = req.session.rider;
 
-    if (status === "successful") {
+    if (status === "successful" || status === "completed") {
       const transactionDetails = await Transaction.findOne({
         ref: tx_ref,
       });
@@ -558,6 +558,7 @@ export class RiderController {
         sendError.notfoundError("This transaction was not found");
 
       const response = await verifyFlwPayment(transaction_id);
+      console.log("response", response);
 
       if (
         response.data.status === "successful" &&
@@ -586,6 +587,11 @@ export class RiderController {
         );
       }
     }
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong, try again later.",
+    });
   };
 
   /**
