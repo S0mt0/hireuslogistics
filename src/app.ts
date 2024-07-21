@@ -109,9 +109,9 @@ const startServer = async () => {
   }
 };
 
-// startServer();
+startServer();
 
 // Quick connection to server without database
-app.listen(PORT, () =>
-  console.log(`Server is listening on port: ${PORT}`.blue)
-);
+// app.listen(PORT, () =>
+//   console.log(`Server is listening on port: ${PORT}`.blue)
+// );
