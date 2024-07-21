@@ -343,7 +343,9 @@ export class RiderService {
     if (rider.engaged)
       sendError.BadRequestError("You are currently engaged with a shipment.");
 
-    const shipment = await this.shipmentModel.findById(shipmentId);
+    const shipment = await this.shipmentModel
+      .findById(shipmentId)
+      .select("commission");
     if (!shipment)
       sendError.notfoundError("We did not find that shipment in our records.");
 

@@ -241,6 +241,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     commission: {
       type: Number,
       default: 0,
+      select: false,
     },
   },
 
@@ -250,7 +251,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       "terms_of_service",
       "createdBy",
       "isCommissionPaid",
-      "commission",
       "dropoff_location.location",
       "pickup_location.location",
     ]),
@@ -258,7 +258,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       "terms_of_service",
       "createdBy",
       "isCommissionPaid",
-      "commission",
       "dropoff_location.location",
       "pickup_location.location",
     ]),
