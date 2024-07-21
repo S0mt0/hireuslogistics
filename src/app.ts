@@ -28,7 +28,7 @@ colors.setTheme({
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
-import { errorHandler } from "./library";
+import { errorHandler, verifyFlwPayment } from "./library";
 import router from "./api/router";
 
 initializeCloudinary();

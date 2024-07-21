@@ -827,8 +827,7 @@ export const initiateFlwPayment = async (
 export const verifyFlwPayment = async (id: string) => {
   try {
     const { data } = await axios.get<PaymentVerificationResponse>(
-      `https://api.flutterwave.com/v3/transactions/${id}/verify
-PATH PARAMS`,
+      `https://api.flutterwave.com/v3/transactions/${id}/verify`,
       {
         headers: {
           Authorization: `Bearer ${envs.flwSecKey}`,
