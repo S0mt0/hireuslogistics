@@ -29,6 +29,7 @@ const SubscriptionSchema = new mongoose.Schema<ISubscription>(
           type: String,
           default: getCountryData("NG").currency[0],
         },
+        discount: { type: String, default: "20" },
       },
 
       annual: {
@@ -41,6 +42,7 @@ const SubscriptionSchema = new mongoose.Schema<ISubscription>(
           type: String,
           default: getCountryData("NG").currency[0],
         },
+        discount: { type: String, default: "25" },
       },
     },
 

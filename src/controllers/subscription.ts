@@ -104,7 +104,6 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
       phonenumber: `${user.phone[0]}`,
     },
     payment_plan: subscription_id,
-    payload_hash: SUBSCRIPTION_HASH,
     meta: {
       consumer_id: user.id,
       subscription_id,
@@ -179,12 +178,12 @@ export const handlePaymentCallBack = async (
       let expiresAt: Date | null = null;
 
       if (transactionDetails.subscription_plan === "monthly") {
-        discount = subscription.plan_data.monthly.price;
+        discount = subscription.plan_data.monthly.discount;
         expiresAt = addMonths(today, 1);
       }
 
       if (transactionDetails.subscription_plan === "annual") {
-        discount = subscription.plan_data.annual.price;
+        discount = subscription.plan_data.annual.discount;
         expiresAt = addYears(today, 1);
       }
 
@@ -207,7 +206,7 @@ export const handlePaymentCallBack = async (
     } else {
       // Inform the customer their payment was unsuccessful
       sendError.BadRequestError(
-        "Sorry, we could not verify this transaction, please try again."
+        "Sorry, this transaction could not be verified."
       );
     }
 

@@ -212,10 +212,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     refresh_token: String,
 
     subscription: {
-      subscriptionId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Subscription",
-      },
+      subscriptionId: String,
 
       plan: {
         type: String,

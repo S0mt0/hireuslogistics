@@ -820,6 +820,7 @@ export const initiateFlwPayment = async (
 
     return data.data.link;
   } catch (error) {
+    console.log("error", error);
     sendError.badGatewayError("An error occurred");
   }
 };

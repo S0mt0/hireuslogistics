@@ -13,11 +13,13 @@ export interface ISubscription {
     monthly: {
       price: string;
       currency: string;
+      discount: string;
     };
 
     annual: {
       price: string;
       currency: string;
+      discount: string;
     };
   };
 

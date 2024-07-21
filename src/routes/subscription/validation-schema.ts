@@ -25,10 +25,12 @@ export const NewSubscriptionSchema = Joi.object({
     monthly: Joi.object({
       price: Joi.string().required(),
       currency: Joi.string().required(),
+      discount: Joi.string().default("20").required(),
     }),
     annual: Joi.object({
       price: Joi.string().required(),
       currency: Joi.string().required(),
+      discount: Joi.string().default("25").required(),
     }),
   }),
   discount: Joi.string().default("20").required(),

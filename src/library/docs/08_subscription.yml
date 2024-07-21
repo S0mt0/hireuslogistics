@@ -204,6 +204,11 @@ definitions:
               currency:
                 type: string
                 default: "NGN"
+              discount:
+                type: string
+                default: "20"
+                required: true
+
           annual:
             type: object
             properties:
@@ -213,6 +218,10 @@ definitions:
               currency:
                 type: string
                 default: "NGN"
+              discount:
+                type: string
+                default: "25"
+                required: true
 
   updateSubscription:
     type: object
