@@ -557,6 +557,11 @@ export class RiderController {
       if (!transactionDetails)
         sendError.notfoundError("This transaction was not found");
 
+      if (transactionDetails.status)
+        sendError.duplicateRequestError(
+          "This transaction has already been approved"
+        );
+
       const response = await verifyFlwPayment(transaction_id);
       console.log("response", response);
 

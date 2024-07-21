@@ -1,6 +1,6 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
-import { addMonths, addYears } from "date-fns";
+import { addMonths, addYears, formatDistanceToNow } from "date-fns";
 
 import { CustomRequest } from "../types";
 
@@ -72,6 +72,11 @@ export const getAllPlans = async (_: CustomRequest, res: Response) => {
  */
 export async function initiateSubscription(req: CustomRequest, res: Response) {
   const user = req.session.user;
+
+  if (user.subscription && user.subscription.active)
+    sendError.BadRequestError(
+      `You already have an active subscription plan which expires in ${formatDistanceToNow(user.subscription.expiresAt)}`
+    );
 
   const { subscription_id, subscription_plan, redirect_url } = req.body;
   const subscription = await Subscription.findOne({
@@ -155,7 +160,12 @@ export const handlePaymentCallBack = async (
     if (!transactionDetails)
       sendError.notfoundError("This transaction was not found");
 
-    const response = await verifyFlwPayment(transaction_id?.toString());
+    if (transactionDetails.status)
+      sendError.duplicateRequestError(
+        "This transaction has already been approved"
+      );
+
+    const response = await verifyFlwPayment(transaction_id);
 
     if (
       response.data.status === "successful" &&
