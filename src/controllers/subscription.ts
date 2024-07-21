@@ -148,6 +148,8 @@ export const handlePaymentCallBack = async (
   const user = await User.findById(req.user.userId);
   if (!user) reject();
 
+  console.log("req.body", req.body);
+
   if (status === "successful") {
     const transactionDetails = await Transaction.findOne({
       ref: tx_ref,
@@ -156,7 +158,7 @@ export const handlePaymentCallBack = async (
     if (!transactionDetails)
       sendError.notfoundError("This transaction was not found");
 
-    const response = await verifyFlwPayment(transaction_id);
+    const response = await verifyFlwPayment(transaction_id?.toString());
 
     if (
       response.data.status === "successful" &&
