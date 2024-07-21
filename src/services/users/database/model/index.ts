@@ -12,7 +12,12 @@ import {
   isModelRegistered,
   transformSchema,
 } from "../../../../library";
-import { envs, timeIn } from "../../../../config";
+import {
+  envs,
+  PROFILE_IMGS_COLLECTIONS_LIST,
+  PROFILE_IMGS_NAME_LIST,
+  timeIn,
+} from "../../../../config";
 import { IAddress, Virtuals } from "../../../../types";
 
 const AddressSchema = new mongoose.Schema<IAddress>(
@@ -114,8 +119,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     avatarUrl: {
       type: String,
-      default:
-        "https://cdn.pixabay.com/photo/2018/11/13/22/01/avatar-3814081_960_720.png",
+      default: `https://api.dicebear.com/6.x/${PROFILE_IMGS_COLLECTIONS_LIST[Math.floor(Math.random() * PROFILE_IMGS_COLLECTIONS_LIST.length)]}/svg?seed=${PROFILE_IMGS_NAME_LIST[Math.floor(Math.random() * PROFILE_IMGS_NAME_LIST.length)]}`,
     },
 
     verified_email: {

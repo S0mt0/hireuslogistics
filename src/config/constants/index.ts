@@ -91,3 +91,32 @@ export const MAX_DEFAULT_COUNT = 3;
 export const SUBSCRIPTION_HASH = "hireus-logistics-vendor-subscription";
 
 export const RIDER_SHIPMENT_PROXIMITY = 5000;
+
+export const PROFILE_IMGS_NAME_LIST = [
+  "Garfield",
+  "Tinkerbell",
+  "Annie",
+  "Loki",
+  "Cleo",
+  "Angel",
+  "Bob",
+  "Mia",
+  "Coco",
+  "Gracie",
+  "Bear",
+  "Bella",
+  "Abby",
+  "Harley",
+  "Cali",
+  "Leo",
+  "Luna",
+  "Jack",
+  "Felix",
+  "Kiki",
+];
+
+export const PROFILE_IMGS_COLLECTIONS_LIST = [
+  "notionists-neutral",
+  "adventurer-neutral",
+  "fun-emoji",
+];
