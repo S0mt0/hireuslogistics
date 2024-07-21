@@ -42,16 +42,16 @@ export interface IShipment {
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
   /** Time at which shipment was accepted by a rider */
-  acceptedAt: Date;
+  acceptedAt: Date | null;
 
   /** Time of shipment delivery */
-  deliveredAt: Date;
+  deliveredAt: Date | null;
 
   /** Time of shipment cancellation */
-  cancelledAt: Date;
+  cancelledAt: Date | null;
 
   /** Estimated time of shipment delivery */
-  estimatedDeliveryTime: Date;
+  estimatedDeliveryTime: Date | null;
 
   /** Estimated delivery duration */
   estimatedDeliveryDuration: string;

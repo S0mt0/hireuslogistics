@@ -41,10 +41,10 @@ export interface IUser {
   status: "suspended" | "active";
 
   /** When user account gets suspended */
-  suspendedAt: Date;
+  suspendedAt: Date | null;
 
   /** Date when a user account should resume from suspension */
-  unsuspendAt: Date;
+  unsuspendAt: Date | null;
 
   /** Warning counts after a user faults */
   defaultCount: number;

@@ -73,15 +73,9 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       max: 0,
     },
 
-    suspendedAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    suspendedAt: Date,
 
-    unsuspendAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    unsuspendAt: Date,
 
     company_id: {
       type: String,

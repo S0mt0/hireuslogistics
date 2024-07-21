@@ -105,15 +105,9 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       default: generateId(8),
     },
 
-    suspendedAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    suspendedAt: Date,
 
-    unsuspendAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    unsuspendAt: Date,
 
     phone: [String],
 

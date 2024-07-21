@@ -107,15 +107,9 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
     shipment_cost: Number,
 
-    acceptedAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    acceptedAt: Date,
 
-    estimatedDeliveryTime: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    estimatedDeliveryTime: Date,
 
     travelTimeMetadata: {
       riderToPickup: {
@@ -134,15 +128,9 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       },
     },
 
-    deliveredAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    deliveredAt: Date,
 
-    cancelledAt: {
-      type: Date,
-      validate: [isDate, "Invalid Date"],
-    },
+    cancelledAt: Date,
 
     rider: {
       type: mongoose.Schema.Types.ObjectId,
