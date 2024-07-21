@@ -72,8 +72,6 @@ export class ShipmentController {
 
     const shipment = await this.service.addShipment(data);
 
-    console.log("new shipment", shipment);
-
     return res.status(status.CREATED).json({
       success: true,
       message: "Shipment created successfully",

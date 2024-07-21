@@ -81,15 +81,15 @@ app.use("/api/v1", router());
 // Handle synchronous errors
 process.on("uncaughtException", (err) => {
   // Log error only in development environment
-  // envs.env === "development" &&
-  console.log(
-    "[API UNCAUGHTEXCEPTION ERROR]: ",
-    err.message,
-    "\n\nERROR STACK: ",
-    err.stack,
-    "\n\nTIMESTAMP: ",
-    new Date().toLocaleTimeString()
-  );
+  envs.env === "development" &&
+    console.log(
+      "[API UNCAUGHTEXCEPTION ERROR]: ",
+      err.message,
+      "\n\nERROR STACK: ",
+      err.stack,
+      "\n\nTIMESTAMP: ",
+      new Date().toLocaleTimeString()
+    );
 });
 
 // Asynchronous error handler

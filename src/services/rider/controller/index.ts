@@ -519,7 +519,7 @@ export class RiderController {
         consumer_id: rider.id,
       },
       customizations: {
-        logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1718602956/hireus-logistics/hireus_logo_dmykcz.png",
+        logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
         title: "HireUs Logistics",
       },
       payment_options: "card banktransfer nqr account",
@@ -636,7 +636,7 @@ export class RiderController {
     return res.status(status.OK).json({
       success: true,
       message: `Success`,
-      data: { shipment },
+      data: { shipment, rider },
     });
   };
 }

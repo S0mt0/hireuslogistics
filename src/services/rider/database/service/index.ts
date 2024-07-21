@@ -438,8 +438,6 @@ export class RiderService {
         "Sorry, you can only update an ongoing or recently accepted shipment."
       );
 
-    console.log("shipment", shipment);
-
     if (data.status === "delivered") {
       shipment.deliveredAt = new Date(Date.now());
       rider.engaged = false;
