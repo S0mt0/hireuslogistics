@@ -576,7 +576,6 @@ export class RiderController {
         await transactionDetails.save();
 
         rider.outstanding_commision -= response.data.amount;
-        rider;
 
         await rider.save();
 
@@ -588,7 +587,7 @@ export class RiderController {
       } else {
         // Inform the rider their payment was unsuccessful
         sendError.BadRequestError(
-          "Sorry, we could not verify this transaction, please try again."
+          "This transaction could not be verified, try again."
         );
       }
     }

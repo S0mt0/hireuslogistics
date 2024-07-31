@@ -4,6 +4,9 @@ import { CorsOptions } from "cors";
 const prodOrigin = [
   "https://hireuslogistics-6a4b0c480992.herokuapp.com",
   "https://www.hireuslogistics-6a4b0c480992.herokuapp.com",
+  "http://localhost:4173",
+  "http://localhost:5173",
+  "http://localhost:5174",
 ];
 
 /** Development origins */
@@ -12,6 +15,7 @@ const devOrigin = [
   `http://localhost:${process.env.PORT}`,
   "http://localhost:4173",
   "http://localhost:5173",
+  "http://localhost:5174",
   "[::1]:3000",
   "[::1]:4173",
   "[::1]:5173",
