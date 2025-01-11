@@ -1,13 +1,13 @@
 import { Response } from "express";
 import { StatusCodes as status } from "http-status-codes";
 
-import { CustomRequest, IAddress } from "../../../types";
+import { CustomRequest } from "../../../types";
 import {
   deleteImageFromCloudinary,
-  generateId,
-  selectivelyUpdateProfile,
+  selectivelyUpdateUserProfile,
   sendError,
   uploadImageToCloudinary,
+  validateObjectId,
 } from "./../../../library";
 
 import { AdminController } from "./admin";
@@ -18,23 +18,31 @@ class UserController extends AdminController {
   }
 
   public getProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
+    return res
+      .status(status.OK)
+      .json({ success: true, data: { user: req.session.user } });
+  };
 
-    const user = await this.service.findByUserId(userId);
+  public lookupRider = async (req: CustomRequest, res: Response) => {
+    const { riderId } = req.params;
+    if (!riderId) sendError.BadRequestError("Missing rider ID");
+    validateObjectId(riderId);
 
-    if (!user)
-      sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
-
-    return res.status(status.OK).json({ success: true, data: { user } });
+    const rider = await this.service.getRider(riderId);
+    return res.status(status.OK).json({ success: true, data: { rider } });
   };
 
   public changePassword = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
     const payload = req.body;
+    const user = req.session.user;
 
-    await this.service.updatePassword(userId, payload);
+    const oldPasswordIsValid = await user.verifyPassword(payload.old_password);
+
+    if (!oldPasswordIsValid)
+      sendError.BadRequestError("Current password is incorrect");
+
+    user.password = payload.new_password;
+    await user.save();
 
     return res
       .status(status.OK)
@@ -42,34 +50,29 @@ class UserController extends AdminController {
   };
 
   public updateProfile = async (req: CustomRequest, res: Response) => {
-    const { userId } = req.user;
-    let payload = req.body;
     const file = req.files;
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
+    const user = req.session.user;
 
     const oldAvatarUrl = user.avatarUrl;
     let avatarUrl = user.avatarUrl;
 
     if (
-      Object.keys(file?.avatar)?.length &&
-      Object.values(file?.avatar)?.length
+      file &&
+      file?.avatar &&
+      Object.keys(file.avatar).length &&
+      Object.values(file.avatar).length
     ) {
       avatarUrl = await uploadImageToCloudinary(file.avatar);
+
+      // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
+      if (avatarUrl !== oldAvatarUrl)
+        await deleteImageFromCloudinary(oldAvatarUrl);
     }
 
-    const updated_profile = await selectivelyUpdateProfile(user, {
-      ...payload,
+    const updated_profile = await selectivelyUpdateUserProfile(user, {
+      ...req.body,
       avatarUrl,
     });
-
-    // Delete user's old profile avatar after successful profile update and image upload to save cloud storage
-    await deleteImageFromCloudinary(oldAvatarUrl);
 
     return res.status(status.OK).json({
       success: true,
@@ -80,14 +83,7 @@ class UserController extends AdminController {
 
   public addAddress = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
-    const { userId } = req.user;
-
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
+    const user = req.session.user;
 
     const addresses = user.addresses;
     const foundAddress = addresses.find(
@@ -102,142 +98,49 @@ class UserController extends AdminController {
         "That address already exists, try again."
       );
 
-    const latitude = payload.latitude;
-    const longitude = payload.longitude;
-    const location = { type: "Point", coordinates: [latitude, longitude] };
-
-    const data: IAddress = {
-      addressId: generateId(15),
-      ...payload,
-      location,
-    };
-
-    user.addresses.push(data);
-
+    user.addresses.push(payload);
     await user.save();
 
     return res.status(status.CREATED).json({
       success: true,
-      message: "Your address has been added successfully",
+      message: "You have successfully added a new address",
       data: { user },
     });
   };
 
   public updateAddress = async (req: CustomRequest, res: Response) => {
-    const payload = req.body as Partial<IAddress>;
-    const userId = req.user.userId;
-    const { addressId: id } = req.params;
+    const user = req.session.user;
 
-    if (!id) return sendError.BadRequestError("Missing address id");
+    const { addressId } = req.params;
+    if (!addressId) return sendError.BadRequestError("Missing address id");
 
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      return sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
-
-    const userAddresses = user.addresses;
-    const addressIndex = userAddresses.findIndex(
-      (address) => address.addressId === id
+    user.addresses = user.addresses.map((address) =>
+      address.addressId === addressId ? { ...address, ...req.body } : address
     );
 
-    if (addressIndex === -1)
-      return sendError.notfoundError("That address was not found.");
-
-    const foundAddress = userAddresses[addressIndex];
-
-    if (!foundAddress)
-      return sendError.notfoundError("That address was not found.");
-
-    const {
-      addressId,
-      address_text,
-      country,
-      latitude,
-      location,
-      longitude,
-      state,
-    } = foundAddress;
-
-    let updateData: IAddress = {
-      addressId,
-      address_text,
-      country,
-      latitude,
-      location,
-      longitude,
-      state,
-    };
-
-    if (payload.state) {
-      updateData.state = payload.state;
-    }
-
-    if (payload.country) {
-      updateData.country = payload.country;
-    }
-
-    if (payload.address_text) {
-      updateData.address_text = payload.address_text;
-    }
-
-    if (payload.latitude) {
-      updateData.latitude = payload.latitude;
-      updateData.location.coordinates = [
-        payload.latitude,
-        updateData.longitude,
-      ];
-    }
-
-    if (payload.longitude) {
-      updateData.longitude = payload.longitude;
-      updateData.location.coordinates = [
-        updateData.latitude,
-        payload.longitude,
-      ];
-    }
-
-    user.addresses[addressIndex] = updateData;
-
     await user.save();
-
     return res.status(status.OK).json({
       success: true,
-      message: "Your address has been updated successfully",
+      message: "Your address has been updated",
       data: { user },
     });
   };
 
   public removeAddress = async (req: CustomRequest, res: Response) => {
-    const userId = req.user.userId;
-    const { addressId } = req.params;
+    const user = req.session.user;
 
+    const { addressId } = req.params;
     if (!addressId) return sendError.BadRequestError("Missing address id");
 
-    const user = await this.service.findByUserId(userId);
-
-    if (!user)
-      return sendError.notfoundError(
-        "Sorry, we could not find that user in our database."
-      );
-
-    const userAddresses = user.addresses;
-    const addressIndex = userAddresses.findIndex(
-      (address) => address.addressId === addressId
+    user.addresses = user.addresses.filter(
+      (address) => address.addressId !== addressId
     );
-
-    if (addressIndex === -1)
-      return sendError.notfoundError("That address was not found.");
-
-    // Remove the specific address
-    user.addresses.splice(addressIndex, 1);
 
     await user.save();
 
     return res.status(status.OK).json({
       success: true,
-      message: "Your address has been deleted successfully",
+      message: "Your address been deleted",
       data: { user },
     });
   };

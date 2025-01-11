@@ -1,19 +1,17 @@
-import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 import {
   AllowedIds,
-  Contact,
   AccountTypes,
   TUserRoles,
+  IAddress,
+  Virtuals,
 } from "../../../../types";
-import { ReportDoc } from "../../../report/database/interface";
-import { ShipmentDoc } from "../../../shipment/database/interface";
-import { ReviewDoc } from "../../../review/database/interface";
 
 interface Guarantor {
   name: string;
   phone: string;
-  address: string;
+  address_text: string;
 }
 
 interface Identity {
@@ -21,7 +19,7 @@ interface Identity {
   type: AllowedIds;
 
   /** Image url of Identification document */
-  url: string;
+  idUrl: string;
 }
 
 interface Analytics {
@@ -32,20 +30,25 @@ interface Analytics {
   total_shipments: number;
 }
 
-interface RiderContact extends Omit<Contact, "phone"> {
-  phone: string;
-}
-
 /** Interface describing the `Rider` schema. */
 export interface IRider {
+  /** Account type */
+  account_type: "rider";
+
   /** Rider's first name */
   first_name: string;
 
   /** Rider's last name */
   last_name: string;
 
-  /** Rider's contact info */
-  contact: RiderContact;
+  /** Rider's email address */
+  email: string;
+
+  /** Rider's phone number */
+  phone: string;
+
+  /** Rider's address info */
+  address: Omit<IAddress, "addressId">;
 
   /** Image/avatar url */
   avatarUrl: string;
@@ -53,8 +56,11 @@ export interface IRider {
   /** Brief description of a rider */
   bio: string;
 
-  /** A rider's login username */
-  username: string;
+  /** Unique id */
+  rider_id: string;
+
+  /** Unique company id */
+  company_id: string;
 
   /** A rider's login password */
   password: string;
@@ -71,23 +77,26 @@ export interface IRider {
   /** A rider's vehicle plate number */
   plate_number: string;
 
+  /** User/agent id who referred/registered the rider */
+  referrer: string;
+
   /** Details of a rider's guarantor */
   guarantor: Guarantor;
 
-  /** Url to photo of rider's company Id */
-  company_id: string;
-
-  /** A rider's company identity number */
-  company_id_number: string;
-
-  /** This is an array of all reports that were sent against a rider */
-  reports: ReportDoc[];
-
-  /** Refers to the Id of the company which a rider represents (or is employed with) */
-  company: ObjectId;
+  /** Company under which rider is registered. Mostly for the purpose of population. */
+  company: Types.ObjectId;
 
   /** Activity status of a rider */
   status: "suspended" | "active";
+
+  /** Warning counts after a rider faults */
+  defaultCount: number;
+
+  /** When user account gets suspended */
+  suspendedAt: Date;
+
+  /** Date when a user account should resume from suspension */
+  unsuspendAt: Date;
 
   /** Tells when/if a driver is offline or online */
   presence: "online" | "offline";
@@ -95,28 +104,26 @@ export interface IRider {
   /** Tells if a rider is currently engaged with an active shipment (i.e. if they accepted any shipments). If true, they can't accept another one unless that shipment is marked as completed/delivered or cancelled. */
   engaged: boolean;
 
-  /** All shipment history for a single rider */
-  shipment_history: ShipmentDoc[];
-
-  /** Account type */
-  account_type: "rider";
-
   /** Roles */
   roles: TUserRoles[];
+
+  /** Gender */
+  gender: "male" | "female";
 
   /** Email verification status. If email is not verified, their accounts cannot be accessed */
   verified_email: boolean;
 
-  /** Brief summary of a rider's total income and total completed shipment deliveries */
-  analytics: Analytics;
+  /** Outstanding commission from completed shipment */
+  outstanding_commision: number;
 
-  /** List of reviews associated with a rider */
-  reviews: ReviewDoc[];
-}
+  /** Last time of notification */
+  last_notified: Date | null;
 
-export interface Virtuals {
-  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
-  fullName: string;
+  /** Number of notifications sent so far */
+  notification_count: number;
+
+  /** Rider is assigned a default dummy address. This property checks if it's true or false. After rider creation, it is expected that a request be made immediately to update rider's address, then this becomes false */
+  defaultAddress: boolean;
 }
 
 /** Interface describing custom methods associated with the `Rider` model */
@@ -127,7 +134,7 @@ export interface IRiderMethods {
   /** Creates and returns a `jwt` access token encoded with `userId`, `roles`, and `account_type` properties */
   createAccessToken: (expiresAt?: number) => string;
 
-  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, `account_type` and `expiresAt` properties that will be sent when there's a request to reset a forgotten password.
+  /** Creates and returns a `jwt` token encoded with the `email`, `token`, `code`, and`account_type`  properties that will be sent when there's a request to reset a forgotten password.
    * @param maxLength The maximum length of the code generated. Defaults to 4
    * @param expiresAt The lifespan of the code generated. Defaults to  15. Example: 1 = 1 minute, 15 = 15 minutes
    */
@@ -136,7 +143,6 @@ export interface IRiderMethods {
     expiresAt?: number
   ) => {
     code: number;
-    expiresAt: number;
     token: string;
     email: string;
     account_type: AccountTypes;
@@ -167,10 +173,8 @@ export interface IRiderModel
     plate_number: string
   ): Promise<HydratedDocument<IRider, IRiderMethods>>;
 
-  /** Finds a rider by their `username` */
-  findByUsername(
-    username: string
-  ): Promise<HydratedDocument<IRider, IRiderMethods>>;
+  /** Finds a rider by their `email` */
+  findByEmail(email: string): Promise<HydratedDocument<IRider, IRiderMethods>>;
 
   /** Finds a rider by their `company_id_number` property */
   findByCompanyIdNo(

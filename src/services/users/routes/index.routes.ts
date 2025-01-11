@@ -21,6 +21,8 @@ export default (router: Router) => {
       controller.updateProfile
     );
 
+  router.get("/u/lookup-rider/:riderId", authenticator, controller.lookupRider);
+
   // Update Password
   router.patch(
     "/u/update-password",

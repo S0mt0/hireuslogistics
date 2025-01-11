@@ -1,16 +1,11 @@
 import mongoose from "mongoose";
 import { isDate, isEmail } from "validator";
+import { getCountryData } from "countries-list";
 
 import { IShipment, IShipmentModel } from "..";
 import {
   allowedPaymentMethods,
   allowedShipmentStati,
-  isModelRegistered,
-  ng_states,
-  package_category,
-  supportedCurrencies,
-  supportedDistanceUnits,
-  supported_countries,
   transformSchema,
 } from "../../../../library";
 
@@ -21,7 +16,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       ref: "User",
     },
 
-    arrivesIn: String,
+    estimatedDeliveryDuration: String,
 
     reviewed: {
       type: Boolean,
@@ -38,7 +33,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
 
     currency: {
       type: String,
-      default: "Naira",
+      default: getCountryData("NG").currency[0],
     },
 
     payment: {
@@ -108,38 +103,52 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: String,
       unique: true,
       minlength: 10,
-      maxlength: 10,
     },
 
     shipment_cost: Number,
 
-    acceptedAt: {
-      type: Number,
-      validate: [isDate, "Invalid Date"],
+    acceptedAt: Date,
+
+    estimatedDeliveryTime: Date,
+
+    travelTimeMetadata: {
+      riderToPickup: {
+        text: String,
+        value: Number,
+      },
+
+      pickupToDropoff: {
+        text: String,
+        value: Number,
+      },
+
+      totalDuration: {
+        text: String,
+        value: Number,
+      },
     },
 
-    deliveredAt: {
-      type: Number,
-      validate: [isDate, "Invalid Date"],
-    },
+    deliveredAt: Date,
 
-    cancelledAt: {
-      type: Number,
-      validate: [isDate, "Invalid Date"],
-    },
+    cancelledAt: Date,
 
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
-      autopopulate: {
-        select: "first_name last_name contact avatar bike_brand plate_number",
-      },
     },
 
     dropoff_location: {
       location: {
         type: { type: String, default: "Point" },
-        coordinates: { type: [Number], required: true },
+        coordinates: {
+          type: [Number],
+          default: function () {
+            return [
+              this.dropoff_location.longitude,
+              this.dropoff_location.latitude,
+            ] as number[];
+          },
+        },
       },
 
       longitude: {
@@ -173,7 +182,15 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     pickup_location: {
       location: {
         type: { type: String, default: "Point" },
-        coordinates: { type: [Number], required: true },
+        coordinates: {
+          type: [Number],
+          default: function () {
+            return [
+              this.pickup_location.longitude,
+              this.pickup_location.latitude,
+            ] as number[];
+          },
+        },
       },
 
       longitude: {
@@ -215,23 +232,63 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: Boolean,
       default: false,
     },
+
+    isCommissionPaid: {
+      type: Boolean,
+      default: false,
+    },
+
+    commission: {
+      type: Number,
+      default: 0,
+    },
   },
 
   {
     timestamps: true,
-    toObject: transformSchema(["terms_of_service", "createdBy"]),
-    toJSON: transformSchema(["terms_of_service", "createdBy"]),
+    toObject: transformSchema([
+      "terms_of_service",
+      "createdBy",
+      "isCommissionPaid",
+      "dropoff_location.location",
+      "pickup_location.location",
+    ]),
+    toJSON: transformSchema([
+      "terms_of_service",
+      "createdBy",
+      "isCommissionPaid",
+      "dropoff_location.location",
+      "pickup_location.location",
+    ]),
   }
 );
 
-// Apply autopopulate plugin only if "user" model is registered
-if (isModelRegistered("Rider")) {
-  shipmentSchema.plugin(require("mongoose-autopopulate"));
-}
+// Plugins
+shipmentSchema.plugin(require("mongoose-autopopulate"));
+
+// Middlewares
+shipmentSchema.pre("save", function () {
+  if (
+    this.isModified(["pickup_location.longitude", "pickup_location.latitude"])
+  ) {
+    this.pickup_location.location.coordinates = [
+      this.pickup_location.longitude,
+      this.pickup_location.latitude,
+    ];
+  }
+
+  if (
+    this.isModified(["dropoff_location.longitude", "dropoff_location.latitude"])
+  ) {
+    this.dropoff_location.location.coordinates = [
+      this.dropoff_location.longitude,
+      this.dropoff_location.latitude,
+    ];
+  }
+});
 
 // Indexing the doc for quick fetch
-shipmentSchema.index({ "pickup_location.location": "2dsphere" });
-shipmentSchema.index({ "dropoff_location.location": "2dsphere" });
+shipmentSchema.index({ "pickup_location.location": "2dsphere", status: 1 });
 shipmentSchema.index({ tracking_number: 1 });
 shipmentSchema.index({ createdBy: 1 });
 

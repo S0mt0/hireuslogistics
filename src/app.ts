@@ -11,10 +11,24 @@ import formData from "express-form-data";
 import mongoSanitize from "express-mongo-sanitize";
 import { connect } from "mongoose";
 import swaggerUi from "swagger-ui-express";
+import colors from "colors";
+
+colors.setTheme({
+  silly: "rainbow",
+  input: "grey",
+  verbose: "cyan",
+  prompt: "grey",
+  info: "green",
+  data: "grey",
+  help: "cyan",
+  warn: "yellow",
+  debug: "blue",
+  error: "red",
+});
 
 // Imports - custom modules
 import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
-import { errorHandler } from "./library";
+import { errorHandler, verifyFlwPayment } from "./library";
 import router from "./api/router";
 
 initializeCloudinary();
@@ -84,17 +98,20 @@ app.use(errorHandler);
 /** Start Server only after successful connection to database */
 const startServer = async () => {
   try {
-    // {  autoIndex: false;  }
     await connect(process.env.DB_URL!);
-    console.log("Connection to database established successfully...");
+    console.log("Connection to database established successfully".bgWhite);
 
-    app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+    app.listen(PORT, () =>
+      console.log(`Server is listening on port: ${PORT}`.blue)
+    );
   } catch (error) {
-    console.log("Something went wrong, please try again: ", error);
+    console.log("Something went wrong, please try again :::".rainbow, error);
   }
 };
 
 startServer();
 
 // Quick connection to server without database
-// app.listen(PORT, () => console.log(`Server is listening on port: ${PORT}`));
+// app.listen(PORT, () =>
+//   console.log(`Server is listening on port: ${PORT}`.blue)
+// );

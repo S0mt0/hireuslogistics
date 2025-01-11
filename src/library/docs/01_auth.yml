@@ -244,18 +244,14 @@ definitions:
       first_name:
         type: string
         default: John
-        required: true
       last_name:
         type: string
         default: Doe
-        required: true
       state_of_residence:
         type: string
         default: Imo
-        required: true
       email:
         type: string
-        required: true
         format: email
         default: example@email.com
       phone:
@@ -270,7 +266,6 @@ definitions:
       password:
         type: string
         default: Password123!
-        required: true
   logIn:
     type: object
     properties:

@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import { ICompany, ICompanyModel } from "..";
 
 import {
+  generateId,
   getRandomNumbers,
-  isModelRegistered,
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
@@ -55,27 +55,36 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       default: false,
     },
 
+    referrer: String,
+
     terms_of_service: {
       type: Boolean,
       default: false,
     },
-
-    riders: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Rider",
-        autopopulate: isModelRegistered("Rider"),
-      },
-    ],
 
     status: {
       type: String,
       default: "active",
     },
 
+    defaultCount: {
+      type: Number,
+      default: 0,
+      max: 0,
+    },
+
+    suspendedAt: Date,
+
+    unsuspendAt: Date,
+
+    company_id: {
+      type: String,
+      default: generateId(6),
+    },
+
     roles: {
       type: [String],
-      default: ["manager", "user"],
+      default: ["manager", "company"],
     },
 
     account_type: {
@@ -87,7 +96,11 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
     about: { type: String, trim: true, minlength: 10, maxlength: 400 },
 
-    logoUrl: String,
+    logoUrl: {
+      type: String,
+      default:
+        "https://res.cloudinary.com/doszbexiw/image/upload/v1720384759/company_logo_j3rab6.jpg",
+    },
   },
 
   {
@@ -96,16 +109,23 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
       "verified_email",
       "terms_of_service",
       "password",
+      "defaultCount",
+      "suspendedAt",
+      "unsuspendAt",
     ]),
-    toJSON: transformSchema(["verified_email", "terms_of_service", "password"]),
+    toJSON: transformSchema([
+      "verified_email",
+      "terms_of_service",
+      "password",
+      "defaultCount",
+      "suspendedAt",
+      "unsuspendAt",
+    ]),
   }
 );
 
-// plugin
-companySchema.plugin(require("mongoose-autopopulate"));
-
 // Indexing the doc for quick fetch
-companySchema.index({ company_name: 1 }, { unique: true });
+companySchema.index({ company_id: 1 }, { unique: true });
 
 // Schema pre-save middlewares
 companySchema.pre("save", async function (next) {

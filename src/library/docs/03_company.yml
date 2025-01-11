@@ -1,0 +1,241 @@
+paths:
+  /api/v1/c/profile:
+    get:
+      tags:
+        - Company
+      description: Handles profile lookup for `company` account.
+      summary: Returns company profilr/document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Profile was not found
+        "500":
+          description: An unexpected error occurred
+
+    patch:
+      tags:
+        - Company
+      summary: Updates company profile
+      description: Allows the company to update their profile information and upload an avatar image. This endpoint consumes `mulitpart/form-data`. This is to enable easy upload of file for profile image when updating company profile.
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: avatar
+          in: formData
+          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
+          required: false
+          type: file
+
+        - name: company_name
+          in: formData
+          required: false
+          type: string
+
+        - name: logoUrl
+          in: formData
+          description: Company's current logo URL
+          required: false
+          type: string
+
+        - name: about
+          in: formData
+          required: false
+          type: string
+
+        - name: contact
+          in: formData
+          required: false
+          type: string
+          description: See schema below for more information
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Account was not found
+        "500":
+          description: An unexpected error occurred
+        "502":
+          description: Error while uploading to cloudinary
+
+  /api/v1/c/update-password:
+    patch:
+      tags:
+        - Company
+      summary: Updates Password
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updatePasswordCompany"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation or current password is incorrect
+        "403":
+          description: Unauthorized - unknown company in session
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/c/riders:
+    get:
+      tags:
+        - Company
+      summary: Returns all riders registered under the company
+      description: You can combine query parameters for a more custom data structure. E.g `/api/v1/c/riders?sort=-createdAt&fields=rider_id,status&status=suspended`. If no queries are provided,.
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: status
+          in: query
+          description: Finds all riders filtered by their status. Valid stati include - `suspended` and `active`.
+          required: false
+          type: string
+        - name: sort
+          in: query
+          description: Sorts the returned array of riders by the provided sort parameter e.g `createdAt`.
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate riders result by specifying the number of documents to be returned. E.g. `/api/v1/c/riders?limit=3&page=1`. By default, 10 riders documents are returned.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate riders results by selecting a specific page to return.
+          required: false
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Account was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/c/riders/stat/{riderId}:
+    post:
+      tags:
+        - Company
+      summary: Suspend or unsuspend a rider here
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          type: string
+        - name: suspended
+          in: query
+          required: true
+          type: boolean
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Account was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/c/lookup-rider/{riderId}:
+    get:
+      tags:
+        - Company
+      summary: Suspend or unsuspend a rider here
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Account was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/c/insight:
+    get:
+      tags:
+        - Company
+      summary: Insight into company's overview and statistics
+      security:
+        - session: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Account was not found
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  updatePasswordCompany:
+    type: object
+    properties:
+      old_password:
+        type: string
+        required: true
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  companyContact:
+    type: object
+    properties:
+      email:
+        type: email
+      phone:
+        type: array
+        items: string
+      address:
+        type: object
+        properties:
+          country:
+            type: string
+            required: true
+          state:
+            type: string
+            required: true
+          address_text:
+            type: string
+            required: true
+          postal_code:
+            type: string
+            required: true
+          city:
+            type: string
+            required: true

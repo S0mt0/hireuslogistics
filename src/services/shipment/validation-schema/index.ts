@@ -139,3 +139,14 @@ export const ReviewShipmentSchema = Joi.object({
   rating: Joi.number().min(0).max(5).required(),
   description: Joi.string().required(),
 }).required();
+
+/** Joi Validation Schema for shipment cancellation reasons data */
+export const CancellationReasonSchema = Joi.object({
+  reason: Joi.string().required(),
+
+  other_reasons: Joi.when("reason", {
+    is: "others",
+    then: Joi.string().trim().required(),
+    otherwise: Joi.string().trim().optional(),
+  }).required(),
+}).required();

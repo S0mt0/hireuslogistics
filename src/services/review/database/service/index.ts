@@ -19,6 +19,8 @@ export class ReviewService {
   public async addReview(data: any) {
     const reviewExists = await this.reviewModel.findOne({
       shipmentId: data?.shipmentId,
+      rating: data?.rating,
+      description: data?.description,
     });
 
     if (reviewExists)

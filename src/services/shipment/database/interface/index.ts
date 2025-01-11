@@ -1,4 +1,4 @@
-import { HydratedDocument, Model, ObjectId, Document } from "mongoose";
+import { HydratedDocument, Model, Types, Document } from "mongoose";
 
 import { IAddress, Package } from "../../../../types";
 
@@ -14,7 +14,7 @@ export type Payment = {
 };
 
 export interface IShipment {
-  /** Shipment's tracking nmuber */
+  /** Shipment's tracking number */
   tracking_number: string;
 
   /** Sender of the shipment */
@@ -24,7 +24,7 @@ export interface IShipment {
   receiver: Person;
 
   /** id of user that created the shipment */
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
   /** Shipment package category */
   package_category: Package;
@@ -42,16 +42,43 @@ export interface IShipment {
   status: "pending" | "accepted" | "ongoing" | "cancelled" | "delivered";
 
   /** Time at which shipment was accepted by a rider */
-  acceptedAt: number;
+  acceptedAt: Date | null;
 
   /** Time of shipment delivery */
-  deliveredAt: number;
+  deliveredAt: Date | null;
 
   /** Time of shipment cancellation */
-  cancelledAt: number;
+  cancelledAt: Date | null;
 
   /** Estimated time of shipment delivery */
-  arrivesIn: string;
+  estimatedDeliveryTime: Date | null;
+
+  /** Estimated delivery duration */
+  estimatedDeliveryDuration: string;
+
+  /** Metadata containing travel details in terms of duration */
+  travelTimeMetadata: {
+    /** Travel time from rider's location to pickup location */
+    riderToPickup: {
+      text: string;
+      /** Value is in seconds */
+      value: number;
+    };
+
+    /** Travel time from pickup location to dropoff location */
+    pickupToDropoff: {
+      text: string;
+      /** Value is in seconds */
+      value: number;
+    };
+
+    /** Estimated total travel time from `point A` to `point C` ie from rider's location to dropoff location */
+    totalDuration: {
+      text: string;
+      /** Value is in seconds */
+      value: number;
+    };
+  };
 
   /** Currency of payment */
   currency: string;
@@ -62,8 +89,14 @@ export interface IShipment {
   /** Cost of shipment */
   shipment_cost: number;
 
+  /** Commission on shipment deliveries */
+  commission: number;
+
+  /** Status of paid commision */
+  isCommissionPaid: boolean;
+
   /** Shipment's dispatch rider*/
-  rider: ObjectId;
+  rider: Types.ObjectId;
 
   /** Shipment's pickup location */
   pickup_location: Omit<IAddress, "addressId">;
@@ -76,9 +109,8 @@ export interface IShipment {
 }
 
 export interface IShipmentModel extends Model<IShipment> {
-  /**
-   * Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated */
-  findByOwner(createdBy: string): Promise<HydratedDocument<IShipment>>[];
+  /** Finds all shipment document by the 'createdBy' property, but does not return the shipment with the events field populated */
+  findByCreator(createdBy: string): Promise<HydratedDocument<IShipment>>[];
 }
 
 export interface ShipmentDoc extends Document<{}, {}, IShipment> {}

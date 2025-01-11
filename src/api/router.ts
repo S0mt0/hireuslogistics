@@ -7,8 +7,12 @@ import reportRiderService from "../services/report/routes/index.routes";
 
 import authService from "../services/auth/routes/index.routes";
 import userService from "../services/users/routes/index.routes";
+import companyService from "../services/company/routes/index.routes";
 import adminService from "../services/users/routes/admin.routes";
+import riderService from "../services/rider/routes/index.routes";
 import appListService from "../services/app-lists/routes/admin.routes";
+import subscriptionService from "../routes/subscription/index.routes";
+import shipmentV2 from "../routes/shipment/index.routes";
 
 const router = Router();
 
@@ -18,8 +22,17 @@ export default () => {
   /** auth routes */
   authService(router);
 
+  riderService(router);
+
+  shipmentV2(router);
+
+  subscriptionService(router);
+
   /** user routes */
   userService(router);
+
+  /** company routes */
+  companyService(router);
 
   /** shipment routes */
   shipmentService(router);

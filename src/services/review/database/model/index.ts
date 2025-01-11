@@ -12,6 +12,11 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
       min: [0, "Rating must not be less than 0"],
     },
 
+    riderId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Rider",
+    },
+
     description: {
       type: String,
       trim: true,
@@ -41,11 +46,6 @@ const reviewSchema = new mongoose.Schema<IReview, IReviewModel>(
 
 // plugin
 reviewSchema.plugin(require("mongoose-autopopulate"));
-
-// Apply autopopulate plugin only if "user" model is registered
-// if (isModelRegistered("User")) {
-//   reviewSchema.plugin(require("mongoose-autopopulate"));
-// }
 
 // Schema statics
 reviewSchema.statics.findAllByRating = async function (rating) {

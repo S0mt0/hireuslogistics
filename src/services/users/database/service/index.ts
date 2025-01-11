@@ -1,17 +1,17 @@
 import { accounts } from "../../../../config";
 import { sendError } from "../../../../library";
-import { IUser, IUserModel } from "../interface";
+import { IUser } from "../interface";
 import { User } from "../model";
+import { Rider } from "../../../rider/database/model";
 
 /** User service class. */
 export class UserService {
   public db = "User";
 
-  private userModel: IUserModel;
-
-  constructor() {
-    this.userModel = User;
-  }
+  constructor(
+    private userModel = User,
+    private riderModel = Rider
+  ) {}
 
   /** Creates and returns a new user document */
   public async createAccount(data: any) {
@@ -48,6 +48,19 @@ export class UserService {
     return foundUser;
   }
 
+  public async getRider(riderId: string) {
+    const rider = await this.riderModel
+      .findById(riderId)
+      .select(
+        "first_name last_name email phone avatarUrl bio bike_brand plate_number presence gender -_id -company"
+      );
+
+    if (!rider)
+      sendError.notfoundError("We did not find that rider in our records.");
+
+    return rider;
+  }
+
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
@@ -60,7 +73,7 @@ export class UserService {
     email: string;
     password: string;
   }) {
-    const foundUser = await this.userModel.findByEmail(email);
+    const foundUser = await this.userModel.findOne({ email });
 
     if (!foundUser)
       sendError.unauthorizationError(`Invalid email or password!`);
@@ -106,8 +119,7 @@ export class UserService {
   }
 
   /** Updates user password
-   * @returns User Document
-   */
+   * @returns User Document */
   public resetPassword = async (data: any) => {
     const foundUser = await this.userModel.findById(data.userId);
 
@@ -123,12 +135,12 @@ export class UserService {
   };
 
   /** Updates user password
-   * @returns User Document
-   */
+   * @returns User Document */
   public updatePassword = async (userId: string, data: any) => {
     const foundUser = await this.userModel.findById(userId);
 
-    if (!foundUser) sendError.unauthorizationError();
+    if (!foundUser)
+      sendError.notfoundError("We could not find that user in our database");
 
     const oldPasswordIsValid = await foundUser.verifyPassword(
       data.old_password
@@ -158,6 +170,5 @@ export class UserService {
 
 /**
  * Instance of the UserService class used to handle user-related database queries
- * @instance {UserService}
- */
+ * @instance {UserService} */
 export const userService = new UserService();

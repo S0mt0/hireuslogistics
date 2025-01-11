@@ -1,20 +1,31 @@
 import ShortUniqueId from "short-unique-id";
 import jwt from "jsonwebtoken";
 import axios from "axios";
-import mongoose, { Document, Types } from "mongoose";
+import mongoose, { isObjectIdOrHexString, Types } from "mongoose";
 
-import { accounts, cloudinary, envs, shipmentCosts } from "../../../config";
+import { cloudinary, envs, shipmentCosts } from "../../../config";
+import { sendError } from "../../../library/errors";
+
 import {
   Avatar,
   CustomRequest,
   Days,
+  CustomGenericDocument,
   Hours,
+  Location,
   Minutes,
   TimeInMilliseconds,
 } from "../../../types";
-import { sendError } from "../../../library/errors";
+
 import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
+import { IRider } from "../../../services/rider/database";
+import { ICompany } from "../../../services/company/database";
+import {
+  PaymentInitializationPayload,
+  PaymentInitializationResponse,
+  PaymentVerificationResponse,
+} from "../../../types/utils";
 
 /**
  * Transforms the return mongodb document by removing specified schema properties
@@ -23,15 +34,15 @@ import { IUser } from "../../../services/users/database";
  */
 export const removeSchemaProps = (schemaProps: string[]) => {
   return (doc: any, ret: Record<string, any>) => {
-    if (schemaProps) {
-      schemaProps.forEach((prop) => delete ret[prop]);
-    }
+    if (schemaProps.length) {
+      schemaProps.forEach((prop) => {
+        if (prop.includes(".")) {
+          const [parent, child] = prop.split(".");
+          if (ret[parent]) delete ret[parent][child];
+        }
 
-    if (ret?.account_type !== accounts.VENDOR) {
-      if (ret?.products) delete ret.products;
-      if (ret?.business_name) delete ret.business_name;
-      if (ret?.business_category) delete ret.business_category;
-      if (ret?.other_category) delete ret.other_category;
+        delete ret[prop];
+      });
     }
 
     delete ret.id;
@@ -61,21 +72,20 @@ export const transformSchema = (schemaProps?: string[]) => {
  */
 export const verifyJwtToken = (
   token: string,
+  options?: { message?: string },
   secret: string = envs.jwtSecret
 ) => {
   try {
-    const decoded = jwt.verify(token, secret);
-    return {
-      data: decoded,
-    };
+    const data = jwt.verify(token, secret);
+    if (data && typeof data !== "string") return { data };
   } catch (err) {
     let message = "Invalid Token.";
 
-    if (err.message?.toLowerCase()?.includes("expired")) {
-      message = "Hey champ! Your session expired, please login again.";
+    if (err?.message?.toLowerCase()?.includes("expired")) {
+      message =
+        options.message ||
+        "Hey champ! Your session expired, please login again.";
     }
-
-    console.log("JWT ERROR: ", err);
 
     return {
       error: message,
@@ -132,21 +142,16 @@ export const obscureEmail = (email: string) => {
  * @param errorMessage optional error message
  * @returns decoded `data` OR `error` message
  */
-export const verifyAuthorization = (
-  req: CustomRequest,
-  errorMessage?: string
-) => {
+export const verifyAuthorization = (req: CustomRequest, message?: string) => {
   const authorization = (req.headers?.authorization ||
     req.headers?.Authorization) as string;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
-    sendError.unauthenticatedError(
-      errorMessage || "Missing valid authorization headers"
-    );
+    sendError.unauthenticatedError("Missing valid authorization headers");
   }
 
   const authToken = authorization.split(" ")[1];
-  return verifyJwtToken(authToken);
+  return verifyJwtToken(authToken, { message });
 };
 
 /**
@@ -201,7 +206,7 @@ export const sum = (...args: number[]) => {
  * @description Ranges from 1 to 24 ***hours***
  */
 export const generateHours = (): TimeInMilliseconds<Hours> => {
-  const hours: TimeInMilliseconds<Hours> = {} as TimeInMilliseconds<Hours>;
+  const hours = {} as TimeInMilliseconds<Hours>;
   for (let i = 1; i <= 24; i++) {
     hours[i as keyof typeof hours] = i * 60 * 60 * 1000; // Convert hours to milliseconds
   }
@@ -212,20 +217,19 @@ export const generateHours = (): TimeInMilliseconds<Hours> => {
  * @description Ranges from 1 to 7 ***days***
  */
 export const generateDays = (): TimeInMilliseconds<Days> => {
-  const days: TimeInMilliseconds<Days> = {} as TimeInMilliseconds<Days>;
-  for (let i = 1; i <= 24; i++) {
+  const days = {} as TimeInMilliseconds<Days>;
+  for (let i = 1; i <= 7; i++) {
     days[i as keyof typeof days] = i * 24 * 60 * 60 * 1000; // Convert days to milliseconds
   }
   return days;
 };
 
 /** Generates and returns an object whose keys in number represent ***time*** in `minute` and values expressed in `milliseconds`
- * @description Ranges from 1 to 60 ***minutes***
+ * @description Ranges from 1 to 59 ***minutes***
  */
 export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
-  const minutes: TimeInMilliseconds<Minutes> =
-    {} as TimeInMilliseconds<Minutes>;
-  for (let i = 1; i <= 24; i++) {
+  const minutes = {} as TimeInMilliseconds<Minutes>;
+  for (let i = 1; i <= 59; i++) {
     minutes[i as keyof typeof minutes] = i * 60 * 1000; // Convert minutes to milliseconds
   }
   return minutes;
@@ -242,42 +246,11 @@ export const generateId = (length: number = 10) => {
 export const isModelRegistered = (model: string) =>
   mongoose.modelNames().includes(model);
 
-/**
- * Converts time intervals (in milliseconds) into their equivalent in `days`, `hours`, and `minutes`. When `context` is `true`, it returns just a single string summary of the converted equivalent.
- * @param interval in ***milliseconds***
- * @param options
- * @example
- * const { days, hours, minutes} = getInterval(86400000)
- * console.log("Days: " days ) // Days: 1
- * console.log("Hours: " hours ) // Hours: 24
- * console.log("Minutes: " minutes ) // Minutes: 1440
- *
- * Whereas:
- * const info = getInterval(86400000, { context: true })
- * console.log("Info: " info ) // Info: 1 day(s)
- */
-export const getInterval = (
-  interval: string | number,
-  options?: { context?: boolean }
-) => {
-  const ms = typeof interval === "string" ? parseInt(interval) : interval;
-  if (isNaN(ms))
-    throw new Error(
-      `Received argument ${interval} cannot be converted to a number`
-    );
-
-  const days = Math.floor(ms / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
-
-  if (options?.context) {
-    if (days >= 1) return `${days} day(s)`;
-    if (days < 1 && hours < 1) return `${minutes} minute(s)`;
-    if (days < 1 && hours > 1) return `${hours} hour(s)`;
-  }
-
-  return { days, hours, minutes };
-};
+/** Checks the validity of mongoose Id passed in from request params or body */
+export function validateObjectId(objectId: string) {
+  if (!isObjectIdOrHexString(objectId))
+    sendError.BadRequestError("Invalid ID!");
+}
 
 /** Calculates travel time and returns its actual value in `seconds` as `number`  and text value as `string`
  * @param origin strings of origin coordinates
@@ -299,12 +272,31 @@ export const getTravelTime = async (
 
       if (data.status === "OK") {
         // Extract travel time from response
-        const text = data.routes[0].legs[0].duration.text as string;
-        const value = data.routes[0].legs[0].duration.value as number;
+        const time_text = data.routes[0].legs[0].duration.text as string;
+        const time_value = data.routes[0].legs[0].duration.value as number;
+        const time_valueInMinutes = time_value / 60;
+
+        // Extract travel distance from response
+        const distance_text = data.routes[0].legs[0].distance.text as string;
+        const distanceInMeters = data.routes[0].legs[0].distance
+          .value as number;
+        const distanceInKilometers = time_value / 1000;
+
+        const time = {
+          text: time_text,
+          valueInSeconds: time_value,
+          valueInMinutes: time_valueInMinutes,
+        };
+
+        const distance = {
+          text: distance_text,
+          distanceInMeters,
+          distanceInKilometers,
+        };
 
         return {
-          text,
-          value,
+          time,
+          distance,
         };
       } else {
         sendError.BadRequestError(data?.error_message, data);
@@ -326,30 +318,49 @@ export const getTravelTime = async (
 };
 
 /** Returns shipment cost factor based on the travel time
- * @param travelTime in seconds */
-export const getCostFactor = (travelTime: number) => {
-  const timeInMinutes = travelTime / 60;
+ * @param travelTime in minutes
+ * @param discount optional discount in percentage
+ */
+export const getCostFactor = (travelTime: number, discount?: number) => {
+  let cost;
 
-  if (timeInMinutes <= 1) {
-    return shipmentCosts.COST_PER_MINUTE;
-  } else if (timeInMinutes > 1 && timeInMinutes <= 5) {
-    return shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
-  } else if (timeInMinutes > 5) {
-    return shipmentCosts.COST_ABOVE_5_MINUTES;
+  if (travelTime <= 1) {
+    cost = shipmentCosts.COST_PER_MINUTE;
+  } else if (travelTime > 1 && travelTime <= 5) {
+    cost = shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
+  } else if (travelTime > 5) {
+    cost = shipmentCosts.COST_ABOVE_5_MINUTES;
   }
+
+  if (discount) {
+    cost = cost * (1 - discount / 100);
+  }
+
+  return cost;
 };
+
+/**
+ * Calculates commission on a given amount based on the provided percentage
+ * @param amount
+ * @param percentage Defaults to 20%
+ * @returns Calculated Commision
+ */
+export function getCommission(amount: number, percentage: number = 20) {
+  const commission = (amount * percentage) / 100;
+  return parseFloat(commission.toFixed(2));
+}
 
 export const uploadImageToCloudinary = async (
   file: Avatar,
   u_preset: string = "hireus-logistics"
 ) => {
-  const { size } = file;
-  const public_id = `IMG_${size}`;
+  const public_id = `IMG_${Date.now()}`;
 
   try {
     const uploadResponse = await cloudinary.uploader.upload(file.path, {
       upload_preset: u_preset,
       resource_type: "image",
+      public_id,
     });
 
     const avatar_url = uploadResponse.secure_url;
@@ -364,10 +375,16 @@ export const uploadImageToCloudinary = async (
   }
 };
 
-export const deleteImageFromCloudinary = async (imgUrl: string) => {
-  const parts = imgUrl.split("/");
-  const fileName = parts[parts?.length - 1].split(".")[0];
-  const old_public_id = `hireus-logistics/${fileName}`;
+export const deleteImageFromCloudinary = async (
+  imgUrl: string,
+  u_preset: string = "hireus-logistics"
+) => {
+  const parts = imgUrl?.split("/");
+  let fileName = "";
+
+  if (parts) fileName = parts[parts?.length - 1].split(".")[0];
+
+  const old_public_id = `${u_preset}/${fileName}`;
 
   try {
     await cloudinary.uploader.destroy(old_public_id, {
@@ -386,10 +403,7 @@ export const deleteImageFromCloudinary = async (imgUrl: string) => {
  * @returns updated shipment document
  */
 export const selectivelyUpdateShipment = async (
-  shipment: Document<unknown, {}, IShipment> &
-    IShipment & {
-      _id: Types.ObjectId;
-    },
+  shipment: CustomGenericDocument<IShipment>,
   data: Partial<IShipment>
 ) => {
   if (data.description) {
@@ -417,12 +431,6 @@ export const selectivelyUpdateShipment = async (
     if (data.dropoff_location.longitude) {
       shipment.dropoff_location.longitude = data.dropoff_location.longitude;
     }
-    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
-      shipment.dropoff_location.location.coordinates = [
-        data.dropoff_location.latitude,
-        data.dropoff_location.longitude,
-      ];
-    }
   }
 
   if (data.pickup_location) {
@@ -440,20 +448,6 @@ export const selectivelyUpdateShipment = async (
 
     if (data.pickup_location.longitude) {
       shipment.pickup_location.longitude = data.pickup_location.longitude;
-    }
-
-    if (data.pickup_location.latitude && data.pickup_location.longitude) {
-      shipment.pickup_location.location.coordinates = [
-        data.pickup_location.latitude,
-        data.pickup_location.longitude,
-      ];
-    }
-
-    if (data.dropoff_location.latitude && data.dropoff_location.longitude) {
-      shipment.dropoff_location.location.coordinates = [
-        data.dropoff_location.latitude,
-        data.dropoff_location.longitude,
-      ];
     }
   }
 
@@ -495,6 +489,30 @@ export const selectivelyUpdateShipment = async (
     }
   }
 
+  // recalculate and update commission and shipment cost again, just in case either pickup or dropoff locations changed with the update
+  const originLat = shipment.pickup_location.latitude;
+  const originLong = shipment.pickup_location.longitude;
+
+  const destinationLat = shipment.dropoff_location.latitude;
+  const destinationLong = shipment.dropoff_location.longitude;
+
+  const origin = `${originLat},${originLong}`;
+  const destination = `${destinationLat},${destinationLong}`;
+
+  if (origin == destination)
+    sendError.BadRequestError(
+      "That shipment covers zero distance. Adjust your location, and try again!"
+    );
+
+  const {
+    time: { valueInMinutes },
+  } = await getTravelTime(origin, destination);
+
+  const shipment_cost = getCostFactor(valueInMinutes);
+
+  shipment.shipment_cost = shipment_cost;
+  shipment.commission = getCommission(shipment_cost);
+
   // update shipment
   await shipment.save({ validateBeforeSave: true });
 
@@ -507,15 +525,10 @@ export const selectivelyUpdateShipment = async (
  * @param data
  * @returns updated user document
  */
-export const selectivelyUpdateProfile = async (
-  user: Document<unknown, {}, IUser> &
-    IUser & {
-      _id: Types.ObjectId;
-    },
+export const selectivelyUpdateUserProfile = async (
+  user: CustomGenericDocument<IUser>,
   data: Partial<IUser>
 ) => {
-  console.log("data :>> ", data);
-
   if (data.avatarUrl) {
     user.avatarUrl = data.avatarUrl;
   }
@@ -572,3 +585,297 @@ export const selectivelyUpdateProfile = async (
 
   return user;
 };
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param rider
+ * @param data
+ * @returns updated rider document
+ */
+export const selectivelyUpdateRiderProfile = async (
+  rider: CustomGenericDocument<IRider>,
+  data: Partial<IRider>
+) => {
+  if (data.avatarUrl) {
+    rider.avatarUrl = data.avatarUrl;
+  }
+
+  if (data.bio) {
+    rider.bio = data.bio;
+  }
+
+  if (data.bike_brand) {
+    rider.bike_brand = data.bike_brand;
+  }
+
+  if (data.plate_number) {
+    rider.plate_number = data.plate_number;
+  }
+
+  if (data.email) {
+    rider.email = data.email;
+  }
+
+  if (data.first_name) {
+    rider.first_name = data.first_name;
+  }
+
+  if (data.last_name) {
+    rider.last_name = data.last_name;
+  }
+
+  if (data.gender) {
+    rider.gender = data.gender;
+  }
+
+  if (data.phone) {
+    rider.phone = data.phone;
+  }
+
+  if (data.presence) {
+    rider.presence = data.presence;
+  }
+
+  if (data.guarantor) {
+    if (data.guarantor.address_text)
+      rider.guarantor.address_text = data.guarantor.address_text;
+
+    if (data.guarantor.name) rider.guarantor.name = data.guarantor.name;
+
+    if (data.guarantor.phone) rider.guarantor.phone = data.guarantor.phone;
+  }
+
+  // update rider profile
+  await rider.save({ validateBeforeSave: true });
+
+  return rider;
+};
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param rider
+ * @param data
+ * @returns updated rider document
+ */
+export const selectivelyUpdateCompanyProfile = async (
+  company: CustomGenericDocument<ICompany>,
+  data: Partial<ICompany>
+) => {
+  if (data.logoUrl) {
+    company.logoUrl = data.logoUrl;
+  }
+
+  if (data.about) {
+    company.about = data.about;
+  }
+
+  if (data.company_name) {
+    company.company_name = data.company_name;
+  }
+
+  if (data.contact) {
+    if (data.contact.email) {
+      if (data.contact.email) {
+        company.contact.email = data.contact.email;
+      }
+    }
+
+    if (data.contact.phone && data.contact.phone.length) {
+      const oldPhoneNumbers = company.contact.phone;
+      const newPhoneNumbers = new Set([
+        ...oldPhoneNumbers,
+        ...data.contact.phone,
+      ]);
+
+      company.contact.phone = [...newPhoneNumbers];
+    }
+    if (data.contact.address) {
+      if (data.contact.address) {
+        if (data.contact.address.address_text) {
+          company.contact.address.address_text =
+            data.contact.address.address_text;
+        }
+
+        if (data.contact.address.country) {
+          company.contact.address.country = data.contact.address.country;
+        }
+
+        if (data.contact.address.city) {
+          company.contact.address.city = data.contact.address.city;
+        }
+
+        if (data.contact.address.postal_code) {
+          company.contact.address.postal_code =
+            data.contact.address.postal_code;
+        }
+
+        if (data.contact.address.state) {
+          company.contact.address.state = data.contact.address.state;
+        }
+      }
+    }
+  }
+
+  // update company profile
+  await company.save({ validateBeforeSave: true });
+
+  return company;
+};
+
+export function calculateEstimatedDeliveryTime(
+  acceptedAt: Date,
+  totalDurationSeconds: number
+): Date {
+  const acceptedAtTime = acceptedAt.getTime(); // Get time in milliseconds
+
+  const estimatedDeliveryTime = new Date(
+    acceptedAtTime + totalDurationSeconds * 1000
+  ); // Convert duration to milliseconds and add
+
+  return estimatedDeliveryTime;
+}
+
+export const getMultiPointsTravelTimes = async ({
+  riderLocation,
+  pickupLocation,
+  dropoffLocation,
+}: {
+  riderLocation: Location;
+  pickupLocation: Location;
+  dropoffLocation: Location;
+}) => {
+  const origins = `${riderLocation.lat},${riderLocation.lng}|${pickupLocation.lat},${pickupLocation.lng}`;
+  const destinations = `${pickupLocation.lat},${pickupLocation.lng}|${dropoffLocation.lat},${dropoffLocation.lng}`;
+
+  const url = `https://maps.googleapis.com/maps/api/distancematrix/json?units=metric&origins=${origins}&destinations=${destinations}&key=${envs.googleMapsApiKey}`;
+
+  try {
+    const response = await axios.get(url);
+    const data = response.data;
+
+    if (data.status !== "OK")
+      sendError.BadRequestError(data?.error_message, data);
+
+    // Extract and calculate travel times
+    const riderToPickupDuration = data.rows[0].elements[0].duration.value; // in seconds
+    const pickupToDropoffDuration = data.rows[1].elements[1].duration.value; // in seconds
+
+    const totalDuration = riderToPickupDuration + pickupToDropoffDuration;
+
+    return {
+      riderToPickup: {
+        text: data?.rows[0]?.elements[0]?.duration?.text?.replace(
+          "min",
+          "minutes"
+        ) as string,
+        /** Value is in `seconds` */
+        value: riderToPickupDuration as number,
+      },
+      pickupToDropoff: {
+        text: data?.rows[1]?.elements[1]?.duration?.text?.replace(
+          "min",
+          "minutes"
+        ) as string,
+        /** Value is in `seconds` */
+        value: pickupToDropoffDuration as number,
+      },
+      totalDuration: {
+        text: `${Math.ceil(totalDuration / 60)} minutes` as string,
+        /** Value is in `seconds` */
+        value: Math.ceil(totalDuration) as number,
+      },
+    };
+  } catch (error) {
+    const status = error?.data?.status;
+
+    if (status === "ZERO_RESULTS")
+      sendError.BadRequestError(
+        "Unsupported geo-coordinates. Please enter a valid location."
+      );
+
+    if (status === "REQUEST_DENIED")
+      sendError.unauthorizationError(error?.message);
+
+    sendError.serverError(error?.message);
+  }
+};
+
+/** Converts a `string` or `number` or `ObjectId` or `ObjectIdLike` into an **ObjectId Type** */
+export const makeObjectId = (inputId: string) => new Types.ObjectId(inputId);
+
+export const initiateFlwPayment = async (
+  payload: PaymentInitializationPayload
+) => {
+  try {
+    const { data } = await axios.post<PaymentInitializationResponse>(
+      "https://api.flutterwave.com/v3/payments",
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${envs.flwSecKey}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return data.data.link;
+  } catch (error) {
+    console.log("error", error);
+    sendError.badGatewayError("An error occurred");
+  }
+};
+
+export const verifyFlwPayment = async (id: string) => {
+  try {
+    const { data } = await axios.get<PaymentVerificationResponse>(
+      `https://api.flutterwave.com/v3/transactions/${id}/verify`,
+      {
+        headers: {
+          Authorization: `Bearer ${envs.flwSecKey}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return data;
+  } catch (error) {
+    sendError.badGatewayError("An error occurred");
+  }
+};
+
+// // Example usage
+// (async () => {
+//   try {
+//     const travelTimes = await getMultiPointsTravelTimes({
+//       riderLocation: { lat: 40.73061, lng: -73.935242 }, // Example coordinates
+//       pickupLocation: { lat: 40.749825, lng: -73.987963 },
+//       dropoffLocation: { lat: 40.712776, lng: -74.005974 },
+//     });
+
+//     console.log(
+//       "arrival time: ",
+//       calculateEstimatedDeliveryTime(
+//         new Date(Date.now()),
+//         travelTimes.totalDuration.value
+//       ).toTimeString()
+//     );
+//   } catch (error) {
+//     console.error("Error:", error);
+//   }
+// })();
+
+/**
+ * @param lng
+ * @param lat
+ * @param type
+ * @returns  *{ type, coordinates: [ lng, lat ] }*
+ */
+export const makeLocCoords = (lng: number, lat: number, type = "Point") => {
+  return { type, coordinates: [lng, lat] };
+};
+
+export function reject() {
+  sendError.unauthorizationError(
+    "Sorry, we could not find that user in our records."
+  );
+}

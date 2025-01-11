@@ -8,7 +8,7 @@ import { controller } from "../controller";
 export default (router: Router) => {
   router.get("/app-lists", controller.getAppList);
 
-  router.use(authenticator, validateRoles(["super admin", "editor"]));
+  router.use(authenticator, validateRoles(["x-admin", "editor"]));
 
   router
     .route("/app-lists/cr")

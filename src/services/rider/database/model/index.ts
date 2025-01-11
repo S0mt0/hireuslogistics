@@ -1,18 +1,73 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import { IRider, IRiderModel } from "..";
 
 import {
+  generateId,
   getRandomNumbers,
   identityTypes,
   transformSchema,
 } from "../../../../library";
 import { envs, timeIn } from "../../../../config";
+import { IAddress, Virtuals } from "../../../../types";
 
-const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
+const AddressSchema = new mongoose.Schema<Omit<IAddress, "addressId">>(
+  {
+    location: {
+      type: { type: String, default: "Point" },
+      coordinates: {
+        type: [Number],
+        default: function () {
+          return [this.longitude, this.latitude] as number[];
+        },
+      },
+    },
+
+    longitude: {
+      type: Number,
+      required: [true, "Longitude is required"],
+    },
+
+    latitude: {
+      type: Number,
+      required: [true, "Latitude is required"],
+    },
+
+    address_text: {
+      type: String,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      trim: true,
+      required: [true, "Country is required"],
+    },
+
+    state: {
+      type: String,
+      required: [true, "State is required"],
+
+      trim: true,
+    },
+  },
+  {
+    _id: false,
+    toObject: transformSchema(["location"]),
+    toJSON: transformSchema(["location"]),
+  }
+);
+
+AddressSchema.pre("save", function () {
+  if (this.isModified(["longitude", "latitude"])) {
+    this.location.coordinates = [this.longitude, this.latitude];
+  }
+});
+
+const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
   {
     first_name: {
       type: String,
@@ -24,40 +79,32 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       required: [true, "Last name is required"],
     },
 
-    contact: {
-      email: {
-        type: String,
-        required: [true, "Email address is required"],
-        trim: true,
-        unique: true,
-        validate: [isEmail, "`{VALUE}` is not a valid email"],
-      },
-
-      phone: {
-        type: String,
-        required: true,
-      },
-
-      address: {
-        country: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-
-        state: { type: String, required: true, trim: true },
-
-        city: { type: String, required: true, trim: true },
-
-        postal_code: { type: String, required: true, trim: true },
-
-        name: String,
-      },
+    email: {
+      type: String,
+      required: [true, "Email address is required"],
+      trim: true,
+      unique: true,
+      validate: [isEmail, "`{VALUE}` is not a valid email"],
     },
+
+    phone: {
+      type: String,
+      required: true,
+    },
+
+    address: {
+      type: AddressSchema,
+      required: false,
+      default: null,
+    },
+
+    defaultAddress: { type: Boolean, default: true },
 
     avatarUrl: {
       type: String,
       trim: true,
+      default:
+        "https://media.istockphoto.com/id/1367110430/photo/delivery-man-backpack-using-motorcycles-copy-space-for-text.jpg?s=612x612&w=0&k=20&c=MFCH3i8p1UixPJq_LxUqnSi2bUdlPiqbZXuym92b8tI=",
     },
 
     verified_email: {
@@ -70,12 +117,6 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       required: [true, "Password is required"],
     },
 
-    username: {
-      type: String,
-      required: [true, "Username is required"],
-      unique: true,
-    },
-
     plate_number: {
       type: String,
       required: [true, "Plate number is required"],
@@ -85,64 +126,59 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
       {
         type: { type: String, required: true, enum: identityTypes },
 
-        url: {
+        idUrl: {
           type: String,
           required: true,
         },
       },
     ],
 
-    guarantor: [
-      {
-        name: {
-          type: String,
-          required: [true, "Name of guarantor is required"],
-        },
-        phone: {
-          type: String,
-          required: [true, "Phone number of guarantor is required"],
-        },
-        address: String,
+    guarantor: {
+      name: {
+        type: String,
+        required: [true, "Name of guarantor is required"],
       },
-    ],
+      phone: {
+        type: String,
+        required: [true, "Phone number of guarantor is required"],
+      },
+      address_text: String,
+    },
 
     bike_brand: {
       type: String,
       required: [true, "Bike brand is required"],
     },
 
-    company_id_number: {
-      type: String,
-      required: [true, "Company ID number is required"],
-    },
-
     presence: {
       type: String,
-      default: "offline",
+      enum: ["offline", "online"],
+      default: "online",
     },
 
-    company: { type: mongoose.Schema.Types.ObjectId, ref: "Company" },
-
-    shipment_history: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Shipment",
+    company: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      autopopulate: {
+        select: "company_name contact.email",
       },
-    ],
+    },
 
-    reviews: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Review",
-      },
-    ],
+    defaultCount: {
+      type: Number,
+      default: 0,
+      max: 3,
+    },
 
-    reports: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Report",
-      },
-    ],
+    suspendedAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
+
+    unsuspendAt: {
+      type: Date,
+      validate: [isDate, "Invalid Date"],
+    },
 
     account_type: {
       type: String,
@@ -151,10 +187,17 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     roles: {
       type: [String],
-      default: ["user"],
+      default: ["rider"],
     },
 
     company_id: String,
+
+    referrer: String,
+
+    rider_id: {
+      type: String,
+      default: generateId(6),
+    },
 
     engaged: {
       type: Boolean,
@@ -168,26 +211,53 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel>(
 
     status: {
       type: String,
+      enum: ["active", "suspended"],
       default: "active",
     },
 
     bio: { type: String, trim: true, minlength: 10, maxlength: 400 },
 
-    analytics: {
-      total_income: Number,
-      total_shipments: Number,
+    last_notified: {
+      type: Date,
+      default: null,
     },
+
+    notification_count: { type: Number, default: 0 },
+
+    outstanding_commision: { type: Number, default: 0 },
+
+    gender: { type: String, enum: ["male", "female"] },
   },
 
   {
     timestamps: true,
-    toObject: transformSchema(["verified_email", "password", "account_type"]),
-    toJSON: transformSchema(["verified_email", "password", "account_type"]),
+    toObject: transformSchema([
+      "verified_email",
+      "password",
+      "account_type",
+      "defaultCount",
+      "suspendedAt",
+      "unsuspendAt",
+      "last_notified",
+      "notification_count",
+    ]),
+    toJSON: transformSchema([
+      "verified_email",
+      "password",
+      "account_type",
+      "defaultCount",
+      "suspendedAt",
+      "unsuspendAt",
+      "last_notified",
+      "notification_count",
+    ]),
   }
 );
 
 // plugin
 riderSchema.plugin(require("mongoose-autopopulate"));
+
+riderSchema.index({ "address.location": "2dsphere", presence: 1 });
 
 // virtuals
 riderSchema.virtual("fullName").get(function () {
@@ -203,7 +273,7 @@ riderSchema.pre("save", async function (next) {
 
 // Schema statics
 riderSchema.statics.findByEmail = async function (email) {
-  return await this.findOne({ contact: { email } });
+  return await this.findOne({ email });
 };
 
 riderSchema.statics.findAllByStatus = async function (status) {
@@ -222,7 +292,7 @@ riderSchema.methods.createAccessToken = function (
     { userId: this._id, roles: this.roles, account_type: this.account_type },
     envs.jwtSecret,
     {
-      expiresIn: expiresAt || timeIn.days[3],
+      expiresIn: `${expiresAt || timeIn.days[3]}`,
     }
   );
 };
@@ -231,17 +301,16 @@ riderSchema.methods.createResetPasswordToken = function (
   length?: number,
   exp?: number
 ) {
-  const { code, expiresAt } = getRandomNumbers(length, exp);
+  const { code } = getRandomNumbers(length);
 
   const data = {
     code,
-    expiresAt,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: expiresAt || timeIn.hours[1],
+    expiresIn: `${exp || timeIn.hours[1]}`,
   });
 
   return { ...data, token };
@@ -251,16 +320,16 @@ riderSchema.methods.createEmailVerificationToken = function (
   length?: number,
   exp?: number
 ) {
-  const { code } = getRandomNumbers(length);
+  const { code } = getRandomNumbers(length, exp);
 
   const data = {
     code,
-    email: this.contact.email,
+    email: this.email,
     account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: exp || timeIn.hours[1],
+    expiresIn: `${exp || timeIn.hours[1]}`,
   });
 
   return { ...data, token };

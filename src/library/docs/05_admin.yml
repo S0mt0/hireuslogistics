@@ -1,0 +1,298 @@
+paths:
+  /api/v1/auth/a/sign-up:
+    post:
+      tags:
+        - Admin
+      description: Handles signup requests for `admin`, and `agent` accounts.
+      summary: Register new account
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/signUpAdminAdmin"
+      responses:
+        "201":
+          description: Registration successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "409":
+          description: Account with provided detail already exists
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/verify-email:
+    post:
+      tags:
+        - Admin
+      description: Verifies email after sign up.
+      summary: Email Verification
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/verifyEmailAdminAdmin"
+      responses:
+        "200":
+          description: Email verified  successfully
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation or code was not a match
+        "404":
+          description: User was not found
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/email/resend-code:
+    get:
+      tags:
+        - Admin
+      summary: Resends email verification code
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Email verification code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "403":
+          description: Unauthorized
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/login:
+    post:
+      tags:
+        - Admin
+      summary: User Login
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/logInAdminAdmin"
+
+      responses:
+        "200":
+          description: Login successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "403":
+          description: Unauthorized access [invalid email or password]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/forgot-password:
+    post:
+      tags:
+        - Admin
+      description: Handles forgot password request
+      summary: Forgot Password
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/forgotPasswordAdmin"
+
+      responses:
+        "200":
+          description: Password reset code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/password/resend-code:
+    get:
+      tags:
+        - Admin
+      description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
+      summary: Resends password reset code
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Password reset code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "403":
+          description: Unauthorized
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/verify-password-reset-code:
+    post:
+      tags:
+        - Admin
+      description: Handles verification of password reset code
+      summary: Verifies password reset code
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/verifyPasswordResetCodeAdmin"
+      responses:
+        "200":
+          description: Verification successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation or code was not a match
+        "404":
+          description: User was not found
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/auth/a/reset-password:
+    put:
+      tags:
+        - Admin
+      description: Handles resetting password after is was forgotten
+      summary: Resets forgotten password
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/resetPasswordAdmin"
+
+      responses:
+        "200":
+          description: Password reset successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "404":
+          description: User was not found
+        "403":
+          description: Unauthorized
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  signUpAdmin:
+    type: object
+    properties:
+      first_name:
+        type: string
+        default: John
+      last_name:
+        type: string
+        default: Doe
+      email:
+        type: string
+        format: email
+        default: example@email.com
+      phone:
+        type: array
+        items:
+          type: string
+        default: ["08148696119"]
+      password:
+        type: string
+        default: Password123!
+  logInAdmin:
+    type: object
+    properties:
+      email:
+        type: string
+        required: true
+      password:
+        type: string
+        required: true
+
+  resetPasswordAdmin:
+    type: object
+    properties:
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  forgotPasswordAdmin:
+    type: object
+    properties:
+      email:
+        type: string
+        required: true
+
+  verifyEmailAdmin:
+    type: object
+    properties:
+      verification_code:
+        type: string
+        required: true
+
+  verifyPasswordResetCodeAdmin:
+    type: object
+    properties:
+      password_reset_code:
+        type: string
+        required: true

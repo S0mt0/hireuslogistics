@@ -1,10 +1,11 @@
-import { Document, HydratedDocument, Model } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 import {
   Business,
   AccountTypes,
   TUserRoles,
   IAddress,
+  Virtuals,
 } from "../../../../types";
 import { ProductDoc } from "../../../product/database/interface";
 
@@ -36,6 +37,18 @@ export interface IUser {
   /** User's login password */
   password: string;
 
+  /** User account status */
+  status: "suspended" | "active";
+
+  /** When user account gets suspended */
+  suspendedAt: Date | null;
+
+  /** Date when a user account should resume from suspension */
+  unsuspendAt: Date | null;
+
+  /** Warning counts after a user faults */
+  defaultCount: number;
+
   /** Account type */
   account_type: Omit<AccountTypes, "company" | "rider">;
 
@@ -48,7 +61,10 @@ export interface IUser {
   /** Refferer of user */
   referrer: string;
 
-  /** Array of addresses associated with a user account user */
+  /** Unique code used to invite other users. This code will be associated to each user */
+  referrer_code: string;
+
+  /** Array of addresses associated with a user */
   addresses: IAddress[];
 
   /** Name of business */
@@ -68,11 +84,15 @@ export interface IUser {
 
   /** Status checking terms and conditions of service */
   terms_of_service: boolean;
-}
 
-export interface Virtuals {
-  /** ( *virtual* ) Full name retrieved by concatinating `first_name` and `last_name` */
-  fullName: string;
+  subscription: {
+    subscriptionId: string;
+    plan: "monthly" | "annual";
+    subscribedAt: Date | null;
+    expiresAt: Date | null;
+    active: boolean;
+    discount: string;
+  } | null;
 }
 
 /** Interface describing custom methods associated with the `User` model */
@@ -110,6 +130,9 @@ export interface IUserMethods {
     email: string;
     account_type: Omit<AccountTypes, "company" | "rider">;
   };
+
+  /** Check for user's subscription status and updates accordingly if it's due */
+  _updateSubscriptionStatus: () => Promise<void>;
 }
 
 /** Interface describing the `User` model

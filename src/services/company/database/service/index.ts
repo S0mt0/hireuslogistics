@@ -1,14 +1,16 @@
+import { Rider } from "../../../../services/rider/database";
 import { sendError } from "../../../../library";
-import { ICompanyModel } from "../interface";
+import { ICompany, ICompanyModel } from "../interface";
 import { CompanyAccount } from "../model";
+import { CustomGenericDocument } from "types";
+import { PipelineStage } from "mongoose";
 
-/**
- * Company account service.
- */
+/** Company account service. */
 export class CompanyAccService {
   public db = "Company";
 
   private companyAccModel: ICompanyModel;
+  private rider = Rider;
 
   constructor() {
     this.companyAccModel = CompanyAccount;
@@ -60,8 +62,7 @@ export class CompanyAccService {
   /**
    * @note Authentication is the process of *verifying* the **identity** of the client making a request to the server. This `function` therefore is for validating the provided `data` against the database.
    * @param data *{ email, password }*
-   * @returns Company account Document
-   */
+   * @returns Company account Document */
   public async authenticate({
     email,
     password,
@@ -146,6 +147,96 @@ export class CompanyAccService {
 
     return foundUser;
   };
+
+  public async getRider(riderId: string) {
+    const rider = await this.rider.findById(riderId);
+
+    if (!rider)
+      sendError.notfoundError("We did not find that rider in our records.");
+
+    return rider;
+  }
+
+  public async getRiders({
+    company,
+    query,
+  }: {
+    company: CustomGenericDocument<ICompany>;
+    query?: Record<string, any>;
+  }) {
+    const { sort, status } = query;
+
+    if (query?.page < 1 || query?.limit < 1)
+      sendError.BadRequestError(
+        "'limit' or 'page' query params must be positive numbers"
+      );
+
+    // pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    let queryObject: Record<string, any> = {
+      company: company._id,
+      company_id: company.company_id,
+    };
+
+    if (status) {
+      queryObject = { ...queryObject, status };
+    }
+
+    let sortObject: Record<string, any> = { createdAt: -1 };
+
+    if (sort) {
+      const sortList = sort.split(",") as string[];
+
+      sortList.forEach((val) => {
+        const order = val.trim().startsWith("-") ? -1 : 1;
+        const field = val.trim().startsWith("-")
+          ? val.trim().substring(1)
+          : val.trim();
+        sortObject[field] = order;
+      });
+    }
+
+    const pipeline: PipelineStage[] = [
+      {
+        $match: queryObject,
+      },
+      { $skip: skip },
+      { $limit: limit },
+      { $sort: sortObject },
+
+      {
+        $project: {
+          _id: 1,
+          first_name: 1,
+          last_name: 1,
+          email: 1,
+          avatarUrl: 1,
+          bike_brand: 1,
+          plate_number: 1,
+          status: 1,
+        },
+      },
+    ];
+
+    const riders = await this.rider.aggregate(pipeline);
+
+    return riders;
+  }
+
+  public async updateRiderStatus(riderId: string, suspended: boolean = false) {
+    const rider = await this.rider.findById(riderId);
+
+    if (!rider)
+      sendError.notfoundError("We did not find that rider in our records.");
+
+    rider.status = suspended === true ? "suspended" : "active";
+    await rider.save();
+
+    return rider;
+  }
 }
 
 /**

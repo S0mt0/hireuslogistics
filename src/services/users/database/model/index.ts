@@ -1,17 +1,83 @@
 import mongoose from "mongoose";
-import { isEmail } from "validator";
+import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-import { IUser, IUserModel, Virtuals } from "../../database/interface";
+import { IUser, IUserMethods, IUserModel } from "../../database/interface";
 
 import {
   business_category,
+  generateId,
   getRandomNumbers,
   isModelRegistered,
   transformSchema,
 } from "../../../../library";
-import { envs, timeIn } from "../../../../config";
+import {
+  envs,
+  PROFILE_IMGS_COLLECTIONS_LIST,
+  PROFILE_IMGS_NAME_LIST,
+  timeIn,
+} from "../../../../config";
+import { IAddress, Virtuals } from "../../../../types";
+
+const AddressSchema = new mongoose.Schema<IAddress>(
+  {
+    addressId: {
+      type: String,
+      required: true,
+      unique: true,
+      default: generateId(8),
+    },
+
+    location: {
+      type: { type: String, default: "Point" },
+      coordinates: {
+        type: [Number],
+        default: function () {
+          return [this.longitude, this.latitude] as number[];
+        },
+      },
+    },
+
+    longitude: {
+      type: Number,
+      required: [true, "Longitude is required"],
+    },
+
+    latitude: {
+      type: Number,
+      required: [true, "Latitude is required"],
+    },
+
+    address_text: {
+      type: String,
+      trim: true,
+    },
+
+    country: {
+      type: String,
+      trim: true,
+      required: [true, "Country is required"],
+    },
+
+    state: {
+      type: String,
+      required: [true, "State is required"],
+      trim: true,
+    },
+  },
+  {
+    _id: false,
+    toObject: transformSchema(["location"]),
+    toJSON: transformSchema(["location"]),
+  }
+);
+
+AddressSchema.pre("save", function () {
+  if (this.isModified(["longitude", "latitude"])) {
+    this.location.coordinates = [this.longitude, this.latitude];
+  }
+});
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
@@ -30,21 +96,25 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       required: [true, "Email address is required"],
       trim: true,
       unique: true,
-      validate: {
-        validator: function (email: string) {
-          return isEmail(email);
-        },
-
-        message: (props) => `${props.value} is not a valid email!`,
-      },
+      validate: [isEmail, "`{VALUE}` is not a valid email!"],
     },
+
+    referrer_code: {
+      type: String,
+      unique: true,
+      default: generateId(8),
+    },
+
+    suspendedAt: Date,
+
+    unsuspendAt: Date,
 
     phone: [String],
 
     avatarUrl: {
       type: String,
-      default:
-        "https://cdn.pixabay.com/photo/2018/11/13/22/01/avatar-3814081_960_720.png",
+      default: () =>
+        `https://api.dicebear.com/6.x/${PROFILE_IMGS_COLLECTIONS_LIST[Math.floor(Math.random() * PROFILE_IMGS_COLLECTIONS_LIST?.length)]}/svg?seed=${PROFILE_IMGS_NAME_LIST[Math.floor(Math.random() * PROFILE_IMGS_NAME_LIST?.length)]}`,
     },
 
     verified_email: {
@@ -95,9 +165,17 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     referrer: String,
 
+    defaultCount: { type: Number, default: 0, max: 3 },
+
+    status: {
+      type: String,
+      enum: ["active", "suspended"],
+      default: "active",
+    },
+
     account_type: {
       type: String,
-      enum: ["admin", "personal", "vendor"],
+      enum: ["admin", "personal", "vendor", "agent"],
       required: true,
     },
 
@@ -113,58 +191,42 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       default: false,
     },
 
-    addresses: [
-      {
-        addressId: {
-          type: String,
-          required: true,
-        },
-
-        location: {
-          type: { type: String, default: "Point" },
-          coordinates: { type: [Number], required: true },
-        },
-
-        longitude: {
-          type: Number,
-          required: [true, "Longitude is required"],
-        },
-
-        latitude: {
-          type: Number,
-          required: [true, "Latitude is required"],
-        },
-
-        address_text: {
-          type: String,
-          trim: true,
-        },
-
-        country: {
-          type: String,
-          trim: true,
-          required: [true, "Country is required"],
-        },
-
-        state: {
-          type: String,
-          required: [true, "State of residence is required"],
-          trim: true,
-        },
-      },
-    ],
+    addresses: [AddressSchema],
 
     products: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Product",
-        autopopulate: isModelRegistered("Product"),
+        autopopulate: function () {
+          if (isModelRegistered("Product")) {
+            return { select: "name description coverPhotoUrl" };
+          } else {
+            return false;
+          }
+        },
       },
     ],
 
     bio: { type: String, trim: true, minlength: 5, maxlength: 400 },
 
     refresh_token: String,
+
+    subscription: {
+      subscriptionId: String,
+
+      plan: {
+        type: String,
+        enum: ["monthly", "annual"],
+      },
+
+      subscribedAt: { type: Date, default: null },
+
+      expiresAt: { type: Date, default: null },
+
+      active: { type: Boolean, default: false },
+
+      discount: String,
+    },
   },
 
   {
@@ -174,12 +236,18 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
       "password",
       "terms_of_service",
       "refresh_token",
+      "defaultCount",
+      "suspendedAt",
+      "unsuspendAt",
     ]),
     toJSON: transformSchema([
       "verified_email",
       "password",
       "terms_of_service",
       "refresh_token",
+      "defaultCount",
+      "suspendedAt",
+      "unsuspendAt",
     ]),
   }
 );
@@ -200,6 +268,21 @@ userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
   this.password = await bcrypt.hash(this.password, 10);
+});
+
+// Middleware to update subscription status after finding documents
+const updateSubscriptionStatus = async function (doc: IUser & IUserMethods) {
+  if (doc) {
+    await doc._updateSubscriptionStatus();
+  }
+};
+
+userSchema.post("findOne", updateSubscriptionStatus);
+userSchema.post("find", function (docs) {
+  docs.forEach(updateSubscriptionStatus);
+});
+userSchema.post("save", async function (doc) {
+  await updateSubscriptionStatus(doc as any);
 });
 
 // Schema statics
@@ -232,17 +315,16 @@ userSchema.methods.createResetPasswordToken = function (
   length?: number,
   exp?: number
 ) {
-  const { code, expiresAt } = getRandomNumbers(length, exp);
+  const { code } = getRandomNumbers(length);
 
   const data = {
     code,
-    expiresAt,
     email: this.email,
     account_type: this.account_type,
   };
 
   const token = jwt.sign(data, envs.jwtSecret, {
-    expiresIn: `${expiresAt || timeIn.minutes[15]}`,
+    expiresIn: `${exp || timeIn.minutes[15]}`,
   });
 
   return { ...data, token };
@@ -265,6 +347,16 @@ userSchema.methods.createEmailVerificationToken = function (
   });
 
   return { ...data, token };
+};
+
+// Method to update subscription status
+userSchema.methods._updateSubscriptionStatus = function () {
+  if (this.subscription && this.subscription.expiresAt) {
+    const currentDate = new Date();
+    if (currentDate >= this.subscription.expiresAt) {
+      this.subscription = null;
+    }
+  }
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);

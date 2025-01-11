@@ -1,12 +1,14 @@
 import { Document, HydratedDocument, Model } from "mongoose";
 
-import { RiderDoc } from "../../../rider/database";
 import { Contact, AccountTypes, TUserRoles } from "../../../../types";
 
 /** Interface describing the `Company` schema */
 export interface ICompany {
   /** Name of company */
   company_name: string;
+
+  /** company id*/
+  company_id: string;
 
   /** Company's contact info */
   contact: Contact;
@@ -26,11 +28,19 @@ export interface ICompany {
   /** Activity status of company account */
   status: "suspended" | "active";
 
-  /** Array of `riders` registered under this company */
-  riders: RiderDoc[];
+  /** When user account gets suspended */
+  suspendedAt: Date | null;
+
+  /** Date when a user account should resume from suspension */
+  unsuspendAt: Date | null;
+
+  /** Warning counts after a company user faults */
+  defaultCount: number;
 
   /** Status checking agreement to terms of service */
   terms_of_service: boolean;
+
+  referrer: string;
 
   /** Account type */
   account_type: "company";

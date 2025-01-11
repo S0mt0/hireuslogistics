@@ -15,7 +15,7 @@ These instructions will guide you through setting up and running this project on
 
 To run this project locally, first clone the repository into your computer from your terminal using the command :
 
-```
+```text
 git clone git@github.com:HireUs-NG/HireusServicesapi.git
 ```
 
@@ -23,13 +23,13 @@ Next, install all the dependencies listed in the [`package.json`](package.json) 
 
 Using `npm` :
 
-```
+```text
 npm install
 ```
 
 or `yarn` :
 
-```
+```text
 yarn install
 ```
 
@@ -37,25 +37,25 @@ After installation of dependencies, go ahead and provide your own `environment` 
 
 _Run the project in **production** environment using the command :_
 
-```
+```text
 yarn start
 ```
 
 or
 
-```
+```text
 npm run start
 ```
 
 _And in **development** environment using :_
 
-```
+```text
 yarn dev
 ```
 
 or
 
-```
+```text
 npm run dev
 ```
 

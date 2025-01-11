@@ -35,28 +35,36 @@ export const SignUpDataSchema = Joi.object({
       then: Joi.required(),
     }),
 
-  phone: Joi.array()
-    .items(Joi.string().trim().min(10).max(15))
-    .when(account_type, {
-      is: Joi.string().valid(
-        accounts.PERSONAL,
-        accounts.VENDOR,
-        accounts.ADMIN
-      ),
-      then: Joi.required(),
-    }),
+  phone: Joi.alternatives().conditional(account_type, {
+    is: Joi.string().valid(accounts.RIDER),
+    then: Joi.string().trim().min(10).max(15).required(),
+    otherwise: Joi.array()
+      .items(Joi.string().trim().min(10).max(15))
+      .when(account_type, {
+        is: Joi.string().valid(
+          accounts.PERSONAL,
+          accounts.VENDOR,
+          accounts.ADMIN
+        ),
+        then: Joi.required(),
+      }),
+  }),
 
-  password: joiPassword
-    .string()
-    .min(6)
-    .minOfSpecialCharacters(1)
-    .minOfLowercase(1)
-    .minOfUppercase(1)
-    .minOfNumeric(1)
-    .noWhiteSpaces()
-    .onlyLatinCharacters()
-    .max(30)
-    .required(),
+  password: Joi.alternatives().conditional(account_type, {
+    is: Joi.string().valid(accounts.RIDER),
+    then: Joi.forbidden(), // Password is forbidden for 'rider'
+    otherwise: joiPassword
+      .string()
+      .min(6)
+      .minOfSpecialCharacters(1)
+      .minOfLowercase(1)
+      .minOfUppercase(1)
+      .minOfNumeric(1)
+      .noWhiteSpaces()
+      .onlyLatinCharacters()
+      .max(30)
+      .required(),
+  }),
 
   business_name: Joi.string().when(account_type, {
     is: accounts.VENDOR,
@@ -99,7 +107,26 @@ export const SignUpDataSchema = Joi.object({
   }),
 
   state_of_residence: Joi.string().when(account_type, {
-    is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR),
+    is: Joi.string().valid(accounts.PERSONAL, accounts.VENDOR, accounts.RIDER),
+    then: Joi.required(),
+  }),
+
+  plate_number: Joi.string().when(account_type, {
+    is: accounts.RIDER,
+    then: Joi.required(),
+  }),
+
+  bike_brand: Joi.string().when(account_type, {
+    is: accounts.RIDER,
+    then: Joi.required(),
+  }),
+
+  guarantor: Joi.object({
+    name: Joi.string().required(),
+    phone: Joi.string().min(10).max(15).required(),
+    address_text: Joi.string().required(),
+  }).when(account_type, {
+    is: accounts.RIDER,
     then: Joi.required(),
   }),
 
@@ -165,17 +192,3 @@ export const NewPasswordSchema = Joi.object({
 
   confirm_password: Joi.ref("new_password"),
 }).with("new_password", "confirm_password");
-
-/** Joi Validation Schema to create a new or update a user's address */
-export const UserAddressDataSchema = Joi.object({
-  location: Joi.object({
-    coordinates: Joi.array<number>().required(),
-  })
-    .unknown(true)
-    .required(),
-  country: Joi.string().required(),
-  state: Joi.string().required(),
-  name: Joi.string().trim(),
-  latitude: Joi.number().required(),
-  longitude: Joi.number().required(),
-}).required();

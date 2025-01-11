@@ -13,26 +13,30 @@ export const shipmentCosts = {
 };
 
 /** User roles object */
-export const UserRoles = {
-  SUPER_ADMIN: "super admin",
+export const userRoles = {
+  SUPER_ADMIN: "x-admin",
   ADMIN: "admin",
   EDITOR: "editor",
   MANAGER: "manager",
+  COMPANY: "company",
   MARKETER: "marketer",
   /** (CRO) Customer Relations Officer */
   CRO: "cro",
   USER: "user",
+  AGENT: "agent",
 };
 
 /** User roles list */
 export const userRolesList = [
-  "super admin",
+  "x-admin",
   "admin",
   "editor",
   "manager",
   "marketer",
   "cro",
   "user",
+  "company",
+  "agent",
 ];
 
 /** **Account Types** object */
@@ -48,10 +52,23 @@ export const accounts = {
 
   /** `vendor` account type */
   VENDOR: "vendor",
+
+  /** `rider` account type */
+  RIDER: "rider",
+
+  /** `agent` account type */
+  AGENT: "agent",
 };
 
 /** List of account types */
-export const accountsList = ["admin", "personal", "vendor", "company"];
+export const accountsList = [
+  "admin",
+  "personal",
+  "vendor",
+  "company",
+  "rider",
+  "agent",
+];
 
 /** Time in `minute`, ` hour` and `day` expressed in `milliseconds` */
 export const timeIn = {
@@ -65,3 +82,41 @@ export const timeIn = {
 
 /** string => `account_type` */
 export const account_type = "account_type";
+
+/** string => `HireUs Logistics` */
+export const APP_NAME = "HireUs Logistics";
+
+export const MAX_DEFAULT_COUNT = 3;
+
+export const SUBSCRIPTION_HASH = "hireus-logistics-vendor-subscription";
+
+export const RIDER_SHIPMENT_PROXIMITY = 5000;
+
+export const PROFILE_IMGS_NAME_LIST = [
+  "Garfield",
+  "Tinkerbell",
+  "Annie",
+  "Loki",
+  "Cleo",
+  "Angel",
+  "Bob",
+  "Mia",
+  "Coco",
+  "Gracie",
+  "Bear",
+  "Bella",
+  "Abby",
+  "Harley",
+  "Cali",
+  "Leo",
+  "Luna",
+  "Jack",
+  "Felix",
+  "Kiki",
+];
+
+export const PROFILE_IMGS_COLLECTIONS_LIST = [
+  "notionists-neutral",
+  "adventurer-neutral",
+  "fun-emoji",
+];

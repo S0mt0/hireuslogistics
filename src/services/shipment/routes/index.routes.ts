@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { authenticator, validate } from "../../../library";
+import { authenticator, validate, validateRoles } from "../../../library";
 import * as _ from "../validation-schema";
 import { controller } from "../controller";
 
@@ -11,20 +11,55 @@ export default (router: Router) => {
     .post(
       authenticator,
       validate(_.NewShipmentDataSchema),
+      validateRoles(["user", "admin", "x-admin"]),
       controller.createShipment
     )
-    .get(authenticator, controller.getAllShipment);
+    .get(
+      authenticator,
+      validateRoles(["user", "admin", "x-admin"]),
+      controller.getAllShipment
+    );
 
   router
     .route("/shipment/:shipmentId")
-    .patch(authenticator, controller.updateShipment)
-    .get(authenticator, controller.getSingleShipment)
-    .delete(authenticator, controller.deleteShipment);
+    .patch(
+      authenticator,
+      validateRoles(["user", "admin", "x-admin"]),
+      controller.updateShipment
+    )
+    .get(
+      authenticator,
+      validateRoles(["user", "admin", "x-admin"]),
+      controller.getSingleShipment
+    )
+    .delete(
+      authenticator,
+      validateRoles(["user", "admin", "x-admin"]),
+      controller.deleteShipment
+    );
 
   router.post(
     "/shipment/:shipmentId/review",
     authenticator,
     validate(_.ReviewShipmentSchema),
+    validateRoles(["user", "admin", "x-admin"]),
     controller.reviewShipment
+  );
+
+  // cancel a shipment
+  router.post(
+    "/shipment/:shipmentId/cancel",
+    authenticator,
+    validate(_.CancellationReasonSchema),
+    validateRoles(["user", "admin", "x-admin"]),
+    controller.cancelShipment
+  );
+
+  // After a shipment gets cancelled for any reason, it is considered archived, therefore inactive. However, a user can choose to continue with the shipment instead of creating an entirely new one. For this purpose, hence the route
+  router.get(
+    "/shipment/:shipmentId/resume",
+    authenticator,
+    validateRoles(["user", "admin", "x-admin"]),
+    controller.resumeShipment
   );
 };

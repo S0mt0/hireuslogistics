@@ -1,18 +1,20 @@
-import { Document, HydratedDocument, Model, ObjectId } from "mongoose";
+import { Document, HydratedDocument, Model, Types } from "mongoose";
 
 /** Interface describing the `Review` schema */
 export interface IReview {
   /** star rating  */
   rating: number;
 
+  riderId: Types.ObjectId;
+
   /** description or message of review */
   description: string;
 
   /** user who made the review */
-  reviewedBy: ObjectId;
+  reviewedBy: Types.ObjectId;
 
   /** shipment that was reviewed */
-  shipmentId: ObjectId;
+  shipmentId: Types.ObjectId;
 }
 
 /** Interface describing the `Review` model
