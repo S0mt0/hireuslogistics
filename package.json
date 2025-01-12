@@ -49,7 +49,7 @@
     "nodemailer": "^6.9.7",
     "nodemailer-express-handlebars": "^6.1.2",
     "nodemailer-html-to-text": "^3.2.0",
-    "short-unique-id": "^5.0.3",
+    "short-unique-id": "^5.2.0",
     "slack-notify": "^2.0.7",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.0",
