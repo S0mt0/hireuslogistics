@@ -25,9 +25,8 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     addressId: {
       type: String,
       required: true,
-      unique: true,
-      // default: generateId(8),
-      default: "ddffdd"
+      // unique: true,
+      default: generateId(8),
     },
 
     location: {
@@ -102,9 +101,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     referrer_code: {
       type: String,
-      unique: true,
-      // default: generateId(8),
-      default: "ccddcc"
+      // unique: true,
+      default: generateId(8),
     },
 
     suspendedAt: Date,

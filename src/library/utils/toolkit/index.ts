@@ -237,10 +237,9 @@ export const generateMinutes = (): TimeInMilliseconds<Minutes> => {
 
 /** Generates unique `uuid` with default length of 10 */
 export const generateId = (length: number = 10) => {
-  // const { randomUUID } = new ShortUniqueId();
-  const uid = new ShortUniqueId();
+  const { randomUUID } = new ShortUniqueId();
 
-  return uid.rnd(length);
+  return randomUUID(length);
 };
 
 /** Checks if a mongoose model is registered. This is especially useful before `populate` is used for a path on a model */
