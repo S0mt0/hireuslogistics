@@ -25,8 +25,8 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     addressId: {
       type: String,
       required: true,
-      // unique: true,
-      default: "hghggtty"
+      unique: true,
+      default: generateId(),
     },
 
     location: {
