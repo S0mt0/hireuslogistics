@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { v4 as uuidv4 } from 'uuid';
 
 import { ITransaction } from "../types/models/transactions";
 import { generateId, transformSchema } from "../library";
@@ -8,7 +9,7 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
     transaction_id: {
       type: String,
       unique: true,
-      default: generateId(6),
+      default: uuidv4(),
     },
 
     ref: {
