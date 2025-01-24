@@ -8,7 +8,7 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
     transaction_id: {
       type: String,
       unique: true,
-      default: generateId(6),
+      default: () => generateId(6),
     },
 
     ref: {
