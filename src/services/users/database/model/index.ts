@@ -25,8 +25,13 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     addressId: {
       type: String,
       required: true,
+<<<<<<< HEAD
       // unique: true,
       default: "hghggtty",
+=======
+      unique: true,
+      default: generateId(),
+>>>>>>> origin/main
     },
 
     location: {
@@ -193,8 +198,11 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     addresses: [AddressSchema],
 
+<<<<<<< HEAD
     promoCode: String,
 
+=======
+>>>>>>> origin/main
     products: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -332,7 +340,10 @@ userSchema.methods.createResetPasswordToken = function (
   return { ...data, token };
 };
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 userSchema.methods.createEmailVerificationToken = function (
   length?: number,
   exp?: number

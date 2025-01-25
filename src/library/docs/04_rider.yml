@@ -450,6 +450,7 @@ paths:
           description: Rider was not found
         "500":
           description: An unexpected error occurred
+<<<<<<< HEAD
   
   /api/v1/r/get-nearby-riders:
     get:
@@ -491,6 +492,8 @@ paths:
           description: Rider was not found
         "500":
           description: An unexpected error occurred
+=======
+>>>>>>> origin/main
 
   /api/v1/r/shipments/history:
     get:

@@ -237,6 +237,7 @@ export class CompanyAccService {
 
     return rider;
   }
+<<<<<<< HEAD
 
   /**
    * Fetch all companies and their registered riders.
@@ -303,6 +304,8 @@ export class CompanyAccService {
 
     return await this.companyAccModel.aggregate(pipeline);
   }
+=======
+>>>>>>> origin/main
 }
 
 /**

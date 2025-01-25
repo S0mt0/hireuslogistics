@@ -18,8 +18,12 @@ import { IReportModel } from "../../../report/database/interface";
 import { Shipment } from "../../../shipment/database/model";
 import { IShipmentModel } from "../../../shipment/database/interface";
 import { CustomGenericDocument } from "../../../../types";
+<<<<<<< HEAD
 import { RIDER_SHIPMENT_PROXIMITY, USER_PROXIMITY } from "../../../../config";
 import { IUser } from "services/users/database/interface";
+=======
+import { RIDER_SHIPMENT_PROXIMITY } from "../../../../config";
+>>>>>>> origin/main
 
 /** Rider service class. */
 export class RiderService {
@@ -314,6 +318,7 @@ export class RiderService {
     return { shipments, page };
   };
 
+<<<<<<< HEAD
   /**
    * Finds nearby riders based on user location or fallback to query coordinates
    * @param query User query parameters (with lat, lng, radius)
@@ -422,6 +427,8 @@ export class RiderService {
     return { riders, page };
   }
 
+=======
+>>>>>>> origin/main
   public acceptShipment = async ({
     rider,
     shipmentId,

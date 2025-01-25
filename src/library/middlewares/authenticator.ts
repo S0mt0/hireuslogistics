@@ -13,7 +13,10 @@ import { User } from "../../services/users/database";
 import { Rider } from "../../services/rider/database";
 import { CompanyAccount } from "../../services/company/database";
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 /**
  * Verify if user has correct access to resources that they try to access.
  *

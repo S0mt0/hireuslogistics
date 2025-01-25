@@ -83,7 +83,11 @@ export const ProfileAvatarSchema = Joi.object({
   }).unknown(true),
 });
 
+<<<<<<< HEAD
 /** Joi Validation Schema to create a new */
+=======
+/** Joi Validation Schema to create a new or update a user's address */
+>>>>>>> origin/main
 export const UserAddressSchema = Joi.object({
   country: Joi.string().required(),
   state: Joi.string().required(),
@@ -92,7 +96,11 @@ export const UserAddressSchema = Joi.object({
   longitude: Joi.number().required(),
 }).required();
 
+<<<<<<< HEAD
 /** Joi Validation Schema update a user's address */
+=======
+/** Joi Validation Schema to create a new or update a user's address */
+>>>>>>> origin/main
 export const UserAddressUpdateSchema = Joi.object({
   country: Joi.string(),
   state: Joi.string(),

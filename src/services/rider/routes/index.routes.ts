@@ -113,6 +113,7 @@ export default (router: Router) => {
     controller.getNearbyPendingShipments
   );
 
+<<<<<<< HEAD
   router.get(
     "/r/get-nearby-riders",
     authenticator,
@@ -122,6 +123,8 @@ export default (router: Router) => {
     controller.getNearbyRiders
   );
 
+=======
+>>>>>>> origin/main
   router.post(
     "/r/shipments/:shipmentId/accept",
     authenticator,

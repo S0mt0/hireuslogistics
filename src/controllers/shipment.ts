@@ -34,11 +34,14 @@ export const calculateShipmentCost = async (
     shipment_cost = getCostFactor(valueInMinutes, +user.subscription.discount);
   }
 
+<<<<<<< HEAD
     // Check if the delivery type is "express" and add 500 Naira to the shipment cost
     if (req.body.deliveryType === "express") {
       shipment_cost += 500;
     }
 
+=======
+>>>>>>> origin/main
   res.status(status.CREATED).json({
     success: true,
     message: "Calculation completed",

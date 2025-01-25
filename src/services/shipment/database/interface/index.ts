@@ -106,8 +106,11 @@ export interface IShipment {
 
   /** Agreement to terms of service of shipment */
   terms_of_service: boolean;
+<<<<<<< HEAD
 
   deliveryType: "standard" | "express";
+=======
+>>>>>>> origin/main
 }
 
 export interface IShipmentModel extends Model<IShipment> {
