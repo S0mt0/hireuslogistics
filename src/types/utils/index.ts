@@ -77,8 +77,5 @@ export interface PaymentVerificationResponse {
     };
   };
 }
-<<<<<<< HEAD
 
 
-=======
->>>>>>> origin/main

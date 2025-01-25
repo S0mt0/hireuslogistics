@@ -9,7 +9,7 @@ export default (router: Router) => {
   /* ************* AGENT ROUTES ************* */
   // create new agent
   router.post(
-    "a/agent/register",
+    "/agent/register",
     authenticator,
     validateRoles(["admin"], {
       message: "Agent can only be registered under an admin.",
@@ -104,7 +104,7 @@ router.put(
 
  /*********** ADMIN **********/
  router.get(
-  "/a/agents",
+  "/agents",
   authenticator,
   validateRoles(["admin", "user"], {
     message: "This route is exclusive to admin accounts🏢🏢🏢",

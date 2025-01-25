@@ -1,5 +1,5 @@
 paths:
-  /api/v1/a/agent/register:
+  /api/v1/agent/register:
     post:
       tags:
         - Agents
@@ -374,7 +374,7 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/a/agents:
+  /api/v1/agents:
     get:
       tags:
         - Agents

@@ -4,11 +4,8 @@ import { Document, Types } from "mongoose";
 import { IUser, IUserMethods } from "../services/users/database";
 import { IRider, IRiderMethods } from "../services/rider/database";
 import { ICompany, ICompanyMethods } from "../services/company/database";
-<<<<<<< HEAD
 import { IAgent, IAgentMethods } from "../services/agent/database";
 
-=======
->>>>>>> origin/main
 
 // request
 export interface CustomRequest extends Request {
@@ -18,7 +15,6 @@ export interface CustomRequest extends Request {
     roles: TUserRoles[];
   };
   session: {
-<<<<<<< HEAD
     admin: any;
     agent: Document<unknown, {}, IAgent> &
     Omit<
@@ -31,15 +27,6 @@ export interface CustomRequest extends Request {
     IAgentMethods;
 
     rider: Document<unknown, {}, IRider> & Omit<IRider & { _id: Types.ObjectId }, "fullName" | keyof IRiderMethods> &
-=======
-    rider: Document<unknown, {}, IRider> &
-      Omit<
-        IRider & {
-          _id: Types.ObjectId;
-        },
-        "fullName" | keyof IRiderMethods
-      > &
->>>>>>> origin/main
       Virtuals &
       IRiderMethods;
 
