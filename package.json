@@ -67,11 +67,7 @@
     "@types/express-form-data": "^2.0.5",
     "@types/gulp": "^4.0.17",
     "@types/joi-phone-number": "^5.0.8",
-<<<<<<< HEAD
-    "@types/jsonwebtoken": "^9.0.7",
-=======
     "@types/jsonwebtoken": "^9.0.5",
->>>>>>> origin/main
     "@types/mongoose": "^5.11.97",
     "@types/mongoose-sequence": "^3.0.11",
     "@types/node": "^20.10.4",

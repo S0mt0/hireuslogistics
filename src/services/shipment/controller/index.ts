@@ -43,10 +43,6 @@ export class ShipmentController {
     const origin = `${originLat},${originLng}`;
     const destination = `${destinationLat},${destinationLng}`;
 
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
     if (origin == destination)
       sendError.BadRequestError(
         "That shipment covers zero distance. Adjust your location, and try again!"
@@ -65,14 +61,11 @@ export class ShipmentController {
       );
     }
 
-<<<<<<< HEAD
     // Check if the delivery type is "express" and add 500 Naira to the shipment cost
     if (req.body.deliveryType === "express") {
       shipment_cost += 500;
     }
 
-=======
->>>>>>> origin/main
     // update shipment's intrinsic properties
     const data: Partial<IShipment> = {
       ...req.body,

@@ -432,7 +432,6 @@ export class RiderController {
     });
   };
 
-<<<<<<< HEAD
   
   /**
  * Handles request to fetch all riders (within a specified radius) near a location.
@@ -463,8 +462,6 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
 };
 
 
-=======
->>>>>>> origin/main
   /**
    * Get rider's shipments history
    * @route {POST} /api/v1/r/shipments/history

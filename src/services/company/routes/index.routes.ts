@@ -68,7 +68,6 @@ export default (router: Router) => {
     controller.getRiders
   );
 
-<<<<<<< HEAD
   /*********** ADMIN **********/
   router.get(
     "/c/company-riders",
@@ -80,8 +79,6 @@ export default (router: Router) => {
   );
 
 
-=======
->>>>>>> origin/main
   // router.get(
   //   "/c/insight",
   //   authenticator,

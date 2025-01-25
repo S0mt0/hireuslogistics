@@ -92,12 +92,8 @@ export const SUBSCRIPTION_HASH = "hireus-logistics-vendor-subscription";
 
 export const RIDER_SHIPMENT_PROXIMITY = 5000;
 
-<<<<<<< HEAD
 export const USER_PROXIMITY = 5000;
 
-
-=======
->>>>>>> origin/main
 export const PROFILE_IMGS_NAME_LIST = [
   "Garfield",
   "Tinkerbell",

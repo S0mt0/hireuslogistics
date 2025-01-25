@@ -79,10 +79,6 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
     );
 
   const { subscription_id, subscription_plan, redirect_url } = req.body;
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
   const subscription = await Subscription.findOne({
     subscriptionId: subscription_id,
   });
@@ -126,7 +122,6 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
     currency,
   };
 
-<<<<<<< HEAD
   // const verifyPaymentLink = await verifyFlwPayment(subscription_id);
   // console.log(verifyPaymentLink)
 
@@ -139,13 +134,6 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
     type: "vendor-subscription",
     customer_id: user.id,
     // transaction_id: generateId(6),
-=======
-  const paymentUrl = await initiateFlwPayment(payload);
-
-  await Transaction.create({
-    type: "vendor-subscription",
-    customer_id: user.id,
->>>>>>> origin/main
     amount,
     ref: tx_ref,
     subscription_id,
@@ -155,11 +143,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
   res.status(status.OK).json({
     success: true,
     message: "Redirect to the provided url to complete checkout",
-<<<<<<< HEAD
-    data: { paymentUrl, transac },
-=======
     data: { paymentUrl },
->>>>>>> origin/main
   });
 }
 

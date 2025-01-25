@@ -10,11 +10,7 @@ import {
   validateObjectId,
 } from "./../../../library";
 
-<<<<<<< HEAD
 import { AdminController } from "../../admin/index";
-=======
-import { AdminController } from "./admin";
->>>>>>> origin/main
 
 class UserController extends AdminController {
   constructor() {
@@ -32,11 +28,7 @@ class UserController extends AdminController {
     if (!riderId) sendError.BadRequestError("Missing rider ID");
     validateObjectId(riderId);
 
-<<<<<<< HEAD
     const rider: any = await this.userService.getRider(riderId);
-=======
-    const rider = await this.service.getRider(riderId);
->>>>>>> origin/main
     return res.status(status.OK).json({ success: true, data: { rider } });
   };
 

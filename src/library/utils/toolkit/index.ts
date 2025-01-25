@@ -21,11 +21,8 @@ import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
 import { ICompany } from "../../../services/company/database";
-<<<<<<< HEAD
 import { IAgent } from "../../../services/agent/database"
 
-=======
->>>>>>> origin/main
 import {
   PaymentInitializationPayload,
   PaymentInitializationResponse,
@@ -275,10 +272,6 @@ export const getTravelTime = async (
     if (response.status === 200) {
       const data = response.data;
 
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
       if (data.status === "OK") {
         // Extract travel time from response
         const time_text = data.routes[0].legs[0].duration.text as string;
@@ -660,7 +653,6 @@ export const selectivelyUpdateRiderProfile = async (
   return rider;
 };
 
-<<<<<<< HEAD
 
 /**
  * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
@@ -706,8 +698,6 @@ export const selectivelyUpdateAgentProfile = async (
   return agent;
 };
 
-=======
->>>>>>> origin/main
 /**
  * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
  * @param rider
@@ -804,10 +794,6 @@ export const getMultiPointsTravelTimes = async ({
   const origins = `${riderLocation.lat},${riderLocation.lng}|${pickupLocation.lat},${pickupLocation.lng}`;
   const destinations = `${pickupLocation.lat},${pickupLocation.lng}|${dropoffLocation.lat},${dropoffLocation.lng}`;
 
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
   const url = `https://maps.googleapis.com/maps/api/distancematrix/json?units=metric&origins=${origins}&destinations=${destinations}&key=${envs.googleMapsApiKey}`;
 
   try {
@@ -864,10 +850,6 @@ export const getMultiPointsTravelTimes = async ({
 /** Converts a `string` or `number` or `ObjectId` or `ObjectIdLike` into an **ObjectId Type** */
 export const makeObjectId = (inputId: string) => new Types.ObjectId(inputId);
 
-<<<<<<< HEAD
-
-=======
->>>>>>> origin/main
 export const initiateFlwPayment = async (
   payload: PaymentInitializationPayload
 ) => {

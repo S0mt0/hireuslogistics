@@ -17,10 +17,7 @@ export const validateRoles =
     const isAllowed = allowedRoles
       .map((role) => roles.includes(role))
       .some((val) => val === true);
-<<<<<<< HEAD
     
-=======
->>>>>>> origin/main
 
     if (!isAllowed) {
       sendError.unauthorizationError(

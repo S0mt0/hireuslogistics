@@ -242,7 +242,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       type: Number,
       default: 0,
     },
-<<<<<<< HEAD
 
     deliveryType: {
       type: String,
@@ -250,8 +249,6 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       default: "standard", // Default to standard delivery
     }
     
-=======
->>>>>>> origin/main
   },
 
   {

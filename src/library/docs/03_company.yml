@@ -132,7 +132,6 @@ paths:
         "500":
           description: An unexpected error occurred
 
-<<<<<<< HEAD
   /api/v1/c/company-riders:
     get:
       tags:
@@ -168,8 +167,6 @@ paths:
         "500":
           description: An unexpected error occurred
 
-=======
->>>>>>> origin/main
   /api/v1/c/riders/stat/{riderId}:
     post:
       tags:

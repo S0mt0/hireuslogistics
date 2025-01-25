@@ -5,19 +5,11 @@ import { CustomRequest } from "../../../types";
 import {
   deleteImageFromCloudinary,
   selectivelyUpdateCompanyProfile,
-<<<<<<< HEAD
-=======
-  selectivelyUpdateRiderProfile,
->>>>>>> origin/main
   sendError,
   uploadImageToCloudinary,
   validateObjectId,
 } from "./../../../library";
 
-<<<<<<< HEAD
-=======
-import { envs, timeIn } from "../../../config";
->>>>>>> origin/main
 import { CompanyAccService, companyAccService } from "../database/service";
 import { ICompanyModel } from "../database/interface";
 import { CompanyAccount } from "../database/model";
@@ -137,7 +129,6 @@ class CompanyController {
       data: { nbHits: riders.length, riders },
     });
   };
-<<<<<<< HEAD
 
   /**
    * Controller to fetch all companies and their registered riders.
@@ -160,9 +151,5 @@ class CompanyController {
     });
   };
 }
-=======
-}
-
->>>>>>> origin/main
 /** All company routes handlers */
 export const controller = new CompanyController();
