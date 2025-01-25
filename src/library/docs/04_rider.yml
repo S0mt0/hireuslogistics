@@ -1,0 +1,822 @@
+paths:
+  /api/v1/r/register:
+    post:
+      tags:
+        - Riders
+      summary: Registers new `Rider` account
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/signupRider"
+      responses:
+        "201":
+          description: Registration successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "409":
+          description: Account with provided detail already exists
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/verify-email:
+    post:
+      tags:
+        - Riders
+      description: It is expected that upon account verification, riders address be updated immediately in order for them to be able to see available shipments around them.
+      summary: Email Verification
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/verifyEmailRider"
+      responses:
+        "200":
+          description: Email verified  successfully
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation or code was not a match
+        "404":
+          description: Rider was not found
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/email/resend-code:
+    get:
+      tags:
+        - Riders
+      summary: Resends email verification code
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Email verification code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "403":
+          description: Unauthorized
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/login:
+    post:
+      tags:
+        - Riders
+      summary: Rider Log in
+      description: Riders can login using their `email` or `Rider ID`
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/logInRider"
+      responses:
+        "200":
+          description: Login successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "403":
+          description: Unauthorized access [invalid email or password]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/forgot-password:
+    post:
+      tags:
+        - Riders
+      description: Handles forgot password request
+      summary: Forgot Password
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/forgotPasswordRider"
+      responses:
+        "200":
+          description: Password reset code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/password/resend-code:
+    get:
+      tags:
+        - Riders
+      description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
+      summary: Resends password reset code
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Password reset code sent
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "403":
+          description: Unauthorized
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/verify-password-reset-code:
+    post:
+      tags:
+        - Riders
+      description: Handles verification of password reset code
+      summary: Verifies password reset code
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/verifyPasswordResetCodeRider"
+      responses:
+        "200":
+          description: Verification successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation or code was not a match
+        "404":
+          description: Rider was not found
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/reset-password:
+    put:
+      tags:
+        - Riders
+      description: Handles resetting password after it was forgotten
+      summary: Resets forgotten password
+      security:
+        - jwtAuth: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/resetPasswordRider"
+      responses:
+        "200":
+          description: Password reset successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+        "400":
+          description: Failed schema validation
+        "404":
+          description: Rider was not found
+        "403":
+          description: Unauthorized
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/profile:
+    get:
+      tags:
+        - Riders
+      description: Handles profile lookup for `rider` account.
+      summary: Returns rider document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+    patch:
+      tags:
+        - Riders
+      summary: Updates rider profile
+      description: Allows the rider to update their profile information and upload an avatar image. This endpoint consumes `mulitpart/form-data`. This is to enable easy upload of file for profile image when updating rider profile.
+      consumes:
+        - multipart/form-data
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: avatar
+          in: formData
+          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
+          required: false
+          type: file
+
+        - name: first_name
+          in: formData
+          required: false
+          type: string
+
+        - name: last_name
+          in: formData
+          required: false
+          type: string
+
+        - name: avatarUrl
+          in: formData
+          description: Rider's current avatar URL
+          required: false
+          type: string
+
+        - name: plate_number
+          in: formData
+          required: false
+          type: string
+
+        - name: bike_brand
+          in: formData
+          required: false
+          type: string
+
+        - name: email
+          in: formData
+          required: false
+          type: string
+
+        - name: presence
+          in: formData
+          required: false
+          type: string
+
+        - name: username
+          in: formData
+          required: false
+          type: string
+
+        - name: phone
+          in: formData
+          required: false
+          type: string
+
+        - name: gender
+          in: formData
+          required: false
+          type: string
+
+        - name: bio
+          in: formData
+          required: false
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+        "502":
+          description: Error while uploading to cloudinary
+
+  /api/v1/r/update-password:
+    patch:
+      tags:
+        - Riders
+      summary: Updates Password
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updatePasswordRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation or current password is incorrect
+        "403":
+          description: Unauthorized - unknown rider in session
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/address:
+    put:
+      tags:
+        - Riders
+      summary: Sets rider's address
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/newAddressRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed schema validation
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/report-rider:
+    post:
+      tags:
+        - Riders
+      summary: Reports a rider
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/reportRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed payload validation or Not allowed to report rider
+        "409":
+          description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/get-shipments-within:
+    get:
+      tags:
+        - Riders
+      description: Returns all shipments 5 kilometers within/near a rider's current location by default. `Note` - if a rider hasn't updated their address to a valid address, they get bounced back.
+      summary: Returns all nearby shipment
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: radius
+          in: query
+          description: Specify the maximum range within which available shipments returned are limited. `Note` - Values are in metric units, so ensure to provide a valid value in `meters`. `E.g. 1000, 10000, 5000. Here 1000 = 1km, 10000 = 10km, and 5000 = 5km respectively.`
+          required: false
+          type: string
+        - name: lat
+          in: query
+          description: Manually set coordintes representing point of origin. If `lat` value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current longitude of the rider in session.
+        - name: lng
+          in: query
+          description: Manually set coordintes representing point of origin. If `lng` value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current latitude of the rider in session.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/shipments/get-shipments-within?page=2`. By default, the first page of 10 shipment documents will be returned
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/shipments/get-shipments-within?limit=3&page=1`. By default, 10 shipment documents are returned.
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+  
+  /api/v1/r/get-nearby-riders:
+    get:
+      tags:
+        - Riders
+      description: Returns all riders 5 kilometers within/near a user's current location by default. `Note` - if a user hasn't updated their address to a valid address, they can input on query params.
+      summary: Returns all nearby riders
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: radius
+          in: query
+          description: Specify the maximum range within which available riders returned are limited. `Note` - Values are in metric units, so ensure to provide a valid value in `meters`. `E.g. 1000, 10000, 5000. Here 1000 = 1km, 10000 = 10km, and 5000 = 5km respectively.`
+          required: false
+          type: string
+        - name: lat
+          in: query
+          description: Manually set coordintes representing point of origin. If `lat` value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current longitude of the rider in session.
+        - name: lng
+          in: query
+          description: Manually set coordintes representing point of origin. If `lng` value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current latitude of the rider in session.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/get-nearby-riders?page=2`. By default, the first page of 10 riders documents will be returned
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/get-nearby-riders?limit=3&page=1`. By default, 10 riders documents are returned.
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/history:
+    get:
+      tags:
+        - Riders
+      summary: Returns all shipment history associated with a rider
+      description: I recommend selecting a few specific fields to be returned--instead of the complete giant object--to reduce bundle size. These fields should be the ones needed to be displayed on the UI on initial render, then when more details about the selected items is needed or clicked on, the `id` should be grabbed and then used to return the entire details about the shipment.
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/shipments/history?page=2`. By default, the first page of 10 shipment documents will be returned
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/shipments/history?limit=3&page=1`. By default, 10 shipment documents are returned.
+        - name: fields
+          in: query
+          description: Specify which fields to return (e.g., 'status', 'rider', 'sender', 'receiver', 'pickup_location', 'dropoff_location' etc). Note - If provided query params do not match any valid properties on the shipment model as in the examples above, an array of empty objects will be returned. E.g `/api/v1/shipment?fields=status,receiver`
+          required: false
+          type: string
+        - name: status
+          in: query
+          description: Finds all shipment by their status. Valid stati include - `pending`, `ongoing`, `accepted`, `cancelled`, and `delivered`. E.g `/api/v1/shipment?status=ongoing`
+          required: false
+          type: string
+        - name: sort
+          in: query
+          description: Sorts the returned array of shipment by the provided sort parameter e.g `createdAt`, `shipment_cost`. To sort in descending order, prepend a minus sign (-) to the sort parameter. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost` or without it to sort in ascending order e.g `/api/v1/shipment?sort=shipment_cost`. Note - By default, shipments will be sorted by time of creation (createdAt) in ascending order
+          required: false
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/history/{id}:
+    get:
+      tags:
+        - Riders
+      summary: Returns details of a single shipment associated with a rider
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be returned
+          required: true
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider or shipment was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/{id}/accept:
+    post:
+      tags:
+        - Riders
+      summary: Accepts and engages shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be accepted
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Bad request
+        "403":
+          description: Unauthorized request
+        "404":
+          description: Shipment or rider was not found
+        "409":
+          description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/shipments/{id}/update-status:
+    post:
+      tags:
+        - Riders
+      summary: Updates shipment progress/status
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          required: true
+        - name: request
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/shipmentStatusRider"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Bad request
+        "403":
+          description: Unauthorized request
+        "404":
+          description: Shipment or rider was not found
+        "409":
+          description: Duplicate request
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/insight:
+    get:
+      tags:
+        - Riders
+      summary: Insight into rider's overview and statistics
+      security:
+        - session: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/initiate-commission-payment:
+    get:
+      tags:
+        - Riders
+      summary: Handles initiation of commission-payment by riders
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: query
+          name: redirect_url
+          required: true
+      responses:
+        "200":
+          description: success
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/r/commission-callback:
+    post:
+      tags:
+        - Riders
+      summary: Verifies riders commission payment transaction and returns updated rider document and transaction details
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/paymentCallback"
+      responses:
+        "200":
+          description: Transaction confirmed
+        "400":
+          description: Failed schema validation or code was not a match
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  signupRider:
+    type: object
+    properties:
+      first_name:
+        type: string
+        default: John
+        required: true
+      last_name:
+        type: string
+        default: Doe
+        required: true
+      phone:
+        type: string
+        default: 08148696119
+        required: true
+      plate_number:
+        type: string
+        default: WRE2234IMO
+        required: true
+      bike_brand:
+        type: string
+        default: Isuzu
+        required: true
+      email:
+        type: string
+        required: true
+        format: email
+        default: example@email.com
+      guarantor:
+        type: object
+        properties:
+          name:
+            type: string
+            required: true
+            default: Ikechukwu Aguene
+          phone:
+            type: string
+            default: 08148696119
+            required: true
+          address_text:
+            type: string
+            default: Everyday Supermarket, WorldBank Owerri.
+
+  logInRider:
+    type: object
+    description: Rider can log in using either their `email` or `rider Id`
+    properties:
+      login:
+        type: string
+        required: true
+      password:
+        type: string
+        required: true
+
+  reportRider:
+    type: object
+    description: Users can report only riders that were assigned to their shipment.
+    properties:
+      message:
+        type: string
+        required: true
+      riderId:
+        type: string
+        required: true
+
+  resetPasswordRider:
+    type: object
+    properties:
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  forgotPasswordRider:
+    type: object
+    properties:
+      email:
+        type: string
+        required: true
+
+  shipmentStatusRider:
+    type: object
+    properties:
+      status:
+        type: string
+        required: true
+        enum:
+          - ongoing
+          - delivered
+        default: ongoing
+
+  verifyEmailRider:
+    type: object
+    properties:
+      verification_code:
+        type: string
+        required: true
+
+  verifyPasswordResetCodeRider:
+    type: object
+    properties:
+      password_reset_code:
+        type: string
+        required: true
+
+  updatePasswordRider:
+    type: object
+    properties:
+      old_password:
+        type: string
+        required: true
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  newAddressRider:
+    type: object
+    properties:
+      country:
+        type: string
+        required: true
+      state:
+        type: string
+        required: true
+      address_text:
+        type: string
+        required: true
+      latitude:
+        type: number
+        required: true
+      longitude:
+        type: number
+        required: true

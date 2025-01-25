@@ -1,0 +1,460 @@
+paths:
+  /api/v1/shipment:
+    get:
+      tags:
+        - Shipment
+      summary: Returns all shipment that was created by user in session
+      description: You can combine query parameters for a more custom data structure. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost&fields=rider,status&status=accepted`. If no queries are provided, all shipments with all their properties are returned.
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: fields
+          in: query
+          description: Specify which fields to return (e.g., 'status', 'rider', 'sender', 'receiver', 'pickup_location', 'dropoff_location' etc). Note - If provided query params do not match any valid properties on the shipment model as in the examples above, an array of empty objects will be returned. E.g `/api/v1/shipment?fields=status,receiver`
+          required: false
+          type: string
+        - name: status
+          in: query
+          description: Finds all shipment by their status. Valid stati include - `pending`, `ongoing`, `accepted`, `cancelled`, and `delivered`. E.g `/api/v1/shipment?status=ongoing`
+          required: false
+          type: string
+        - name: sort
+          in: query
+          description: Sorts the returned array of shipment by the provided sort parameter e.g `createdAt`, `shipment_cost`. To sort in descending order, prepend a minus sign (-) to the sort parameter. E.g `/api/v1/shipment?sort=-createdAt,-shipment_cost` or without it to sort in ascending order e.g `/api/v1/shipment?sort=shipment_cost`. Note - By default, shipments will be sorted by time of creation (createdAt) in ascending order
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/shipment?limit=3&page=1`. By default, 10 shipment documents are returned.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/shipment?page=2`. By default, the first page of 10 shipment documents will be returned
+          required: false
+          type: string
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+    post:
+      tags:
+        - Shipment
+      summary: Creates new shipment if vender or user express delivery additional 500naira will be added to the cost delivery
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/newShipment"
+      responses:
+        "201":
+          description: New shipment created successfully
+        "404":
+          description: Payload validation failed
+        "409":
+          description: Shipment already exists
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/{id}:
+    get:
+      tags:
+        - Shipment
+      summary: Gets a single shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be retrieved
+          required: true
+          type: string
+        - name: fields
+          in: query
+          description: Specify which fields to return (e.g., 'status', 'rider', 'sender', 'receiver', 'pickup_location', 'dropoff_location' etc). Note - If provided query params do not match any valid properties on the shipment model as in the examples above, an empty objects will be returned. E.g `/api/v1/shipment?fields=status,receiver`
+          required: false
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+    patch:
+      tags:
+        - Shipment
+      summary: Updates a single shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be updated
+          required: true
+          type: string
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/updateShipment"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id or failed payload validation
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+    delete:
+      tags:
+        - Shipment
+      summary: Deletes a single shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be deleted
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/{id}/review:
+    post:
+      tags:
+        - Shipment
+      summary: Reviews a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be reviewed
+          required: true
+          type: string
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/review"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/{id}/cancel:
+    post:
+      tags:
+        - Shipment
+      summary: Cancels a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be cancelled
+          required: true
+          type: string
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/cancel"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "409":
+          description: Duplicate cancellation request
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/{id}/resume:
+    get:
+      tags:
+        - Shipment
+      summary: Resumes a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: id
+          in: path
+          description: The `id` of the shipment to be resumed
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing shipment id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/calculate-cost:
+    post:
+      tags:
+        - Shipment
+      summary: Calculates and returns cost of a shipment
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/cost"
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Failed validation
+        "500":
+          description: An unexpected error occurred
+
+definitions:
+  newShipment:
+    type: object
+    properties:
+      receiver:
+        type: object
+        required: true
+        properties:
+          name:
+            type: string
+            required: true
+          phone:
+            type: string
+            required: true
+          email:
+            type: string
+      sender:
+        type: object
+        required: true
+        properties:
+          name:
+            type: string
+            required: true
+          phone:
+            type: string
+            required: true
+          email:
+            type: string
+      payment:
+        type: object
+        required: true
+        properties:
+          payer:
+            type: string
+            required: true
+            enum:
+              - sender
+              - receiver
+            default: receiver
+          method:
+            type: string
+            required: true
+            enum:
+              - cash
+              - bank transfer
+            default: cash
+      pickup_location:
+        type: object
+        required: true
+        properties:
+          country:
+            type: string
+            default: Nigeria
+          state:
+            type: string
+            required: true
+          address_text:
+            type: string
+          latitude:
+            type: number
+          longitude:
+            type: number
+      dropoff_location:
+        type: object
+        required: true
+        properties:
+          country:
+            type: string
+            default: Nigeria
+          state:
+            type: string
+            required: true
+          address_text:
+            type: string
+          latitude:
+            type: number
+          longitude:
+            type: number
+      description:
+        type: string
+        required: true
+        min: 5
+      package_category:
+        type: string
+        required: true
+      other_category:
+        type: string
+      terms_of_service:
+        type: boolean
+        required: true
+        default: true
+
+  updateShipment:
+    type: object
+    properties:
+      receiver:
+        type: object
+        properties:
+          name:
+            type: string
+          phone:
+            type: string
+          email:
+            type: string
+      sender:
+        type: object
+        properties:
+          name:
+            type: string
+          phone:
+            type: string
+          email:
+            type: string
+      payment:
+        type: object
+        properties:
+          payer:
+            type: string
+            enum:
+              - sender
+              - receiver
+            default: receiver
+          method:
+            type: string
+            enum:
+              - cash
+              - bank transfer
+            default: cash
+      pickup_location:
+        type: object
+        properties:
+          country:
+            type: string
+          state:
+            type: string
+          address_text:
+            type: string
+          latitude:
+            type: number
+          longitude:
+            type: number
+      dropoff_location:
+        type: object
+        properties:
+          country:
+            type: string
+            default: Nigeria
+          state:
+            type: string
+          address_text:
+            type: string
+          latitude:
+            type: number
+          longitude:
+            type: number
+      description:
+        type: string
+        min: 5
+      package_category:
+        type: string
+      other_category:
+        type: string
+
+  cost:
+    type: object
+    properties:
+      pickup_location:
+        type: object
+        required: true
+        properties:
+          latitude:
+            type: number
+          longitude:
+            type: number
+      dropoff_location:
+        type: object
+        required: true
+        properties:
+          latitude:
+            type: number
+          longitude:
+            type: number
+
+  review:
+    type: object
+    properties:
+      description:
+        type: string
+        required: true
+      rating:
+        type: number
+        maximum: 5
+        minimum: 0
+        required: true
+
+  cancel:
+    type: object
+    properties:
+      reason:
+        type: string
+        required: true
+      other_reasons:
+        type: string
