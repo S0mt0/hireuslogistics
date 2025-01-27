@@ -11,7 +11,7 @@ lerna-debug.log*
 node_modules/
 jspm_packages/
 build/
-./dist
+.dist/
 
 # dotenv environment variable files
 .env
