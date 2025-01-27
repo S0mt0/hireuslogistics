@@ -425,11 +425,16 @@ definitions:
         type: string
         default: 08148696119
         required: true
+      promoCode:
+        type: string
       email:
         type: string
         required: true
         format: email
         default: example@email.com
+      password:
+        type: string
+        required: true
         
   logInAgent:
     type: object
