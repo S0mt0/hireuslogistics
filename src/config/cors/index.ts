@@ -4,6 +4,8 @@ import { CorsOptions } from "cors";
 const prodOrigin = [
   "https://hireuslogistics-6a4b0c480992.herokuapp.com",
   "https://www.hireuslogistics-6a4b0c480992.herokuapp.com",
+  "https://hireuslogistics-4a8d9b3a2621.herokuapp.com",
+  "https://hireusdashboard.vercel.app",
   "http://localhost:4173",
   "http://localhost:5173",
   "http://localhost:5174",

@@ -99,15 +99,13 @@ app.use(errorHandler);
 const startServer = async () => {
   try {
     await connect(process.env.DB_URL!);
-    console.log(
-      "Connection to database established successfully".bgYellow.black
-    );
+    console.log("Connection to database established successfully".rainbow);
 
     app.listen(PORT, () =>
-      console.log(`Server is listening on port: ${PORT}`.green)
+      console.log(`Server is listening on port: ${PORT}`.blue)
     );
   } catch (error) {
-    console.log("Something went wrong, please try again :::".red, error);
+    console.log("Something went wrong, please try again :::".rainbow, error);
   }
 };
 

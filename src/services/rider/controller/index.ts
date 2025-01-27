@@ -432,6 +432,36 @@ export class RiderController {
     });
   };
 
+  
+  /**
+ * Handles request to fetch all riders (within a specified radius) near a location.
+ * @route {POST} /api/v1/r/riders/get-nearby-riders
+ * @access protected
+ */
+public getNearbyRiders = async (req: CustomRequest, res: Response) => {
+  const query = req.query;
+
+  const user = req.session.user;
+
+  const { riders, page } = await this.service.getNearbyRiders({
+    query,
+    user,
+  });
+
+  let message = "Success";
+
+  if (!riders.length && page <= 1)
+    message =
+      "Currently, there are no riders close to your location. Please check back later.";
+
+  return res.status(status.OK).json({
+    success: true,
+    message,
+    data: { nbHits: riders.length, riders },
+  });
+};
+
+
   /**
    * Get rider's shipments history
    * @route {POST} /api/v1/r/shipments/history

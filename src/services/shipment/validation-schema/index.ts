@@ -62,6 +62,8 @@ export const NewShipmentDataSchema = Joi.object({
   }).required(),
 
   terms_of_service: Joi.boolean().valid(true).required(),
+
+  deliveryType: Joi.string().trim().required(),
 }).required();
 
 /** Joi Validation Schema for updating a shipment*/
@@ -130,6 +132,8 @@ export const UpdateShipmentDataSchema = Joi.object({
   }),
 
   status: Joi.string().valid(...allowedShipmentStati),
+
+  deliveryType: Joi.string().trim().required(),
 })
   .unknown(true)
   .required();

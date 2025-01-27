@@ -450,6 +450,47 @@ paths:
           description: Rider was not found
         "500":
           description: An unexpected error occurred
+  
+  /api/v1/r/get-nearby-riders:
+    get:
+      tags:
+        - Riders
+      description: Returns all riders 5 kilometers within/near a user's current location by default. `Note` - if a user hasn't updated their address to a valid address, they can input on query params.
+      summary: Returns all nearby riders
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: radius
+          in: query
+          description: Specify the maximum range within which available riders returned are limited. `Note` - Values are in metric units, so ensure to provide a valid value in `meters`. `E.g. 1000, 10000, 5000. Here 1000 = 1km, 10000 = 10km, and 5000 = 5km respectively.`
+          required: false
+          type: string
+        - name: lat
+          in: query
+          description: Manually set coordintes representing point of origin. If `lat` value is present, then `lng`, ie `longitude` must be provided, otherwise it defaults the current longitude of the rider in session.
+        - name: lng
+          in: query
+          description: Manually set coordintes representing point of origin. If `lng` value is present, then `lat`, ie `latitude` must be provided, otherwise it defaults the current latitude of the rider in session.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate shipment results by selecting a specific page to return. This is mostly used together with `limit`. E.g `/api/v1/r/get-nearby-riders?page=2`. By default, the first page of 10 riders documents will be returned
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate shipment result by specifying the number of documents to be returned. E.g. `/api/v1/r/get-nearby-riders?limit=3&page=1`. By default, 10 riders documents are returned.
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
 
   /api/v1/r/shipments/history:
     get:

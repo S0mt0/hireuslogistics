@@ -21,6 +21,8 @@ import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
 import { ICompany } from "../../../services/company/database";
+import { IAgent } from "../../../services/agent/database"
+
 import {
   PaymentInitializationPayload,
   PaymentInitializationResponse,
@@ -649,6 +651,51 @@ export const selectivelyUpdateRiderProfile = async (
   await rider.save({ validateBeforeSave: true });
 
   return rider;
+};
+
+
+/**
+ * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
+ * @param rider
+ * @param data
+ * @returns updated rider document
+ */
+export const selectivelyUpdateAgentProfile = async (
+  agent: CustomGenericDocument<IAgent>,
+  data: Partial<IAgent>
+) => {
+  if (data.avatarUrl) {
+    agent.avatarUrl = data.avatarUrl;
+  }
+
+  if (data.bio) {
+    agent.bio = data.bio;
+  }
+
+  if (data.email) {
+    agent.email = data.email;
+  }
+
+  if (data.first_name) {
+    agent.first_name = data.first_name;
+  }
+
+  if (data.last_name) {
+    agent.last_name = data.last_name;
+  }
+
+  if (data.gender) {
+    agent.gender = data.gender;
+  }
+
+  if (data.phone) {
+    agent.phone = data.phone;
+  }
+
+  // update agent profile
+  await agent.save({ validateBeforeSave: true });
+
+  return agent;
 };
 
 /**

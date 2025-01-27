@@ -25,8 +25,8 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     addressId: {
       type: String,
       required: true,
-      unique: true,
-      default: generateId(),
+      // unique: true,
+      default: "hghggtty",
     },
 
     location: {
@@ -192,6 +192,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     },
 
     addresses: [AddressSchema],
+
+    promoCode: String,
 
     products: [
       {

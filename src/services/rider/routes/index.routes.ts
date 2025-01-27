@@ -113,6 +113,15 @@ export default (router: Router) => {
     controller.getNearbyPendingShipments
   );
 
+  router.get(
+    "/r/get-nearby-riders",
+    authenticator,
+    validateRoles(["user", "rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    controller.getNearbyRiders
+  );
+
   router.post(
     "/r/shipments/:shipmentId/accept",
     authenticator,

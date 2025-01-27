@@ -24,6 +24,8 @@ export const SignUpDataSchema = Joi.object({
     then: Joi.required(),
   }),
 
+  promoCode: Joi.string(),
+
   email: Joi.string()
     .email({ minDomainSegments: 2 })
     .when(account_type, {

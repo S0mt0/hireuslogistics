@@ -4,6 +4,8 @@ import { Document, Types } from "mongoose";
 import { IUser, IUserMethods } from "../services/users/database";
 import { IRider, IRiderMethods } from "../services/rider/database";
 import { ICompany, ICompanyMethods } from "../services/company/database";
+import { IAgent, IAgentMethods } from "../services/agent/database";
+
 
 // request
 export interface CustomRequest extends Request {
@@ -13,13 +15,18 @@ export interface CustomRequest extends Request {
     roles: TUserRoles[];
   };
   session: {
-    rider: Document<unknown, {}, IRider> &
-      Omit<
-        IRider & {
-          _id: Types.ObjectId;
-        },
-        "fullName" | keyof IRiderMethods
-      > &
+    admin: any;
+    agent: Document<unknown, {}, IAgent> &
+    Omit<
+      IAgent & {
+        _id: Types.ObjectId;
+      },
+      "fullName" | keyof IAgentMethods
+    > &
+    Virtuals &
+    IAgentMethods;
+
+    rider: Document<unknown, {}, IRider> & Omit<IRider & { _id: Types.ObjectId }, "fullName" | keyof IRiderMethods> &
       Virtuals &
       IRiderMethods;
 

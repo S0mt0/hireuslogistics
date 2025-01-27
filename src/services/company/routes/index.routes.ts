@@ -68,6 +68,17 @@ export default (router: Router) => {
     controller.getRiders
   );
 
+  /*********** ADMIN **********/
+  router.get(
+    "/c/company-riders",
+    authenticator,
+    validateRoles(["admin", "user"], {
+      message: "This route is exclusive to admin and users accounts🏢🏢🏢",
+    }),
+    controller.fetchAllCompaniesWithRiders
+  );
+
+
   // router.get(
   //   "/c/insight",
   //   authenticator,

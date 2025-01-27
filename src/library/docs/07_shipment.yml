@@ -45,7 +45,7 @@ paths:
     post:
       tags:
         - Shipment
-      summary: Creates new shipment
+      summary: Creates new shipment if vender or user express delivery additional 500naira will be added to the cost delivery
       security:
         - session: []
       produces:
