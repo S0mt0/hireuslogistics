@@ -162,3 +162,9 @@ export const InitiateShipmentSchema = Joi.object({
   tracking_number: Joi.string().required(),
   redirect_url: Joi.string().required(),
 });
+
+export const PaymentCallbackSchema = Joi.object({
+  status: Joi.string().required(),
+  tx_ref: Joi.string().required(),
+  transaction_id: Joi.string().required(),
+});
