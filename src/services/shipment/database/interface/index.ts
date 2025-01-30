@@ -9,6 +9,7 @@ type Person = {
 };
 
 export type Payment = {
+  status: string;
   payer: "sender" | "receiver";
   method: "cash" | "bank transfer";
 };
