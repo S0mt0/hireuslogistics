@@ -43,7 +43,7 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
 
     type: {
       type: String,
-      enum: ["rider-payment", "vendor-subscription"],
+      enum: ["rider-payment", "vendor-subscription", "user-checkout"],
       required: true,
     },
 

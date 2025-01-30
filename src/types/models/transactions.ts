@@ -7,7 +7,7 @@ export interface ITransaction {
   subscription_plan: "monthly" | "annual";
   amount: string;
   initiatedAt: Date | null;
-  type: "rider-payment" | "vendor-subscription";
+  type: "rider-payment" | "vendor-subscription" | "user-checkout";
   transaction_id: string;
   status: boolean;
 }
