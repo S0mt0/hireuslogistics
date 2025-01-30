@@ -72,57 +72,6 @@ export class RiderController {
     });
   };
 
-  /**
-   * @route {POST} /api/v1/r/verify-email
-   * @access public */
-  // public verifyEmail = async (req: CustomRequest, res: Response) => {
-  //   const { verification_code } = req.body;
-
-  //   const { data, error } = verifyAuthorization(
-  //     req,
-  //     "That code was valid for 1 hour. Please try again."
-  //   );
-
-  //   if (error) sendError.unauthorizationError(error);
-
-  //   const rider = await this.service.findByEmail(data?.email);
-  //   if (!rider) reject();
-
-  //   if (rider.verified_email)
-  //     return res.status(status.OK).json({
-  //       success: true,
-  //       message: "This email has been verified.",
-  //     });
-
-  //   if (verification_code.toString() !== data?.code.toString())
-  //     sendError.BadRequestError("Oops! That code was not a match, try again.");
-
-  //   rider.verified_email = true;
-  //   await rider.save();
-
-  //   await this.mail.send({
-  //     to: rider.email,
-  //     subject: "Welcome to HireUs Logistics",
-  //     context: {
-  //       password: rider.plate_number,
-  //       fullName: rider.fullName,
-  //       // `company_name` as a property is accessible because it's been autopopulated from the rider's schema definition
-  //       company: (rider.company as any)?.company_name,
-  //       riderId: rider.rider_id,
-  //       baseUrl: envs.baseUrl,
-  //       email: rider.email,
-  //     },
-  //     template: "rider-onboarding",
-  //   });
-
-  //   res.setHeader("Authorization", rider.createAccessToken());
-  //   return res.status(status.OK).json({
-  //     success: true,
-  //     message:
-  //       "Email verification successful. Check your inbox for more details.",
-  //     data: { rider },
-  //   });
-  // };
 
   /**
    * @route {POST} /api/v1/r/login
@@ -130,25 +79,7 @@ export class RiderController {
   public logIn = async (req: CustomRequest, res: Response) => {
     const rider = await this.service.authenticate(req.body);
 
-    // Check if email of user trying to login is verified. If it is not yet verified, mail them a verification code instead,else log them in.
-    if (!rider.verified_email) {
-      const { code, email, token } = rider.createEmailVerificationToken();
-
-      const mailOptions = template.others.emailVerificationResendTemplate(
-        rider.fullName,
-        code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: email,
-      });
-
-      res.setHeader("Authorization", token);
-      return sendError.unauthorizationError(
-        "Please verify your account. A code was just sent to your email."
-      );
-    }
+    if(!rider)reject();
 
     res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
@@ -270,40 +201,6 @@ export class RiderController {
       message: `A code has been sent to ${obscureEmail(email)}`,
     });
   };
-
-  /**
-   * Handles request to resend email verification code
-   * @route {GET} /api/v1/r/email/resend-code
-   * @access public
-   */
-  // public resendEmailVerificationCode = async (
-  //   req: CustomRequest,
-  //   res: Response
-  // ) => {
-  //   const { data, error } = verifyAuthorization(req);
-  //   if (error) sendError.unauthorizationError(error);
-
-  //   const rider = await this.service.findByEmail(data?.email);
-  //   if (!rider) reject();
-
-  //   const { code, token, email } = rider.createEmailVerificationToken();
-
-  //   const mailOptions = template.others.emailVerificationResendTemplate(
-  //     rider.fullName,
-  //     code
-  //   );
-
-  //   await this.mail.viaNodemailer({
-  //     ...mailOptions,
-  //     to: email,
-  //   });
-
-  //   res.setHeader("Authorization", token);
-  //   return res.status(status.OK).json({
-  //     success: true,
-  //     message: `A code has been sent to ${obscureEmail(email)}`,
-  //   });
-  // };
 
   public getProfile = async (req: CustomRequest, res: Response) => {
     return res
