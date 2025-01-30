@@ -255,6 +255,52 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/shipment/initiate-payment:
+    get:
+      tags:
+        - Shipment
+      summary: Handles initiation of shipment-payment by user
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/userPayment"
+      responses:
+        "200":
+          description: success
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/shipment/payment-callback:
+    post:
+      tags:
+        - Shipment
+      summary: Verifies users Shipment payment transaction and returns updated user document and transaction details
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: request
+          required: true
+          schema:
+            $ref: "#/definitions/paymentCallback"
+      responses:
+        "200":
+          description: Transaction confirmed
+        "400":
+          description: Failed schema validation or code was not a match
+        "401":
+          description: Unauthenticated [missing valid authorization header]
+        "500":
+          description: An unexpected error occurred
+
 definitions:
   newShipment:
     type: object
@@ -460,3 +506,30 @@ definitions:
         required: true
       other_reasons:
         type: string
+
+  paymentCallback:
+    type: object
+    properties:
+      tx_ref:
+        type: string
+        required: true
+      status:
+        type: string
+        required: true
+      transaction_id:
+        type: string
+        required: true
+
+  userPayment:
+    type: object
+    properties:
+      shipmentId:
+        type: string
+        required: true
+      tracking_number:
+        type: string
+        required: true
+      redirect_url:
+        type: string
+        default: myapp://payment-complete
+        required: true

@@ -28,63 +28,6 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/r/verify-email:
-    post:
-      tags:
-        - Riders
-      description: It is expected that upon account verification, riders address be updated immediately in order for them to be able to see available shipments around them.
-      summary: Email Verification
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/verifyEmailRider"
-      responses:
-        "200":
-          description: Email verified  successfully
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "400":
-          description: Failed schema validation or code was not a match
-        "404":
-          description: Rider was not found
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "500":
-          description: An unexpected error occurred
-
-  /api/v1/r/email/resend-code:
-    get:
-      tags:
-        - Riders
-      summary: Resends email verification code
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      responses:
-        "200":
-          description: Email verification code sent
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "403":
-          description: Unauthorized
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "404":
-          description: Rider was not found
-        "500":
-          description: An unexpected error occurred
-
   /api/v1/r/login:
     post:
       tags:
@@ -774,13 +717,6 @@ definitions:
           - ongoing
           - delivered
         default: ongoing
-
-  verifyEmailRider:
-    type: object
-    properties:
-      verification_code:
-        type: string
-        required: true
 
   verifyPasswordResetCodeRider:
     type: object
