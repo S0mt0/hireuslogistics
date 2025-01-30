@@ -423,7 +423,6 @@ definitions:
         required: true
       account_type:
         type: string
-        default: agent
         required: true
         enum:
           - agent
