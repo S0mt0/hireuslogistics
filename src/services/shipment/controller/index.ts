@@ -453,8 +453,6 @@ export class ShipmentController {
    */
   public handlePaymentCallBack = async (req: CustomRequest, res: Response) => {
     const { status, tx_ref, transaction_id } = req.body;
-    const user = await User.findById(req.user.userId);
-    if (!user) reject();
 
     if (status === "successful" || status === "completed") {
       const transactionDetails = await Transaction.findOne({
@@ -493,7 +491,7 @@ export class ShipmentController {
         return res.status(200).json({
           success: "true",
           message: "Subscription successful",
-          data: { user, transaction: transactionDetails },
+          data: { transaction: transactionDetails },
         });
       } else {
         // Inform the customer their payment was unsuccessful
