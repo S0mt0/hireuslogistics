@@ -421,6 +421,12 @@ definitions:
         type: string
         default: Doe
         required: true
+      account_type:
+        type: string
+        default: agent
+        required: true
+        enum:
+          - agent
       phone:
         type: string
         default: 08148696119
