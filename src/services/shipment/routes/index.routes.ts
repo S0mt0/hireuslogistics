@@ -23,16 +23,16 @@ export default (router: Router) => {
   router.get(
     "/shipment/initiate-checkout",
     authenticator,
-    validateRoles(["user"])
-    // controller.initiatePayment
+    validateRoles(["user"]),
+    controller.initiatePayment
   );
 
   router.post(
-    "/shipment/commission-callback",
+    "/shipment/payment-callback",
     authenticator,
-    validateRoles(["user"])
-    // validate(_.PaymentCallbackSchema),
-    // controller.handlePaymentCallBack
+    validateRoles(["user"]),
+    validate(_.PaymentCallbackSchema),
+    controller.handlePaymentCallBack
   );
 
   router
