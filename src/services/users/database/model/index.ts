@@ -83,6 +83,8 @@ AddressSchema.pre("save", function () {
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
+    googleId: { type: String, unique: true },
+
     first_name: {
       type: String,
       required: [true, "First name is required"],
@@ -194,6 +196,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     },
 
     addresses: [AddressSchema],
+
+    promoCode: String,
 
     products: [
       {

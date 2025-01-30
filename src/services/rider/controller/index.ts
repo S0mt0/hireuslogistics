@@ -48,50 +48,6 @@ export class RiderController {
       req.session.company
     );
 
-    const { code, email, token } = rider.createEmailVerificationToken();
-
-    const mailOptions = template.others.emailVerificationTemplate(
-      rider.fullName,
-      code
-    );
-
-    await this.mail.viaNodemailer({ ...mailOptions, to: email });
-
-    res.setHeader("Authorization", token);
-    return res.status(status.CREATED).json({
-      success: true,
-      message: `Booyah! You have just added one new rider! Activate account using the code that was sent to ${obscureEmail(email)}`,
-    });
-  };
-
-  /**
-   * @route {POST} /api/v1/r/verify-email
-   * @access public */
-  public verifyEmail = async (req: CustomRequest, res: Response) => {
-    const { verification_code } = req.body;
-
-    const { data, error } = verifyAuthorization(
-      req,
-      "That code was valid for 1 hour. Please try again."
-    );
-
-    if (error) sendError.unauthorizationError(error);
-
-    const rider = await this.service.findByEmail(data?.email);
-    if (!rider) reject();
-
-    if (rider.verified_email)
-      return res.status(status.OK).json({
-        success: true,
-        message: "This email has been verified.",
-      });
-
-    if (verification_code.toString() !== data?.code.toString())
-      sendError.BadRequestError("Oops! That code was not a match, try again.");
-
-    rider.verified_email = true;
-    await rider.save();
-
     await this.mail.send({
       to: rider.email,
       subject: "Welcome to HireUs Logistics",
@@ -115,6 +71,58 @@ export class RiderController {
       data: { rider },
     });
   };
+
+  /**
+   * @route {POST} /api/v1/r/verify-email
+   * @access public */
+  // public verifyEmail = async (req: CustomRequest, res: Response) => {
+  //   const { verification_code } = req.body;
+
+  //   const { data, error } = verifyAuthorization(
+  //     req,
+  //     "That code was valid for 1 hour. Please try again."
+  //   );
+
+  //   if (error) sendError.unauthorizationError(error);
+
+  //   const rider = await this.service.findByEmail(data?.email);
+  //   if (!rider) reject();
+
+  //   if (rider.verified_email)
+  //     return res.status(status.OK).json({
+  //       success: true,
+  //       message: "This email has been verified.",
+  //     });
+
+  //   if (verification_code.toString() !== data?.code.toString())
+  //     sendError.BadRequestError("Oops! That code was not a match, try again.");
+
+  //   rider.verified_email = true;
+  //   await rider.save();
+
+  //   await this.mail.send({
+  //     to: rider.email,
+  //     subject: "Welcome to HireUs Logistics",
+  //     context: {
+  //       password: rider.plate_number,
+  //       fullName: rider.fullName,
+  //       // `company_name` as a property is accessible because it's been autopopulated from the rider's schema definition
+  //       company: (rider.company as any)?.company_name,
+  //       riderId: rider.rider_id,
+  //       baseUrl: envs.baseUrl,
+  //       email: rider.email,
+  //     },
+  //     template: "rider-onboarding",
+  //   });
+
+  //   res.setHeader("Authorization", rider.createAccessToken());
+  //   return res.status(status.OK).json({
+  //     success: true,
+  //     message:
+  //       "Email verification successful. Check your inbox for more details.",
+  //     data: { rider },
+  //   });
+  // };
 
   /**
    * @route {POST} /api/v1/r/login
@@ -268,34 +276,34 @@ export class RiderController {
    * @route {GET} /api/v1/r/email/resend-code
    * @access public
    */
-  public resendEmailVerificationCode = async (
-    req: CustomRequest,
-    res: Response
-  ) => {
-    const { data, error } = verifyAuthorization(req);
-    if (error) sendError.unauthorizationError(error);
+  // public resendEmailVerificationCode = async (
+  //   req: CustomRequest,
+  //   res: Response
+  // ) => {
+  //   const { data, error } = verifyAuthorization(req);
+  //   if (error) sendError.unauthorizationError(error);
 
-    const rider = await this.service.findByEmail(data?.email);
-    if (!rider) reject();
+  //   const rider = await this.service.findByEmail(data?.email);
+  //   if (!rider) reject();
 
-    const { code, token, email } = rider.createEmailVerificationToken();
+  //   const { code, token, email } = rider.createEmailVerificationToken();
 
-    const mailOptions = template.others.emailVerificationResendTemplate(
-      rider.fullName,
-      code
-    );
+  //   const mailOptions = template.others.emailVerificationResendTemplate(
+  //     rider.fullName,
+  //     code
+  //   );
 
-    await this.mail.viaNodemailer({
-      ...mailOptions,
-      to: email,
-    });
+  //   await this.mail.viaNodemailer({
+  //     ...mailOptions,
+  //     to: email,
+  //   });
 
-    res.setHeader("Authorization", token);
-    return res.status(status.OK).json({
-      success: true,
-      message: `A code has been sent to ${obscureEmail(email)}`,
-    });
-  };
+  //   res.setHeader("Authorization", token);
+  //   return res.status(status.OK).json({
+  //     success: true,
+  //     message: `A code has been sent to ${obscureEmail(email)}`,
+  //   });
+  // };
 
   public getProfile = async (req: CustomRequest, res: Response) => {
     return res
@@ -432,6 +440,36 @@ export class RiderController {
     });
   };
 
+  
+  /**
+ * Handles request to fetch all riders (within a specified radius) near a location.
+ * @route {POST} /api/v1/r/riders/get-nearby-riders
+ * @access protected
+ */
+public getNearbyRiders = async (req: CustomRequest, res: Response) => {
+  const query = req.query;
+
+  const user = req.session.user;
+
+  const { riders, page } = await this.service.getNearbyRiders({
+    query,
+    user,
+  });
+
+  let message = "Success";
+
+  if (!riders.length && page <= 1)
+    message =
+      "Currently, there are no riders close to your location. Please check back later.";
+
+  return res.status(status.OK).json({
+    success: true,
+    message,
+    data: { nbHits: riders.length, riders },
+  });
+};
+
+
   /**
    * Get rider's shipments history
    * @route {POST} /api/v1/r/shipments/history
@@ -563,7 +601,6 @@ export class RiderController {
         );
 
       const response = await verifyFlwPayment(transaction_id);
-      console.log("response", response);
 
       if (
         response.data.status === "successful" &&

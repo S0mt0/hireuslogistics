@@ -20,6 +20,21 @@ export default (router: Router) => {
       controller.getAllShipment
     );
 
+  router.get(
+    "/shipment/initiate-checkout",
+    authenticator,
+    validateRoles(["user"]),
+    controller.initiatePayment
+  );
+
+  router.post(
+    "/shipment/payment-callback",
+    authenticator,
+    validateRoles(["user"]),
+    validate(_.PaymentCallbackSchema),
+    controller.handlePaymentCallBack
+  );
+
   router
     .route("/shipment/:shipmentId")
     .patch(
@@ -62,4 +77,6 @@ export default (router: Router) => {
     validateRoles(["user", "admin", "x-admin"]),
     controller.resumeShipment
   );
+
+
 };

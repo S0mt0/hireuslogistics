@@ -62,6 +62,8 @@ export const NewShipmentDataSchema = Joi.object({
   }).required(),
 
   terms_of_service: Joi.boolean().valid(true).required(),
+
+  deliveryType: Joi.string().trim(),
 }).required();
 
 /** Joi Validation Schema for updating a shipment*/
@@ -130,6 +132,8 @@ export const UpdateShipmentDataSchema = Joi.object({
   }),
 
   status: Joi.string().valid(...allowedShipmentStati),
+
+  deliveryType: Joi.string().trim().required(),
 })
   .unknown(true)
   .required();
@@ -150,3 +154,17 @@ export const CancellationReasonSchema = Joi.object({
     otherwise: Joi.string().trim().optional(),
   }).required(),
 }).required();
+
+
+export const InitiateShipmentSchema = Joi.object({
+  amount: Joi.string().required(), 
+  shipmentId: Joi.string().required(), 
+  tracking_number: Joi.string().required(),
+  redirect_url: Joi.string().required(),
+});
+
+export const PaymentCallbackSchema = Joi.object({
+  status: Joi.string().required(),
+  tx_ref: Joi.string().required(),
+  transaction_id: Joi.string().required(),
+});

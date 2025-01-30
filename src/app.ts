@@ -27,8 +27,14 @@ colors.setTheme({
 });
 
 // Imports - custom modules
-import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
-import { errorHandler, verifyFlwPayment } from "./library";
+import {
+  account_type,
+  corsOptions,
+  envs,
+  initializeCloudinary,
+  swagger,
+} from "./config";
+import { errorHandler, roles, verifyFlwPayment } from "./library";
 import router from "./api/router";
 
 initializeCloudinary();
@@ -99,7 +105,7 @@ app.use(errorHandler);
 const startServer = async () => {
   try {
     await connect(process.env.DB_URL!);
-    console.log("Connection to database established successfully".bgWhite);
+    console.log("Connection to database established successfully".rainbow);
 
     app.listen(PORT, () =>
       console.log(`Server is listening on port: ${PORT}`.blue)

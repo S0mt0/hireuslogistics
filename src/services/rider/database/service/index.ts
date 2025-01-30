@@ -18,7 +18,8 @@ import { IReportModel } from "../../../report/database/interface";
 import { Shipment } from "../../../shipment/database/model";
 import { IShipmentModel } from "../../../shipment/database/interface";
 import { CustomGenericDocument } from "../../../../types";
-import { RIDER_SHIPMENT_PROXIMITY } from "../../../../config";
+import { RIDER_SHIPMENT_PROXIMITY, USER_PROXIMITY } from "../../../../config";
+import { IUser } from "services/users/database/interface";
 
 /** Rider service class. */
 export class RiderService {
@@ -312,6 +313,114 @@ export class RiderService {
 
     return { shipments, page };
   };
+
+  /**
+   * Finds nearby riders based on user location or fallback to query coordinates
+   * @param query User query parameters (with lat, lng, radius)
+   * @param user User details (including address)
+   * @returns Nearby riders
+   */
+  public async getNearbyRiders({
+    query,
+    user,
+  }: {
+    query?: { [key: string]: any };
+    user: CustomGenericDocument<IUser>; // The user making the request
+  }) {
+    // Extract coordinates from the user's address if available
+    const userCoordinates = user.addresses.map((val) => ({
+      latitude: val.latitude,
+      longitude: val.longitude,
+    }));
+
+    let defaultCoordinates: [number, number] | null = null;
+
+    // Use the user's last address as the default if available
+    if (userCoordinates.length > 0) {
+      const { latitude, longitude } =
+        userCoordinates[userCoordinates.length - 1];
+      if (latitude !== undefined && longitude !== undefined) {
+        defaultCoordinates = [longitude, latitude];
+      }
+    }
+
+    // Validate the query coordinates
+    const { radius, lng, lat } = query || {};
+    let coordinates: [number, number] = defaultCoordinates;
+
+    // Override coordinates if valid lat/lng are provided in the query
+    if (lng && lat) {
+      if (isNaN(parseFloat(lat)) || isNaN(parseFloat(lng))) {
+        sendError.BadRequestError("`lat` or `lng` must be valid numbers");
+      } else {
+        coordinates = [parseFloat(lng.trim()), parseFloat(lat.trim())];
+      }
+    } else if (!defaultCoordinates) {
+      // If no user address and no query coordinates, throw an error
+      sendError.BadRequestError(
+        "No valid location provided to find nearby riders."
+      );
+    }
+
+    // Set the search radius in meters
+    let radiusInMeters = USER_PROXIMITY; // Default 5km
+    if (radius) {
+      if (isNaN(radius)) {
+        sendError.BadRequestError("`radius` must be a number");
+      } else {
+        radiusInMeters = parseInt(radius.trim(), 10);
+      }
+    }
+
+    // Pagination logic
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    // MongoDB aggregation pipeline to find nearby riders
+    const pipeline: PipelineStage[] = [
+      {
+        $geoNear: {
+          near: {
+            type: "Point",
+            coordinates,
+          },
+          distanceField: "distanceInMeters",
+          maxDistance: radiusInMeters,
+          spherical: true,
+          key: "address.location", // Ensure riders have `address.location`
+        },
+      },
+      {
+        $addFields: {
+          distanceAway: {
+            kilometers: { $divide: ["$distanceInMeters", 1000] },
+            meters: "$distanceInMeters",
+          },
+        },
+      },
+      {
+        $match: { status: "active", presence: "online" }, // Filter active and online riders
+      },
+      { $skip: skip },
+      { $limit: limit },
+      {
+        $project: {
+          _id: 1,
+          name: 1,
+          email: 1,
+          status: 1,
+          distanceAway: 1,
+          location: 1,
+        },
+      },
+    ];
+
+    // Execute the aggregation pipeline to find nearby riders
+    const riders = await Rider.aggregate(pipeline);
+
+    return { riders, page };
+  }
 
   public acceptShipment = async ({
     rider,

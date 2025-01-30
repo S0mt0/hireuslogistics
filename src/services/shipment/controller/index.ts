@@ -8,16 +8,22 @@ import { User } from "../../users/database/model";
 import { CustomRequest } from "../../../types";
 
 import {
+  generateId,
   getCommission,
   getCostFactor,
   getRandomNumbers,
   getTravelTime,
+  initiateFlwPayment,
+  reject,
   sendError,
   validateObjectId,
+  verifyFlwPayment,
 } from "../../../library";
 import { MAX_DEFAULT_COUNT } from "../../../config";
 
 import { IShipment } from "../database";
+import { Transaction } from "../../../models/transactions";
+import { PaymentInitializationPayload } from "types/utils";
 
 export class ShipmentController {
   private service: ShipmentService;
@@ -59,6 +65,11 @@ export class ShipmentController {
         valueInMinutes,
         +user.subscription.discount
       );
+    }
+
+    // Check if the delivery type is "express" and add 500 Naira to the shipment cost
+    if (req.body.deliveryType === "express") {
+      shipment_cost += 500;
     }
 
     // update shipment's intrinsic properties
@@ -374,6 +385,129 @@ export class ShipmentController {
       data: { shipment },
     });
   };
+
+  /**
+ * `POST` /initiate-checkout
+ * @payload {status, tx_ref, transaction_id}
+ */
+public initiatePayment = async (req: CustomRequest, res: Response)=> {
+  const { userId } = req.user;
+
+  const { shipmentId, tracking_number, redirect_url } = req.body;
+
+  if (!tracking_number || !redirect_url) {
+    return sendError.BadRequestError("Missing required fields");
+  }
+
+  if (!shipmentId) sendError.BadRequestError("Missing shipment id");
+  validateObjectId(shipmentId);
+
+  const shipment = await this.service.findShipment({ shipmentId, userId });
+
+  if (shipment.status === "cancelled")
+    sendError.duplicateRequestError("This shipment is already cancelled");
+
+  const tx_ref = `SHIP-${generateId(6)}`;
+
+  const payload: PaymentInitializationPayload = {
+    tx_ref,
+    redirect_url,
+    amount: shipment.shipment_cost.toString(),
+    customer: {
+      email: shipment.sender.email,
+      name: `${shipment.sender.name}`,
+      phonenumber: `${shipment.sender.phone}`,
+    },
+    meta: {
+      consumer_id: userId,
+      shipmentId,
+    },
+    customizations: {
+      logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
+      title: "HireUs Logistics",
+    },
+    payment_options: "card banktransfer nqr account",
+    currency: "NGN",
+  };
+
+  const paymentUrl = await initiateFlwPayment(payload);
+
+  const transaction = new Transaction({
+    type: "user-checkout",
+    customer_id: userId,
+    amount: shipment.shipment_cost.toString(),
+    ref: tx_ref,
+    shipment_tracking: shipment.tracking_number,
+  });
+
+  res.status(status.OK).json({
+    success: true,
+    message: "Redirect to the provided url to complete checkout",
+    data: { paymentUrl },
+  });
+};
+
+/**
+ * `POST` /subscription-callback
+ * @payload {status, tx_ref, transaction_id}
+ */
+public handlePaymentCallBack = async (req: CustomRequest, res: Response) => {
+  const { status, tx_ref, transaction_id } = req.body;
+  const user = await User.findById(req.user.userId);
+  if (!user) reject();
+
+  if (status === "successful" || status === "completed") {
+    const transactionDetails = await Transaction.findOne({
+      ref: tx_ref,
+    });
+
+    if (!transactionDetails)
+      sendError.notfoundError("This transaction was not found");
+
+    if (transactionDetails.status)
+      sendError.duplicateRequestError(
+        "This transaction has already been approved"
+      );
+
+    const response = await verifyFlwPayment(transaction_id);
+
+    if (
+      response.data.status === "successful" &&
+      response.data.amount === +transactionDetails.amount &&
+      response.data.currency === "NGN"
+    ) {
+      // Success! Confirm the customer's payment
+      //   Send user a confirmation email
+      transactionDetails.status = true;
+      transactionDetails.transaction_id = transaction_id;
+      await transactionDetails.save();
+
+      const shipment = await this.service.findShipmentByTracking(transactionDetails.shipment_tracking);
+      if (!shipment) return sendError.notfoundError("Shipment not found");
+
+      shipment.status = "accepted"; // Set payment status as accepted
+      await shipment.save();
+   
+      await user.save();
+
+      return res.status(200).json({
+        success: "true",
+        message: "Subscription successful",
+        data: { user, transaction: transactionDetails },
+      });
+    } else {
+      // Inform the customer their payment was unsuccessful
+      sendError.BadRequestError(
+        "Sorry, this transaction could not be verified."
+      );
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong, try again later.",
+    });
+  }
+}
 }
 
 /** Class containing all shipment routes handlers */

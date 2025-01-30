@@ -5,13 +5,11 @@ import { CustomRequest } from "../../../types";
 import {
   deleteImageFromCloudinary,
   selectivelyUpdateCompanyProfile,
-  selectivelyUpdateRiderProfile,
   sendError,
   uploadImageToCloudinary,
   validateObjectId,
 } from "./../../../library";
 
-import { envs, timeIn } from "../../../config";
 import { CompanyAccService, companyAccService } from "../database/service";
 import { ICompanyModel } from "../database/interface";
 import { CompanyAccount } from "../database/model";
@@ -131,7 +129,27 @@ class CompanyController {
       data: { nbHits: riders.length, riders },
     });
   };
-}
 
+  /**
+   * Controller to fetch all companies and their registered riders.
+   * @param {CustomRequest} req - Express CustomRequest object.
+   * @param {import("express").Response} res - Express response object.
+   */
+  public fetchAllCompaniesWithRiders = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const { query } = req;
+
+    const companiesWithRiders =
+      await this.service.getAllCompaniesWithRiders(query);
+
+    res.status(status.OK).json({
+      success: true,
+      message: "Companies and their riders fetched successfully",
+      data: companiesWithRiders,
+    });
+  };
+}
 /** All company routes handlers */
 export const controller = new CompanyController();

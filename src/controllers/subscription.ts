@@ -122,11 +122,18 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
     currency,
   };
 
+  // const verifyPaymentLink = await verifyFlwPayment(subscription_id);
+  // console.log(verifyPaymentLink)
+
+  // if (verifyPaymentLink.data.status === "success")
+  //   sendError.BadRequestError("The transaction has already exist");
+
   const paymentUrl = await initiateFlwPayment(payload);
 
-  await Transaction.create({
+ const transac =  await Transaction.create({
     type: "vendor-subscription",
     customer_id: user.id,
+    // transaction_id: generateId(6),
     amount,
     ref: tx_ref,
     subscription_id,

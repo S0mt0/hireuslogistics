@@ -19,13 +19,6 @@ export default (router: Router) => {
     controller.register
   );
 
-  // verify email
-  router.post(
-    "/r/verify-email",
-    validate(_.VerifyEmailDataSchema),
-    controller.verifyEmail
-  );
-
   // login
   router.post("/r/login", validate(_.LoginDataSchema), controller.logIn);
 
@@ -45,9 +38,6 @@ export default (router: Router) => {
 
   // resend password-reset code
   router.get("/r/password/resend-code", controller.resendPasswordResetCode);
-
-  // resend emai verification code
-  router.get("/r/email/resend-code", controller.resendEmailVerificationCode);
 
   // password-reset
   router.put(
@@ -111,6 +101,15 @@ export default (router: Router) => {
       message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     controller.getNearbyPendingShipments
+  );
+
+  router.get(
+    "/r/get-nearby-riders",
+    authenticator,
+    validateRoles(["user", "rider"], {
+      message: "This route is exclusive to riders🏍️🏍️🏍️",
+    }),
+    controller.getNearbyRiders
   );
 
   router.post(

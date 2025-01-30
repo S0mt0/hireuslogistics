@@ -9,6 +9,7 @@ type Person = {
 };
 
 export type Payment = {
+  status: string;
   payer: "sender" | "receiver";
   method: "cash" | "bank transfer";
 };
@@ -106,6 +107,8 @@ export interface IShipment {
 
   /** Agreement to terms of service of shipment */
   terms_of_service: boolean;
+
+  deliveryType: "standard" | "express";
 }
 
 export interface IShipmentModel extends Model<IShipment> {

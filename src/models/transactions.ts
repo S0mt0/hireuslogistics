@@ -8,12 +8,17 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
     transaction_id: {
       type: String,
       unique: true,
-      default: generateId(6),
+      default: () => generateId(6),
     },
 
     ref: {
       type: String,
       required: true,
+      unique: true,
+    },
+
+    shipment_tracking: {
+      type: String,
       unique: true,
     },
 
@@ -43,7 +48,7 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
 
     type: {
       type: String,
-      enum: ["rider-payment", "vendor-subscription"],
+      enum: ["rider-payment", "vendor-subscription", "user-checkout"],
       required: true,
     },
 

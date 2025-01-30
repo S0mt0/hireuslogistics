@@ -132,6 +132,41 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/c/company-riders:
+    get:
+      tags:
+        - Company
+      summary: Returns all riders registered under the company
+      description: You can combine query parameters for a more custom data structure. E.g `/api/v1/c/company-riders?sort=-createdAt`. If no queries are provided,.
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: sort
+          in: query
+          description: Sorts the returned array of riders by the provided sort parameter e.g `createdAt`.
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: Paginate companies and riders register under them by result by specifying the number of documents to be returned. E.g. `/api/v1/c/company-riders?limit=3&page=1`. By default, 10 riders documents are returned.
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: Used to paginate companies and riders register under them by results by selecting a specific page to return.
+          required: false
+          type: string
+
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Account was not found
+        "500":
+          description: An unexpected error occurred
+
   /api/v1/c/riders/stat/{riderId}:
     post:
       tags:

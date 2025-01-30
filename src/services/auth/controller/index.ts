@@ -47,6 +47,9 @@ class AuthController {
   public signUp = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
 
+    const refreshTokenExpiresIn = timeIn.hours[1];
+
+
     // Check for account types and make registrations based on it.
     switch (payload.account_type) {
       // COMPANY ACCOUNT REGISTRATION
@@ -101,7 +104,9 @@ class AuthController {
       await this.mail.viaNodemailer({ ...mailOptions, to: this.session.email });
     }
 
+
     res.setHeader("Authorization", this.token);
+
     return res.status(status.CREATED).json({
       success: true,
       message: `Registration successful. Verify your email with the code that was sent to ${obscureEmail(this.session.email || this.session.contact.email)}`,

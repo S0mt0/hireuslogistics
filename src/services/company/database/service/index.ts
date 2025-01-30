@@ -237,6 +237,72 @@ export class CompanyAccService {
 
     return rider;
   }
+
+  /**
+   * Fetch all companies and their registered riders.
+   * @param {Object} query - Query parameters for sorting, pagination, and filtering.
+   * @returns {Promise<Object[]>} - List of companies with their riders.
+   */
+  public async getAllCompaniesWithRiders(query: any): Promise<ICompany[]> {
+    const { sort, page = 1, limit = 10 } = query;
+
+    if (page < 1 || limit < 1) {
+      throw new Error(
+        "'limit' or 'page' query params must be positive numbers"
+      );
+    }
+
+    const skip = (page - 1) * limit;
+
+    // Sorting logic for companies
+    let sortObject: Record<string, 1 | -1>  = { createdAt: -1 }; // Default: sort by creation date descending
+    if (sort) {
+      const sortList = sort.split(",").map((val: string) => {
+        const order = val.startsWith("-") ? -1 : 1;
+        const field = val.startsWith("-") ? val.substring(1) : val;
+        return { [field]: order };
+      });
+
+      sortObject = sortList.reduce(
+        (acc: any, cur: any) => ({ ...acc, ...cur }),
+        {}
+      );
+    }
+
+    // Aggregation pipeline for fetching companies and their riders
+    const pipeline: PipelineStage[] = [
+      {
+        $lookup: {
+          from: "riders", // Assuming the rider collection is named 'riders'
+          localField: "_id",
+          foreignField: "company", // Assuming the `company` field in riders references the company ID
+          as: "riders",
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          company_id: 1,
+          company_name: 1,
+          contact: 1,
+          riders: {
+            _id: 1,
+            first_name: 1,
+            last_name: 1,
+            email: 1,
+            bike_brand: 1,
+            plate_number: 1,
+            status: 1,
+          },
+        },
+      },
+      { $sort: sortObject },
+      { $skip: skip },
+      { $limit: limit },
+    ];
+
+    return await this.companyAccModel.aggregate(pipeline);
+  }
 }
 
 /**

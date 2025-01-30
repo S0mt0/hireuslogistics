@@ -10,6 +10,9 @@ import {
 import { ProductDoc } from "../../../product/database/interface";
 
 export interface IUser {
+  /** Google userId */
+  googleId: string;
+
   /** User's first name */
   first_name: string;
 
@@ -63,6 +66,9 @@ export interface IUser {
 
   /** Unique code used to invite other users. This code will be associated to each user */
   referrer_code: string;
+
+  /** PromoCode of user */
+  promoCode: string;
 
   /** Array of addresses associated with a user */
   addresses: IAddress[];

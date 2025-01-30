@@ -7,8 +7,9 @@ import reportRiderService from "../services/report/routes/index.routes";
 
 import authService from "../services/auth/routes/index.routes";
 import userService from "../services/users/routes/index.routes";
+import agentService from "../services/agent/routes/index.routes";
 import companyService from "../services/company/routes/index.routes";
-import adminService from "../services/users/routes/admin.routes";
+import adminService from "../services/admin/routes/index.routes";
 import riderService from "../services/rider/routes/index.routes";
 import appListService from "../services/app-lists/routes/admin.routes";
 import subscriptionService from "../routes/subscription/index.routes";
@@ -22,9 +23,13 @@ export default () => {
   /** auth routes */
   authService(router);
 
+  /** rider routes */
   riderService(router);
 
   shipmentV2(router);
+
+  /** agent routes */
+  agentService(router);
 
   subscriptionService(router);
 
