@@ -1,3 +1,4 @@
+// import { generateId } from './../../../../library/utils/toolkit/index';
 import mongoose from "mongoose";
 import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
@@ -20,13 +21,14 @@ import {
 } from "../../../../config";
 import { IAddress, Virtuals } from "../../../../types";
 
+
 const AddressSchema = new mongoose.Schema<IAddress>(
   {
     addressId: {
       type: String,
       required: true,
-      // unique: true,
-      default: "hghggtty"
+      unique: true,
+      default: generateId(8)
     },
 
     location: {
@@ -101,7 +103,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
 
     referrer_code: {
       type: String,
-      // unique: true,
+      unique: true,
       default: generateId(8),
     },
 
@@ -360,3 +362,5 @@ userSchema.methods._updateSubscriptionStatus = function () {
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);
+
+
