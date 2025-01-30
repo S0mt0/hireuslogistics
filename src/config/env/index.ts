@@ -9,6 +9,9 @@ export const envs = {
 
   googleMapsApiKey: process.env?.GOOGLE_MAPS_API_KEY as string,
 
+  googleClientId: process.env?.GOOGLE_CLIENT_ID as string,
+  googleClientSecret: process.env?.GOOGLE_CLIENT_SECRET as string,
+
   dbURL: process.env.DB_URL as string,
 
   baseUrlProd: process.env.BASEURLPROD as string,

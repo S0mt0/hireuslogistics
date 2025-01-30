@@ -10,6 +10,9 @@ import {
 import { ProductDoc } from "../../../product/database/interface";
 
 export interface IUser {
+  /** Google userId */
+  googleId: string;
+
   /** User's first name */
   first_name: string;
 
