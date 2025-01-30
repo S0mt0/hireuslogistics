@@ -33,11 +33,6 @@ export const SignUpDataSchema = Joi.object({
     .max(30)
     .required(),
 
-  state_of_residence: Joi.string().when(account_type, {
-    is: Joi.string().valid(accounts.ADMIN, accounts.AGENT),
-    then: Joi.required(),
-  }),
-
 
 });
 
