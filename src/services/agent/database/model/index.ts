@@ -122,16 +122,6 @@ const agentSchema = new mongoose.Schema<IAgent, IAgentModel, Virtuals>(
       required: [true, "Password is required"],
     },
 
-    state_of_residence: {
-      type: String,
-      required: [
-        function () {
-          return this.account_type !== "admin";
-        },
-        "State of residence is required",
-      ],
-    },
-
     defaultAddress: { type: Boolean, default: true },
 
     defaultCount: { type: Number, default: 0, max: 3 },
