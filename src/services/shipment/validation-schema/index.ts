@@ -154,3 +154,11 @@ export const CancellationReasonSchema = Joi.object({
     otherwise: Joi.string().trim().optional(),
   }).required(),
 }).required();
+
+
+export const InitiateShipmentSchema = Joi.object({
+  amount: Joi.string().required(), 
+  shipmentId: Joi.string().required(), 
+  tracking_number: Joi.string().required(),
+  redirect_url: Joi.string().required(),
+});

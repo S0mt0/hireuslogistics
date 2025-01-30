@@ -27,8 +27,14 @@ colors.setTheme({
 });
 
 // Imports - custom modules
-import { corsOptions, envs, initializeCloudinary, swagger } from "./config";
-import { errorHandler, verifyFlwPayment } from "./library";
+import {
+  account_type,
+  corsOptions,
+  envs,
+  initializeCloudinary,
+  swagger,
+} from "./config";
+import { errorHandler, roles, verifyFlwPayment } from "./library";
 import router from "./api/router";
 
 initializeCloudinary();

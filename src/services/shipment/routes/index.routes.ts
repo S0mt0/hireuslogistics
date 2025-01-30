@@ -77,4 +77,6 @@ export default (router: Router) => {
     validateRoles(["user", "admin", "x-admin"]),
     controller.resumeShipment
   );
+
+
 };
