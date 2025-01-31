@@ -663,11 +663,36 @@ export class RiderService {
       status: "delivered",
     });
 
-    const summary = {
-      total_reviews,
-      total_reports,
-      total_delivered_shipments,
-    };
+    const total_shipment_pending = await Shipment.countDocuments({
+      rider: userId,
+      status: "pending",
+    });
+
+    const total_shipment_canceled = await Shipment.countDocuments({
+      rider: userId,
+      status: "canceled",
+    });
+
+    const delivered_shipments = await Shipment.find({ rider: userId, status: "delivered" })
+    .skip(skip)
+    .limit(limit)
+    .sort("-createdAt");
+
+    const pending_shipments = await Shipment.find({ rider: userId, status: "pending" })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const canceled_shipments = await Shipment.find({ rider: userId, status: "canceled" })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const summary = [
+      { title: "Total Shipment Delivered", total: total_delivered_shipments, shipments: delivered_shipments },
+      { title: "Total Shipment Pending", total: total_shipment_pending, shipments: pending_shipments },
+      { title: "Total Shipment Rejected", total: total_shipment_canceled, shipments: canceled_shipments }
+    ]
 
     return { summary, reports, reviews };
   };
