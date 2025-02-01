@@ -432,7 +432,7 @@ export class ShipmentController {
 
     const paymentUrl = await initiateFlwPayment(payload);
 
-    const transaction = new Transaction({
+    const transac = await Transaction.create({
       type: "user-checkout",
       customer_id: userId,
       amount: shipment.shipment_cost.toString(),
