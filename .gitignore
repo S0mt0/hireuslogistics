@@ -12,7 +12,7 @@ package-lock.json
 node_modules/
 jspm_packages/
 build/
-.dist/
+dist/
 
 # dotenv environment variable files
 .env
