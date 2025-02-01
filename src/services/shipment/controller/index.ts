@@ -387,8 +387,8 @@ export class ShipmentController {
   };
 
   /**
-   * `POST` /initiate-checkout
-   * @payload {status, tx_ref, transaction_id}
+   * `POST` /api/v1/initiate-checkout
+   * @payload {shipmentId, tracking_number, redirect_url}
    */
   public initiatePayment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;

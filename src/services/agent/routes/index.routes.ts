@@ -33,7 +33,7 @@ export default (router: Router) => {
   );
 
   // reset email code
-  router.post(
+  router.get(
     "/agent/email/resend-code",
     agentController.resendEmailVerificationCode
   );

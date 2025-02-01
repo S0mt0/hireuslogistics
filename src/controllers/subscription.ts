@@ -67,7 +67,7 @@ export const getAllPlans = async (_: CustomRequest, res: Response) => {
 };
 
 /**
- * `POST` /api/v1/initiate-subscription 
+ * `POST` /api/v1/subscription/initiate-subscription 
 @payload {subscription_id, subscription_plan,redirect_url}
  */
 export async function initiateSubscription(req: CustomRequest, res: Response) {
@@ -143,7 +143,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
   res.status(status.OK).json({
     success: true,
     message: "Redirect to the provided url to complete checkout",
-    data: { paymentUrl, transac },
+    data: { paymentUrl },
   });
 }
 
