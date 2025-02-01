@@ -274,8 +274,8 @@ class ShipmentController {
             });
         });
         /**
-         * `POST` /initiate-checkout
-         * @payload {status, tx_ref, transaction_id}
+         * `POST` /api/v1/initiate-checkout
+         * @payload {shipmentId, tracking_number, redirect_url}
          */
         this.initiatePayment = (req, res) => __awaiter(this, void 0, void 0, function* () {
             const { userId } = req.user;
@@ -311,7 +311,7 @@ class ShipmentController {
                 currency: "NGN",
             };
             const paymentUrl = yield (0, library_1.initiateFlwPayment)(payload);
-            const transaction = new transactions_1.Transaction({
+            const transac = yield transactions_1.Transaction.create({
                 type: "user-checkout",
                 customer_id: userId,
                 amount: shipment.shipment_cost.toString(),

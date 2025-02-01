@@ -62,7 +62,7 @@ const getAllPlans = (_, res) => __awaiter(void 0, void 0, void 0, function* () {
 });
 exports.getAllPlans = getAllPlans;
 /**
- * `POST` /api/v1/initiate-subscription
+ * `POST` /api/v1/subscription/initiate-subscription
 @payload {subscription_id, subscription_plan,redirect_url}
  */
 function initiateSubscription(req, res) {

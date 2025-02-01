@@ -31,10 +31,6 @@ exports.SignUpDataSchema = joi_1.default.object({
         .onlyLatinCharacters()
         .max(30)
         .required(),
-    state_of_residence: joi_1.default.string().when(constants_1.account_type, {
-        is: joi_1.default.string().valid(constants_1.accounts.ADMIN, constants_1.accounts.AGENT),
-        then: joi_1.default.required(),
-    }),
 });
 /** Joi Validation Schema for email verification data */
 exports.VerifyEmailDataSchema = joi_1.default.object({

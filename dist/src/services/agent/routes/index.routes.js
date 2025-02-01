@@ -38,7 +38,7 @@ exports.default = (router) => {
     // log in agent
     router.post("/agent/login", (0, library_1.validate)(_.LoginDataSchema), controller_1.agentController.logIn);
     // reset email code
-    router.post("/agent/email/resend-code", controller_1.agentController.resendEmailVerificationCode);
+    router.get("/agent/email/resend-code", controller_1.agentController.resendEmailVerificationCode);
     // resend password-reset code
     router.get("/agent/password/resend-code", controller_1.agentController.resendPasswordResetCode);
     // forgot password

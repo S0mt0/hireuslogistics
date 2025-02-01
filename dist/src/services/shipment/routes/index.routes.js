@@ -32,7 +32,7 @@ exports.default = (router) => {
         .route("/shipment")
         .post(library_1.authenticator, (0, library_1.validate)(_.NewShipmentDataSchema), (0, library_1.validateRoles)(["user", "admin", "x-admin"]), controller_1.controller.createShipment)
         .get(library_1.authenticator, (0, library_1.validateRoles)(["user", "admin", "x-admin"]), controller_1.controller.getAllShipment);
-    router.get("/shipment/initiate-checkout", library_1.authenticator, (0, library_1.validateRoles)(["user"]), controller_1.controller.initiatePayment);
+    router.post("/shipment/initiate-checkout", library_1.authenticator, (0, library_1.validateRoles)(["user"]), controller_1.controller.initiatePayment);
     router.post("/shipment/payment-callback", library_1.authenticator, (0, library_1.validateRoles)(["user"]), (0, library_1.validate)(_.PaymentCallbackSchema), controller_1.controller.handlePaymentCallBack);
     router
         .route("/shipment/:shipmentId")
