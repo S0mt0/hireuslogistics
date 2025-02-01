@@ -256,7 +256,7 @@ paths:
           description: An unexpected error occurred
 
   /api/v1/shipment/initiate-payment:
-    get:
+    post:
       tags:
         - Shipment
       summary: Handles initiation of shipment-payment by user

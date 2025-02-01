@@ -143,7 +143,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
   res.status(status.OK).json({
     success: true,
     message: "Redirect to the provided url to complete checkout",
-    data: { paymentUrl },
+    data: { paymentUrl, transac },
   });
 }
 

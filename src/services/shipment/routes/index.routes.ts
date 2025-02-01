@@ -20,7 +20,7 @@ export default (router: Router) => {
       controller.getAllShipment
     );
 
-  router.get(
+  router.post(
     "/shipment/initiate-checkout",
     authenticator,
     validateRoles(["user"]),
