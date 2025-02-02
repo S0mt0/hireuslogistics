@@ -255,7 +255,7 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/shipment/initiate-payment:
+  /api/v1/shipment/initiate-checkout:
     post:
       tags:
         - Shipment
