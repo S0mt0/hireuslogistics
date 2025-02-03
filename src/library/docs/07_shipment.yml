@@ -485,6 +485,12 @@ definitions:
             type: number
           longitude:
             type: number
+      delivery_type:
+        type: string
+        enum:
+          - standard
+          - express
+        default: standard
 
   review:
     type: object

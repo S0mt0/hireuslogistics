@@ -62,7 +62,7 @@ export default (router: Router) => {
   router.get(
     "/c/riders",
     authenticator,
-    validateRoles(["company"], {
+    validateRoles(["company", "admin"], {
       message: "This route is exclusive to company accounts🏢🏢🏢",
     }),
     controller.getRiders

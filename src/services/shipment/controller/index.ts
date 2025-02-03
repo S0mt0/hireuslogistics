@@ -54,11 +54,9 @@ export class ShipmentController {
         "That shipment covers zero distance. Adjust your location, and try again!"
       );
 
-    const {
-      time: { valueInMinutes },
-    } = await getTravelTime(origin, destination);
+      const { time: { valueInMinutes }} = await getTravelTime(origin, destination);
 
-    let shipment_cost = getCostFactor(valueInMinutes);
+      let shipment_cost = getCostFactor(valueInMinutes);
 
     if (user.subscription && user.subscription.active) {
       shipment_cost = getCostFactor(

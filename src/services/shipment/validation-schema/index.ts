@@ -133,7 +133,7 @@ export const UpdateShipmentDataSchema = Joi.object({
 
   status: Joi.string().valid(...allowedShipmentStati),
 
-  deliveryType: Joi.string().trim().required(),
+  deliveryType: Joi.string().valid('standard', 'express').default('express')
 })
   .unknown(true)
   .required();

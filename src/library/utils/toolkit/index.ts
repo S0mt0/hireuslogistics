@@ -280,8 +280,7 @@ export const getTravelTime = async (
 
         // Extract travel distance from response
         const distance_text = data.routes[0].legs[0].distance.text as string;
-        const distanceInMeters = data.routes[0].legs[0].distance
-          .value as number;
+        const distanceInMeters = data.routes[0].legs[0].distance.value as number;
         const distanceInKilometers = time_value / 1000;
 
         const time = {
@@ -295,6 +294,8 @@ export const getTravelTime = async (
           distanceInMeters,
           distanceInKilometers,
         };
+
+        console.log(time, distance)
 
         return {
           time,
@@ -326,11 +327,11 @@ export const getTravelTime = async (
 export const getCostFactor = (travelTime: number, discount?: number) => {
   let cost;
 
-  if (travelTime <= 1) {
+  if (travelTime <= 5) {
     cost = shipmentCosts.COST_PER_MINUTE;
-  } else if (travelTime > 1 && travelTime <= 5) {
+  } else if (travelTime > 5 && travelTime <= 10) {
     cost = shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
-  } else if (travelTime > 5) {
+  } else if (travelTime > 10 && travelTime <= 15 ) {
     cost = shipmentCosts.COST_ABOVE_5_MINUTES;
   }
 

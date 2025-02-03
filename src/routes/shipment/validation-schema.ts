@@ -10,4 +10,6 @@ export const CoordinatesSchema = Joi.object({
     latitude: Joi.number().required(),
     longitude: Joi.number().required(),
   }).required(),
+
+  deliveryType: Joi.string().valid('standard', 'express').default('standard')
 }).required();
