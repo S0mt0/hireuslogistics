@@ -9,20 +9,36 @@ import { IUserModel } from "../../users/database";
 import { User } from "../../users/database/";
 import { timeIn } from "../../../config";
 import { Agent, AgentService, IAgentModel, agentService } from "../../agent/database";
+import { Shipment, IShipmentModel } from "../../shipment/database";
+import { Rider, IRider, IRiderModel } from "../../rider/database";
+
 
 export class AdminController {
   public db = "User";
   protected userService: UserService;
   protected userModel: IUserModel;
+
   protected agentService: AgentService;
   protected agentModel: IAgentModel;
+
+  protected shipmentModel: IShipmentModel;
+
+  protected riderModel: IRiderModel;
+
+
   private mail: Email;
 
   constructor() {
     this.userService = userService;
     this.userModel = User;
+
     this.agentService = agentService;
     this.agentModel = Agent;
+
+    this.shipmentModel = Shipment;
+
+    this.riderModel = Rider;
+
     this.mail = new Email();
   }
  
@@ -73,6 +89,35 @@ export class AdminController {
     return res
       .status(status.OK)
       .json({ success: true, data: { user: session } });
+  };
+
+  public getSummary = async (req: CustomRequest, res: Response) => {
+    // try {
+      // Get counts of riders, vendors, users, and shipments
+      const [totalRiders, totalUsers, totalShipments] = await Promise.all([
+          this.riderModel.countDocuments(),
+          // VendorModel.countDocuments(),
+          this.userModel.countDocuments(),
+          this.shipmentModel.countDocuments(),
+        ]);
+
+      return res.status(status.OK).json({
+        success: true,
+        message: "Admin summary fetched successfully",
+        data: {
+          totalRiders,
+          // totalVendors,
+          totalUsers,
+          totalShipments,
+        },
+      });
+  //   } catch (error) {
+  //     return res.status(status.INTERNAL_SERVER_ERROR).json({
+  //       success: false,
+  //       message: "An error occurred while fetching the summary",
+  //       error: error.message,
+  //     });
+  //   }
   };
 
 }

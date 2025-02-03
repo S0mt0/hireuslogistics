@@ -255,7 +255,7 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/shipment/initiate-payment:
+  /api/v1/shipment/initiate-checkout:
     post:
       tags:
         - Shipment
@@ -485,6 +485,12 @@ definitions:
             type: number
           longitude:
             type: number
+      delivery_type:
+        type: string
+        enum:
+          - standard
+          - express
+        default: standard
 
   review:
     type: object

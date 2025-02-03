@@ -13,7 +13,8 @@ export default (router: Router) => {
   // refresh token route
   router.get("/a/refresh-token", adminController.refreshToken);
 
-  // get company and their riders routes
+  // get total riders, vendors, users and shipments route
 
+  router.get("/a/summary", adminController.getSummary);
   
 };

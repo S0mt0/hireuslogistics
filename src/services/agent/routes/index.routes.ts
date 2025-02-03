@@ -18,24 +18,11 @@ export default (router: Router) => {
     agentController.register
   );
 
-  // verify email
-  router.post(
-    "/agent/verify-email",
-    validate(_.VerifyEmailDataSchema),
-    agentController.verifyEmail
-  );
-
   // log in agent
   router.post(
     "/agent/login",
     validate(_.LoginDataSchema),
     agentController.logIn
-  );
-
-  // reset email code
-  router.get(
-    "/agent/email/resend-code",
-    agentController.resendEmailVerificationCode
   );
 
    // resend password-reset code
