@@ -84,6 +84,24 @@ paths:
         "500":
           description: An unexpected error occurred
 
+  /api/v1/a/summary:
+    get:
+      tags:
+        - Admin
+      description: Handles returns for total number `riders`, `vendors`, `users` and `shipments` for (admin).
+      summary: Returns summary document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Record was not found
+        "500":
+          description: An unexpected error occurred
+
   /api/v1/auth/a/login:
     post:
       tags:

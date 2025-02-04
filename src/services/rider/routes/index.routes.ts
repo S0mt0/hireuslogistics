@@ -46,13 +46,17 @@ export default (router: Router) => {
     controller.resetPassword
   );
 
+  router.get("/r/riders", authenticator, validateRoles(["rider", "admin", "user"], {
+    message: "This route is exclusive to  users, admin and riders🏍️🏍️🏍️",
+  }),controller.searchRiders)
+
   /*********** UPDATES **********/
   router
     .route("/r/profile")
     .get(
       authenticator,
       validateRoles(["rider", "user"], {
-        message: "This route is exclusive to riders🏍️🏍️🏍️",
+        message: "This route is exclusive to users and riders🏍️🏍️🏍️",
       }),
       controller.getProfile
     )
@@ -107,7 +111,7 @@ export default (router: Router) => {
     "/r/get-nearby-riders",
     authenticator,
     validateRoles(["user", "rider"], {
-      message: "This route is exclusive to riders🏍️🏍️🏍️",
+      message: "This route is exclusive to users and riders🏍️🏍️🏍️",
     }),
     controller.getNearbyRiders
   );
