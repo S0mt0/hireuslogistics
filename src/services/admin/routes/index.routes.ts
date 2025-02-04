@@ -14,7 +14,6 @@ export default (router: Router) => {
   router.get("/a/refresh-token", adminController.refreshToken);
 
   // get total riders, vendors, users and shipments route
-
   router.get("/a/summary", adminController.getSummary);
   
 };

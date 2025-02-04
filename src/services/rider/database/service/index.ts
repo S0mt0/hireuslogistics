@@ -696,6 +696,84 @@ export class RiderService {
 
     return { summary, reports, reviews };
   };
+
+    /**
+   * Retrieves a list of riders with optional filters, search, sorting, and pagination.
+   *
+   * @param {Object} params - Query options like search, status, gender, location, etc.
+   * @param {number} [params.query.page=1] - Page number.
+   * @param {number} [params.query.limit=10] - Items per page.
+   *
+   * @returns {Promise<Object>} - List of riders and pagination info.
+   */
+
+  public getAllRiders = async ({
+    query,
+  }: {
+    query?: { [key: string]: any };
+  }) => {
+    const { search, status, presence, gender, company_id, sort, order, fields, longitude, latitude, distance } = query;
+
+    if (query?.page < 1 || query?.limit < 1)
+      sendError.BadRequestError("'limit' or 'page' must be positive integers");
+
+    const queryObject: { [key: string]: any } = {};
+
+    // Search by name, email
+    if (search) {
+      queryObject.$or = [
+        { fullName: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Filtering
+    if (status) queryObject.status = status;
+    if (presence) queryObject.presence = presence;
+    if (gender) queryObject.gender = gender;
+    if (company_id) queryObject.company_id = company_id;
+
+    // Location-based search (optional)
+    if (longitude && latitude && distance) {
+      queryObject["address.location"] = {
+        $near: {
+          $geometry: {
+            type: "Point",
+            coordinates: [parseFloat(longitude), parseFloat(latitude)],
+          },
+          $maxDistance: parseFloat(distance) * 1000, // Convert km to meters
+        },
+      };
+    }
+
+    let result: { [key: string]: any } = this.riderModel.find(queryObject);
+
+    // Sorting
+    if (sort) {
+      const sortOrder = order === "asc" ? "" : "-";
+      result = result.sort(`${sortOrder}${sort}`);
+    } else {
+      result = result.sort("-createdAt"); // Default sort by newest
+    }
+
+    // Field selection
+    if (fields) {
+      const fieldsList = fields.split(",").join(" ");
+      result = result.select(fieldsList);
+    }
+
+    // Pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    result = result.skip(skip).limit(limit);
+
+    const riders = await result;
+    const totalDocsInDB = await Rider.countDocuments(queryObject);
+
+    return { totalDocsInDB, nbHits: riders.length, page, riders };
+  };
 }
 
 /**

@@ -583,6 +583,16 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
       data: { shipment, rider },
     });
   };
+
+  public searchRiders = async (req: CustomRequest, res: Response) => {
+      const { totalDocsInDB, nbHits, page, riders } = await this.service.getAllRiders({ query: req.query });
+
+      return res.status(status.OK).json({
+        success: true,
+        message: "Riders fetched successfully",
+        data: { totalDocsInDB, nbHits, page, riders },
+      });
+    }
 }
 
 /** Instance of the rider controller with all rider router handlers */

@@ -11,6 +11,8 @@ import { controller } from "../controller";
 /**  Auth Services */
 export default (router: Router) => {
   /* ************* USERS ROUTES ************* */
+   
+
   // profile
   router
     .route("/u/profile")

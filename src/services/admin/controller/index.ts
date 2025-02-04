@@ -92,11 +92,11 @@ export class AdminController {
   };
 
   public getSummary = async (req: CustomRequest, res: Response) => {
-    // try {
+
+    const totalVendors = await this.userModel.find({ account_type: 'vendor'}).countDocuments()
       // Get counts of riders, vendors, users, and shipments
       const [totalRiders, totalUsers, totalShipments] = await Promise.all([
           this.riderModel.countDocuments(),
-          // VendorModel.countDocuments(),
           this.userModel.countDocuments(),
           this.shipmentModel.countDocuments(),
         ]);
@@ -106,18 +106,11 @@ export class AdminController {
         message: "Admin summary fetched successfully",
         data: {
           totalRiders,
-          // totalVendors,
+          totalVendors,
           totalUsers,
           totalShipments,
         },
       });
-  //   } catch (error) {
-  //     return res.status(status.INTERNAL_SERVER_ERROR).json({
-  //       success: false,
-  //       message: "An error occurred while fetching the summary",
-  //       error: error.message,
-  //     });
-  //   }
   };
 
 }
