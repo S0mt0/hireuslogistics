@@ -706,74 +706,100 @@ export class RiderService {
    *
    * @returns {Promise<Object>} - List of riders and pagination info.
    */
-
-  public getAllRiders = async ({
-    query,
-  }: {
-    query?: { [key: string]: any };
-  }) => {
-    const { search, status, presence, gender, company_id, sort, order, fields, longitude, latitude, distance } = query;
-
-    if (query?.page < 1 || query?.limit < 1)
-      sendError.BadRequestError("'limit' or 'page' must be positive integers");
-
-    const queryObject: { [key: string]: any } = {};
-
-    // Search by name, email
-    if (search) {
-      queryObject.$or = [
-        { fullName: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-      ];
-    }
-
-    // Filtering
-    if (status) queryObject.status = status;
-    if (presence) queryObject.presence = presence;
-    if (gender) queryObject.gender = gender;
-    if (company_id) queryObject.company_id = company_id;
-
-    // Location-based search (optional)
-    if (longitude && latitude && distance) {
-      queryObject["address.location"] = {
-        $near: {
-          $geometry: {
-            type: "Point",
-            coordinates: [parseFloat(longitude), parseFloat(latitude)],
+    public getAllRiders = async ({
+      query,
+    }: {
+      query?: { [key: string]: any };
+    }) => {
+      const { 
+        search, 
+        status, 
+        presence, 
+        gender, 
+        company_id, 
+        company_name, 
+        sort, 
+        order, 
+        fields, 
+        longitude, 
+        latitude, 
+        distance 
+      } = query;
+    
+      if (query?.page < 1 || query?.limit < 1)
+        sendError.BadRequestError("'limit' or 'page' must be positive integers");
+    
+      const queryObject: { [key: string]: any } = {};
+    
+      // Search by name, email, phone, and company name
+      if (search) {
+        queryObject.$or = [
+          { first_name: { $regex: search, $options: "i" } },
+          { last_name: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+          { phone: { $regex: search, $options: "i" } },
+        ];
+      }
+    
+      // Search by company name (join with Company model)
+      if (company_name) {
+        const companies = await this.companyModel.find({
+          company_name: { $regex: company_name, $options: "i" },
+        }).select("_id");
+    
+        const companyIds = companies.map((company) => company._id);
+        queryObject.company = { $in: companyIds };
+      }
+    
+      // Filtering
+      if (status) queryObject.status = status;
+      if (presence) queryObject.presence = presence;
+      if (gender) queryObject.gender = gender;
+      if (company_id) queryObject.company = company_id;
+    
+      // Location-based search (if provided)
+      if (longitude && latitude && distance) {
+        queryObject["address.location"] = {
+          $near: {
+            $geometry: {
+              type: "Point",
+              coordinates: [parseFloat(longitude), parseFloat(latitude)],
+            },
+            $maxDistance: parseFloat(distance) * 1000, // Convert km to meters
           },
-          $maxDistance: parseFloat(distance) * 1000, // Convert km to meters
-        },
-      };
-    }
-
-    let result: { [key: string]: any } = this.riderModel.find(queryObject);
-
-    // Sorting
-    if (sort) {
-      const sortOrder = order === "asc" ? "" : "-";
-      result = result.sort(`${sortOrder}${sort}`);
-    } else {
-      result = result.sort("-createdAt"); // Default sort by newest
-    }
-
-    // Field selection
-    if (fields) {
-      const fieldsList = fields.split(",").join(" ");
-      result = result.select(fieldsList);
-    }
-
-    // Pagination
-    const page = Number(query?.page) || 1;
-    const limit = Number(query?.limit) || 10;
-    const skip = (page - 1) * limit;
-
-    result = result.skip(skip).limit(limit);
-
-    const riders = await result;
-    const totalDocsInDB = await Rider.countDocuments(queryObject);
-
-    return { totalDocsInDB, nbHits: riders.length, page, riders };
-  };
+        };
+      }
+    
+      let result:  { [key: string]: any } = this.riderModel.find(queryObject).populate("company", "company_name contact.email");
+    
+      // Sorting
+      if (sort) {
+        const sortOrder = order === "asc" ? "" : "-";
+        result = result.sort(`${sortOrder}${sort}`);
+      } else {
+        result = result.sort("-createdAt"); // Default sort by newest
+      }
+    
+      // Field selection
+      if (fields) {
+        const fieldsList = fields.split(",").join(" ");
+        result = result.select(fieldsList);
+      }
+    
+      // Pagination
+      const page = Number(query?.page) || 1;
+      const limit = Number(query?.limit) || 10;
+      const skip = (page - 1) * limit;
+    
+      result = result.skip(skip).limit(limit);
+    
+      const riders = await result;
+      const totalDocsInDB = await this.riderModel.countDocuments(queryObject);
+    
+      return { totalDocsInDB, nbHits: riders.length, page, riders };
+    };
+    
+    
 }
 
 /**
