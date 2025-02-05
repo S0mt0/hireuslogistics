@@ -10,7 +10,8 @@ import {
   validateObjectId,
 } from "./../../../library";
 
-import { AdminController } from "../../admin/index";
+
+import { AdminController } from "../../admin/controller";
 
 class UserController extends AdminController {
   constructor() {
