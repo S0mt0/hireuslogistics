@@ -3,7 +3,12 @@ import { Router } from "express";
 // import { adminController } from "../controlle";
 import { adminController } from "../controller";
 import { adminCompanyController } from "../controller/admin.company";
-import { authenticator, validate, validateProfilePayload, validateRoles } from "../../../library";
+import {
+  authenticator,
+  validate,
+  validateProfilePayload,
+  validateRoles,
+} from "../../../library";
 import * as _ from "../../rider/validation-schema";
 import * as c from "../../auth/validation-schema";
 
@@ -52,7 +57,7 @@ export default (router: Router) => {
     "/a/r/:riderId/update-password",
     authenticator,
     validateRoles(["admin"], { message: "This route is exclusive to admin" }),
-    validate(_.UpdatePasswordSchema),
+    validate(_.NewPasswordSchema),
     adminController.changePassword
   );
 
@@ -68,7 +73,7 @@ export default (router: Router) => {
   );
 
   // admin route to delete a rider
-  router.patch(
+  router.delete(
     "/a/r/:riderId",
     authenticator,
     validateRoles(["admin"], { message: "This route is exclusive to admin" }),
@@ -93,7 +98,8 @@ export default (router: Router) => {
       authenticator,
       validateRoles(["admin"], { message: "This route is exclusive to admin" }),
       adminCompanyController.getCompanyProfile
-    ) .patch(
+    )
+    .patch(
       authenticator,
       validateRoles(["admin"], {
         message: "This route is exclusive to admin",
@@ -111,13 +117,11 @@ export default (router: Router) => {
     adminCompanyController.changePassword
   );
 
-   // admin route to delete a company
-   router.patch(
+  // admin route to delete a company
+  router.delete(
     "/a/r/:riderId",
     authenticator,
     validateRoles(["admin"], { message: "This route is exclusive to admin" }),
     adminCompanyController.deleteCompany
   );
-
-
 };

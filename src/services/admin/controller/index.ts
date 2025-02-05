@@ -143,11 +143,6 @@ export class AdminController {
         "Sorry, we could not find this rider in our database."
       );
 
-    const oldPasswordIsValid = await rider.verifyPassword(payload.old_password);
-
-    if (!oldPasswordIsValid)
-      sendError.BadRequestError("Current password is incorrect");
-
     rider.password = payload.new_password;
     await rider.save();
 

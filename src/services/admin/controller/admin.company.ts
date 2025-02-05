@@ -95,13 +95,6 @@ export class AdminCompanyController {
         "Sorry, we could not find this company in our database."
       );
 
-    const oldPasswordIsValid = await company.verifyPassword(
-      payload.old_password
-    );
-
-    if (!oldPasswordIsValid)
-      sendError.BadRequestError("Current password is incorrect");
-
     company.password = payload.new_password;
     await company.save();
 
