@@ -46,9 +46,14 @@ export default (router: Router) => {
     controller.resetPassword
   );
 
-  router.get("/r/riders", authenticator, validateRoles(["rider", "admin", "user"], {
-    message: "This route is exclusive to  users, admin and riders🏍️🏍️🏍️",
-  }),controller.searchRiders)
+  router.get(
+    "/r/riders",
+    authenticator,
+    validateRoles(["rider", "admin", "user"], {
+      message: "This route is exclusive to  users, admin and riders🏍️🏍️🏍️",
+    }),
+    controller.searchRiders
+  );
 
   /*********** UPDATES **********/
   router

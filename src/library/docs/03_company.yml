@@ -4,7 +4,7 @@ paths:
       tags:
         - Company
       description: Handles profile lookup for `company` account.
-      summary: Returns company profilr/document
+      summary: Returns company profile/document
       produces:
         - application/json
       security:
