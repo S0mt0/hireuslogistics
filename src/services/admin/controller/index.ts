@@ -89,6 +89,9 @@ export class AdminController {
 
     const rider = await this.riderService.createAccount(req.body, foundCompany);
 
+    rider.verified_email = true;
+    rider.save();
+
     await this.mail.send({
       to: rider.email,
       subject: "Welcome to HireUs Logistics",

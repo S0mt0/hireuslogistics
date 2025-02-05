@@ -630,7 +630,7 @@ paths:
         - Riders
       summary: Search and filter riders.
       description: |
-        Allows searching, filtering, sorting, and paginating riders based on various criteria like status, presence, gender, and location. Use query parameters to customize the search and results.
+        Allows searching, filtering, sorting, and paginating riders based on various criteria like status, presence, gender, company, and location. Use query parameters to customize the search and results.
       produces:
         - application/json
       security:
@@ -639,7 +639,7 @@ paths:
         - name: search
           in: query
           description: |
-            Search for riders by name, email, or phone. For example, use `search=john` to find riders with "john" in their name, email, or phone number.
+            Search for riders by name, email, or logistics company name. For example, use `search=john` to find riders with "john" in their name, email, or company name.
           required: false
           type: string
         - name: status
@@ -666,6 +666,12 @@ paths:
             Filter riders by their associated company ID.
           required: false
           type: string
+        - name: company_name
+          in: query
+          description: |
+            Search for riders based on their logistics company name.
+          required: false
+          type: string
         - name: longitude
           in: query
           description: |
@@ -687,13 +693,13 @@ paths:
         - name: sort
           in: query
           description: |
-            Sort the results by the specified field (e.g., `first_name`, `createdAt`). To sort in descending order, prepend the field with a minus sign (`-`). Example: `sort=-createdAt` for descending order or `sort=first_name` for ascending order.
+            Sort the results by the specified field (e.g., `full_name`, `createdAt`). To sort in descending order, prepend the field with a minus sign (`-`). Example: `sort=-createdAt` for descending order or `sort=full_name` for ascending order.
           required: false
           type: string
         - name: order
           in: query
           description: |
-            Specify the sort order. Use `asc` for ascending or `desc` for descending. Default is ascending.
+            Specify the sort order. Use `asc` for ascending or `desc` for descending. Default is descending (`desc`).
           required: false
           type: string
         - name: page
@@ -738,49 +744,49 @@ paths:
         500:
           description: Internal server error.
 
-definitions:
-  signupRider:
-    type: object
-    properties:
-      first_name:
-        type: string
-        default: John
-        required: true
-      last_name:
-        type: string
-        default: Doe
-        required: true
-      phone:
-        type: string
-        default: 08148696119
-        required: true
-      plate_number:
-        type: string
-        default: WRE2234IMO
-        required: true
-      bike_brand:
-        type: string
-        default: Isuzu
-        required: true
-      email:
-        type: string
-        required: true
-        format: email
-        default: example@email.com
-      guarantor:
-        type: object
-        properties:
-          name:
-            type: string
-            required: true
-            default: Ikechukwu Aguene
-          phone:
-            type: string
-            default: 08148696119
-            required: true
-          address_text:
-            type: string
-            default: Everyday Supermarket, WorldBank Owerri.
+  definitions:
+    signupRider:
+      type: object
+      properties:
+        first_name:
+          type: string
+          default: John
+          required: true
+        last_name:
+          type: string
+          default: Doe
+          required: true
+        phone:
+          type: string
+          default: 08148696119
+          required: true
+        plate_number:
+          type: string
+          default: WRE2234IMO
+          required: true
+        bike_brand:
+          type: string
+          default: Isuzu
+          required: true
+        email:
+          type: string
+          required: true
+          format: email
+          default: example@email.com
+        guarantor:
+          type: object
+          properties:
+            name:
+              type: string
+              required: true
+              default: Ikechukwu Aguene
+            phone:
+              type: string
+              default: 08148696119
+              required: true
+            address_text:
+              type: string
+              default: Everyday Supermarket, WorldBank Owerri.
 
   logInRider:
     type: object

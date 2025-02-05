@@ -43,6 +43,10 @@ export class AdminCompanyController {
 
     const company = await this.companyService.createAccount(payload);
 
+    company.verified_email = true;
+
+    company.save();
+
     await this.mail.send({
       to: company.contact.email,
       subject: "Welcome to HireUs Logistics",
