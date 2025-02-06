@@ -269,9 +269,9 @@ paths:
     produces:
       - application/json
     parameters:
-      - name: riderId
+      - name: companyId
         in: path
-        description: The `riderId` of the riders
+        description: The `companyId` of the riders
         required: true
         type: string
     security:
@@ -295,9 +295,9 @@ paths:
     security:
       - session: []
     parameters:
-      - name: riderId
+      - name: companyId
         in: path
-        description: The `riderId` of the riders
+        description: The `companyId` of the riders
         required: true
         type: string
       - name: avatar
@@ -529,35 +529,46 @@ definitions:
     properties:
       account_type:
         type: string
-        default: personal
-        required: true
-        enum:
-          - company
-      first_name:
+        default: company
+      company_name:
         type: string
-        default: John
-      last_name:
-        type: string
-        default: Doe
-      state_of_residence:
-        type: string
-        default: Imo
-      email:
-        type: string
-        format: email
-        default: example@email.com
-      phone:
-        type: array
-        items:
-          type: string
-        default: ["08148696119"]
+        example: triple.xyz
+      contact:
+        type: object
+        properties:
+          email:
+            type: string
+            example: ayomidesherif2078@email.com
+          phone:
+            type: array
+            items:
+              type: string
+            example: ["08148696119"]
+          address:
+            type: object
+            properties:
+              country:
+                type: string
+                example: Nigeria
+              city:
+                type: string
+                example: Ibadan
+              postal_code:
+                type: string
+                example: "536788"
+              state:
+                type: string
+                example: Oyo
+              address_text:
+                type: string
+                example: Olurunsogo
       terms_of_service:
         type: boolean
-        default: true
-        required: true
+        example: true
       password:
         type: string
-        default: Password123!
+        example: Password123!
+
 
   resetPasswordCompany:
     type: object
