@@ -79,7 +79,7 @@ export class AdminController {
    */
   public createRider = async (req: CustomRequest, res: Response) => {
     const foundCompany = await this.companyModel.findOne({
-      id: req.params.companyId,
+      company_id: req.params.companyId,
     });
 
     if (!foundCompany)
@@ -122,7 +122,7 @@ export class AdminController {
    * @access protected
    */
   public getRiderProfile = async (req: CustomRequest, res: Response) => {
-    const rider = await this.riderModel.findOne({ id: req.params.riderId });
+    const rider = await this.riderModel.findOne({ rider_id: req.params.riderId });
 
     if (!rider)
       sendError.notfoundError(
@@ -139,7 +139,7 @@ export class AdminController {
   public changePassword = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
 
-    const rider = await this.riderModel.findOne({ id: req.params.riderId });
+    const rider = await this.riderModel.findOne({ rider_id: req.params.riderId });
 
     if (!rider)
       sendError.notfoundError(
@@ -147,7 +147,7 @@ export class AdminController {
       );
 
     rider.password = payload.new_password;
-    await rider.save();
+    await rider.save({validateBeforeSave: false});
 
     return res
       .status(status.OK)
@@ -160,7 +160,7 @@ export class AdminController {
    * @access protected
    */
   public setAddress = async (req: CustomRequest, res: Response) => {
-    const rider = await this.riderModel.findOne({ id: req.params.riderId });
+    const rider = await this.riderModel.findOne({ rider_id: req.params.riderId });
 
     if (!rider)
       sendError.notfoundError(
@@ -186,7 +186,7 @@ export class AdminController {
   public updateProfile = async (req: CustomRequest, res: Response) => {
     let payload = req.body;
     const file = req.files;
-    const rider = await this.riderModel.findOne({ id: req.params.riderId });
+    const rider = await this.riderModel.findOne({ rider_id: req.params.riderId });
 
     if (!rider)
       sendError.notfoundError(
@@ -229,7 +229,7 @@ export class AdminController {
     const riderId = req.params.riderId;
 
     // Find rider by riderId
-    const rider = await this.riderModel.findOne({ id: riderId });
+    const rider = await this.riderModel.findOne({ rider_id: riderId });
 
     if (!rider)
       return sendError.notfoundError(
@@ -237,7 +237,7 @@ export class AdminController {
       );
 
     // Delete the rider from the database
-    await this.riderModel.findOneAndDelete({ id: riderId });
+    await this.riderModel.findOneAndDelete({ rider_id: riderId });
 
     // Return success response
     return res
