@@ -1,6 +1,5 @@
 import { Router } from "express";
 
-// import { adminController } from "../controlle";
 import { adminController } from "../controller";
 import { adminCompanyController } from "../controller/admin.company";
 import {
