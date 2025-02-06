@@ -47,7 +47,7 @@ export default (router: Router) => {
   );
 
   router.get(
-    "/r/riders",
+    "/riders",
     authenticator,
     validateRoles(["rider", "admin", "user"], {
       message: "This route is exclusive to  users, admin and riders🏍️🏍️🏍️",
