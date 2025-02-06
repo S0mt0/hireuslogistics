@@ -51,7 +51,7 @@ export class AdminCompanyController {
       to: company.contact.email,
       subject: "Welcome to HireUs Logistics",
       context: {
-        password: company.password,
+        password: req.body.password,
         fullName: company.company_name,
         email: company.contact.email,
       },
@@ -74,7 +74,7 @@ export class AdminCompanyController {
    */
   public getCompanyProfile = async (req: CustomRequest, res: Response) => {
     const company = await this.companyModel.findOne({
-      id: req.params.companyId,
+      company_id: req.params.companyId,
     });
 
     if (!company)
@@ -92,7 +92,7 @@ export class AdminCompanyController {
   public changePassword = async (req: CustomRequest, res: Response) => {
     const payload = req.body;
 
-    const company = await this.companyModel.findOne({ id: req.params.riderId });
+    const company = await this.companyModel.findOne({ company_id: req.params.companyId });
 
     if (!company)
       sendError.notfoundError(
@@ -115,7 +115,7 @@ export class AdminCompanyController {
   public updateProfile = async (req: CustomRequest, res: Response) => {
     let payload = req.body;
     const file = req.files;
-    const company = await this.companyModel.findOne({ id: req.params.riderId });
+    const company = await this.companyModel.findOne({ company_id: req.params.companyId });
 
     if (!company)
       sendError.notfoundError(
@@ -158,7 +158,7 @@ export class AdminCompanyController {
     const companyId = req.params.companyId;
 
     // Find company by companyId
-    const company = await this.companyModel.findOne({ id: companyId });
+    const company = await this.companyModel.findOne({ company_id: companyId });
 
     if (!company)
       return sendError.notfoundError(
@@ -166,7 +166,7 @@ export class AdminCompanyController {
       );
 
     // Delete the company from the database
-    await this.companyModel.findOneAndDelete({ id: companyId });
+    await this.companyModel.findOneAndDelete({ company_id: companyId });
 
     // Return success response
     return res
