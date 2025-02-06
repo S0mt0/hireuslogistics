@@ -1,0 +1,68 @@
+paths:
+  /api/v1/v/venders: 
+    get:
+      tags:
+        - Vendor
+      description: Admin Handles get all vendors.
+      summary: Returns all vendors documents
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: User was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/v/{vendorId}/profile:
+    get:
+      tags:
+        - Vendor
+      summary: Get a Vendor profile
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: vendorId
+          in: path
+          description: The `vendorId` of the vendor
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing vendor id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+/api/v1/v/{vendorId}:
+  delete:
+    tags:
+      - Vendor
+    summary: Admin delete a vendor
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: vendorId
+        in: path
+        description: The `vendorId` of the vendor
+        required: true
+        type: string
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Missing vendor id
+      "404":
+        description: No document was found
+      "500":
+        description: An unexpected error occurred
