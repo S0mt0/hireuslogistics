@@ -107,8 +107,7 @@ export class VendorController {
       {
         $project: {
           _id: 1,
-          first_name: 1,
-          last_name: 1,
+          full_name: 1,
           email: 1,
           phone: 1,
           accountType: 1,
@@ -261,8 +260,7 @@ export class VendorController {
       {
         $project: {
           _id: 1,
-          first_name: 1,
-          last_name: 1,
+          full_name: 1,
           email: 1,
           phone: 1,
           accountType: 1,
