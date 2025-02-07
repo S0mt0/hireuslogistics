@@ -72,14 +72,13 @@ export class RiderController {
     });
   };
 
-
   /**
    * @route {POST} /api/v1/r/login
    * @access public */
   public logIn = async (req: CustomRequest, res: Response) => {
     const rider = await this.service.authenticate(req.body);
 
-    if(!rider)reject();
+    if (!rider) reject();
 
     res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
@@ -337,35 +336,33 @@ export class RiderController {
     });
   };
 
-  
   /**
- * Handles request to fetch all riders (within a specified radius) near a location.
- * @route {POST} /api/v1/r/riders/get-nearby-riders
- * @access protected
- */
-public getNearbyRiders = async (req: CustomRequest, res: Response) => {
-  const query = req.query;
+   * Handles request to fetch all riders (within a specified radius) near a location.
+   * @route {POST} /api/v1/r/riders/get-nearby-riders
+   * @access protected
+   */
+  public getNearbyRiders = async (req: CustomRequest, res: Response) => {
+    const query = req.query;
 
-  const user = req.session.user;
+    const user = req.session.user;
 
-  const { riders, page } = await this.service.getNearbyRiders({
-    query,
-    user,
-  });
+    const { riders, page } = await this.service.getNearbyRiders({
+      query,
+      user,
+    });
 
-  let message = "Success";
+    let message = "Success";
 
-  if (!riders.length && page <= 1)
-    message =
-      "Currently, there are no riders close to your location. Please check back later.";
+    if (!riders.length && page <= 1)
+      message =
+        "Currently, there are no riders close to your location. Please check back later.";
 
-  return res.status(status.OK).json({
-    success: true,
-    message,
-    data: { nbHits: riders.length, riders },
-  });
-};
-
+    return res.status(status.OK).json({
+      success: true,
+      message,
+      data: { nbHits: riders.length, riders },
+    });
+  };
 
   /**
    * Get rider's shipments history
@@ -435,7 +432,7 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
   public async initiatePayment(req: CustomRequest, res: Response) {
     const rider = req.session.rider;
 
-    const { redirect_url } = req.query;
+    const { redirect_url } = req.body;
     if (!redirect_url) sendError.BadRequestError("No redirect_url provided!");
 
     const tx_ref = generateId(6);
@@ -585,14 +582,56 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
   };
 
   public searchRiders = async (req: CustomRequest, res: Response) => {
-      const { totalDocsInDB, nbHits, page, riders } = await this.service.getAllRiders({ query: req.query });
+    const { totalDocsInDB, nbHits, page, riders } =
+      await this.service.getAllRiders({ query: req.query });
 
-      return res.status(status.OK).json({
-        success: true,
-        message: "Riders fetched successfully",
-        data: { totalDocsInDB, nbHits, page, riders },
-      });
-    }
+    return res.status(status.OK).json({
+      success: true,
+      message: "Riders fetched successfully",
+      data: { totalDocsInDB, nbHits, page, riders },
+    });
+  };
+
+  /**
+   * Get rider's commission history
+   * @route {GET} /api/v1/r/:riderId/commission/history
+   * @access protected
+   */
+  public getAllCommissionHistory = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const riderId = req.params.riderId;
+
+    const result = await this.service.getCommissionHistory({
+      riderId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
+    });
+  };
+
+  /**
+   * Get rider's commission history
+   * @route {GET} /api/v1/r/:riderId/:commissionId/commission/history
+   * @access protected
+   */
+  public getACommissionHistory = async (req: CustomRequest, res: Response) => {
+    const {riderId, commissionId} = req.params;
+    const result = await this.service.getSingleCommissionHistory({
+      riderId,
+      commissionId
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
+    });
+  };
 }
 
 /** Instance of the rider controller with all rider router handlers */

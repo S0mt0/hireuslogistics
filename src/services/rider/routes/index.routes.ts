@@ -185,4 +185,22 @@ export default (router: Router) => {
     validate(_.PaymentCallbackSchema),
     controller.handlePaymentCallBack
   );
+
+  router.get(
+    "/r/:riderId/commission-history",
+    authenticator,
+    validateRoles(["rider", "admin"], {
+      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getAllCommissionHistory
+  );
+
+  router.get(
+    "/r/:riderId/:commissionId/commission-history",
+    authenticator,
+    validateRoles(["rider", "admin"], {
+      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getACommissionHistory
+  );
 };

@@ -578,6 +578,57 @@ paths:
         "404":
           description: Rider was not found
         "500":
+          description: An unexpected error occurred.
+
+  /api/v1/r/{riderId}/commissions:
+    get:
+      tags:
+        - Riders
+      summary: Retrieves all rider commission payment by transaction rider ID
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: riderId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Commission transaction retrieved successfully
+        "404":
+          description: Commission not found
+        "500":
+          description: An unexpected error occurred
+  
+  /api/v1/r/{riderId}/{commissionId}/commission:
+    get:
+      tags:
+        - Riders
+      summary: Retrieves a single commission payment transaction by ID
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: riderId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: commissionId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Commission transaction retrieved successfully
+        "404":
+          description: Commission not found
+        "500":
           description: An unexpected error occurred
 
   /api/v1/r/initiate-commission-payment:
