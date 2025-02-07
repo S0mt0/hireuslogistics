@@ -73,6 +73,7 @@ export class VendorController {
           shipments: { $ifNull: ["$shipments", []] },
           payments: { $ifNull: ["$payments", []] },
           addresses: { $ifNull: ["$addresses", []] },
+          fullName: { $concat: ["$first_name", " ", "$last_name"] }, // Virtual field
         },
       },
 
@@ -107,7 +108,7 @@ export class VendorController {
       {
         $project: {
           _id: 1,
-          full_name: 1,
+          fullName: 1,
           email: 1,
           phone: 1,
           accountType: 1,
@@ -226,6 +227,7 @@ export class VendorController {
         $addFields: {
           shipments: { $ifNull: ["$shipments", []] },
           payments: { $ifNull: ["$payments", []] },
+          fullName: { $concat: ["$first_name", " ", "$last_name"] }, // Virtual field
         },
       },
 
@@ -260,7 +262,7 @@ export class VendorController {
       {
         $project: {
           _id: 1,
-          full_name: 1,
+          fullName: 1,
           email: 1,
           phone: 1,
           accountType: 1,
