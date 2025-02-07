@@ -403,6 +403,9 @@ export class ShipmentController {
 
     const shipment = await this.service.findShipment({ shipmentId, userId });
 
+    if (shipment.payment.method === "cash")
+      sendError.BadRequestError("champ you already select cash payment");
+
     if (shipment.status === "cancelled")
       sendError.duplicateRequestError("This shipment is already cancelled");
 

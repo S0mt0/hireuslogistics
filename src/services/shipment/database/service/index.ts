@@ -360,25 +360,31 @@ export class ShipmentService {
 
   public async findShipmentByTracking(trackingNumber: string) {
     // Check if tracking number is provided
-    if (!trackingNumber) sendError.BadRequestError("Tracking number is required");
-    
+    if (!trackingNumber)
+      sendError.BadRequestError("Tracking number is required");
+
     try {
       // Query the database to find the shipment by tracking number
-      const shipment = await Shipment.findOne({ tracking_number: trackingNumber });
+      const shipment = await Shipment.findOne({
+        tracking_number: trackingNumber,
+      });
 
       // If the shipment is not found, throw an error
-      if (!shipment) sendError.notfoundError("Shipment not found with the provided tracking number");
-      
+      if (!shipment)
+        sendError.notfoundError(
+          "Shipment not found with the provided tracking number"
+        );
 
       // Return the found shipment
       return shipment;
     } catch (error) {
       // Handle any unexpected errors
-      return sendError.serverError("Something went wrong while fetching the shipment");
+      return sendError.serverError(
+        "Something went wrong while fetching the shipment"
+      );
     }
   }
 }
-
 
 /** Instance of the ShipmentService class used to handle shipment-related database queries */
 export const shipmentService = new ShipmentService();
