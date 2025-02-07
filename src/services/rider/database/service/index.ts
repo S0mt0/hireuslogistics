@@ -1,4 +1,4 @@
-import { PipelineStage, Types } from "mongoose";
+import mongoose, { PipelineStage, Types } from "mongoose";
 import { isEmail } from "validator";
 
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
@@ -20,6 +20,7 @@ import { IShipmentModel } from "../../../shipment/database/interface";
 import { CustomGenericDocument } from "../../../../types";
 import { RIDER_SHIPMENT_PROXIMITY, USER_PROXIMITY } from "../../../../config";
 import { IUser } from "services/users/database/interface";
+import { Transaction } from "../../../../models/transactions";
 
 /** Rider service class. */
 export class RiderService {
@@ -29,6 +30,7 @@ export class RiderService {
   private companyModel: ICompanyModel;
   private reportModel: IReportModel;
   public shipmentModel: IShipmentModel;
+
 
   constructor() {
     this.riderModel = Rider;
@@ -798,8 +800,70 @@ export class RiderService {
     
       return { totalDocsInDB, nbHits: riders.length, page, riders };
     };
+  
+
+    public getCommissionHistory = async ({
+      riderId,
+      page = 1,
+      limit = 10,
+    }: {
+      riderId: string;
+      page?: number;
+      limit?: number;
+    }) => {
+      if (!mongoose.Types.ObjectId.isValid(riderId)) {
+        return sendError.notfoundError("Invalid rider ID");
+      }
     
+      // Fetch rider details
+      const rider = await this.riderModel.findOne({_id: riderId});
+      if (!rider) {
+        return sendError.notfoundError("Rider not found");
+      }
     
+      const skip = (page - 1) * limit;
+    
+      const [commissionHistory, total] = await Promise.all([
+        Transaction.find({ customer_id: riderId, type: "rider-payment" })
+          .skip(skip)
+          .limit(limit),
+        Transaction.countDocuments({ customer_id: riderId, type: "rider-payment" }),
+      ]);
+    
+      return {
+        riderName: rider.fullName,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        commissionHistory,
+      };
+    };
+
+    public getSingleCommissionHistory = async ({
+      riderId,
+      commissionId
+    }: {
+      riderId: string;
+      commissionId: string
+    }) => {
+      if (!mongoose.Types.ObjectId.isValid(riderId)) {
+        return sendError.notfoundError("Invalid rider ID");
+      }
+
+      // Fetch rider details
+      const rider = await this.riderModel.findOne({_id: riderId});
+      if (!rider) {
+        return sendError.notfoundError("Rider not found");
+      }
+      
+      const commissionHistory = await Transaction.findOne({ _id: commissionId,  customer_id: riderId, type: "rider-payment"})
+    
+      return {
+        riderName: rider.fullName,
+        commissionHistory,
+      };
+    };
 }
 
 /**
