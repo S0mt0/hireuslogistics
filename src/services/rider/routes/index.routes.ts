@@ -187,7 +187,7 @@ export default (router: Router) => {
   );
 
   router.get(
-    "/r/:riderId/commission-history",
+    "/r/:riderId/commissions",
     authenticator,
     validateRoles(["rider", "admin"], {
       message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
@@ -196,7 +196,7 @@ export default (router: Router) => {
   );
 
   router.get(
-    "/r/:riderId/:commissionId/commission-history",
+    "/r/:riderId/:commissionId/commission",
     authenticator,
     validateRoles(["rider", "admin"], {
       message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
