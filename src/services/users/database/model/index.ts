@@ -104,7 +104,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     referrer_code: {
       type: String,
       // unique: true,
-      default: generateId(8),
+      default: () => generateId(8),
     },
 
     suspendedAt: Date,

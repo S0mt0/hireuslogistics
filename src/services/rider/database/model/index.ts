@@ -196,7 +196,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
 
     rider_id: {
       type: String,
-      default: generateId(6),
+      default: () => generateId(6),
     },
 
     engaged: {
