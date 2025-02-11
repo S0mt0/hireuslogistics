@@ -395,6 +395,7 @@ export class RiderService {
       },
       {
         $addFields: {
+          fullName: { $concat: ["$first_name", " ", "$last_name"] }, // Compute fullName dynamically
           distanceAway: {
             kilometers: { $divide: ["$distanceInMeters", 1000] },
             meters: "$distanceInMeters",
@@ -409,9 +410,10 @@ export class RiderService {
       {
         $project: {
           _id: 1,
-          name: 1,
+          fullName: 1,
           email: 1,
           status: 1,
+          presence: "online",
           distanceAway: 1,
           location: 1,
         },
