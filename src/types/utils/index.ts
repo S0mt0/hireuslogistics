@@ -23,6 +23,7 @@ export interface PaymentInitializationPayload {
   };
 
   payload_hash?: any;
+  subaccounts?: any[];
 
   /** Plan/Subscription Id */
   payment_plan?: string;
@@ -77,5 +78,25 @@ export interface PaymentVerificationResponse {
     };
   };
 }
+
+
+export interface VirtualAccountPayload {
+  tx_ref: string;
+  email: string; 
+  redirect_url?: string;
+  fullname: string;
+  amount: number;
+  currency: string;
+  phone_number: string;
+  meta?: Record<string, any>;
+  customizations?: {
+    title: string;
+    logo: string;
+  };
+  subaccounts?: any[];
+  narration?: string;
+  is_permanent: boolean;
+}
+
 
 

@@ -13,6 +13,7 @@ import {
   getCostFactor,
   getRandomNumbers,
   getTravelTime,
+  initiateFlwBankTransfer,
   initiateFlwPayment,
   reject,
   sendError,
@@ -23,7 +24,7 @@ import { MAX_DEFAULT_COUNT } from "../../../config";
 
 import { IShipment } from "../database";
 import { Transaction } from "../../../models/transactions";
-import { PaymentInitializationPayload } from "types/utils";
+import { PaymentInitializationPayload, VirtualAccountPayload } from "types/utils";
 
 export class ShipmentController {
   private service: ShipmentService;
@@ -242,9 +243,9 @@ export class ShipmentController {
         userId,
       });
 
-    console.log("shipment :>> ", shipment);
-    console.log("ridersCompany :>> ", ridersCompany);
-    console.log("rider :>> ", rider);
+    // console.log("shipment :>> ", shipment);
+    // console.log("ridersCompany :>> ", ridersCompany);
+    // console.log("rider :>> ", rider);
 
     if (shipment.status === "cancelled")
       sendError.duplicateRequestError("This shipment is already cancelled");
@@ -411,6 +412,25 @@ export class ShipmentController {
 
     const tx_ref = `SHIP-${generateId(6)}`;
 
+    // const payload: VirtualAccountPayload = {
+    //   tx_ref,
+    //   redirect_url,
+    //   email: shipment.sender.email,
+    //   amount: shipment.shipment_cost,
+    //   fullname: `${shipment.sender.name}`,
+    //   phone_number:`${shipment.sender.phone}`,
+    //   meta: {
+    //     consumer_id: userId,
+    //     shipmentId,
+    //   },
+    //   customizations: {
+    //     logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
+    //     title: "HireUs Logistics",
+    //   },
+    //   currency: "NGN",
+    //   is_permanent: false
+    // };
+
     const payload: PaymentInitializationPayload = {
       tx_ref,
       redirect_url,
@@ -423,12 +443,14 @@ export class ShipmentController {
       meta: {
         consumer_id: userId,
         shipmentId,
+        payment_method: "bank_transfer"
       },
       customizations: {
         logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
         title: "HireUs Logistics",
       },
-      payment_options: "card banktransfer nqr account",
+      payment_options: "banktransfer",
+  
       currency: "NGN",
     };
 
