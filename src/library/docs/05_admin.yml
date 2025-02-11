@@ -16,6 +16,42 @@ paths:
           description: Record was not found
         "500":
           description: An unexpected error occurred
+  
+  /api/v1/a/refresh-token:
+    get:
+      tags:
+        - Admin
+      description: This Endpoint is use for refresh token after login.
+      summary: Refresh token after login
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Your session expired,  please log in to refresh your token
+        "500":
+          description: An unexpected error occurred
+  
+  /api/v1/a/sign-out:
+    post:
+      tags:
+        - Admin
+      description: This Endpoint is use for user log out.
+      summary: user log out 
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Record was not found 
+        "500":
+          description: An unexpected error occurred
 
   /api/v1/a/{companyId}/rider:
     post:

@@ -27,6 +27,7 @@ import {
   PaymentInitializationPayload,
   PaymentInitializationResponse,
   PaymentVerificationResponse,
+  VirtualAccountPayload,
 } from "../../../types/utils";
 
 /**
@@ -868,6 +869,28 @@ export const initiateFlwPayment = async (
     );
 
     return data.data.link;
+  } catch (error) {
+    console.log("error", error);
+    sendError.badGatewayError("An error occurred");
+  }
+};
+
+
+export const initiateFlwBankTransfer = async (
+  payload: VirtualAccountPayload
+) => {
+  try {
+    const { data } = await axios.post<PaymentInitializationResponse>(
+      "https://api.flutterwave.com/v3/charges?type=bank_transfer",
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${envs.flwSecKey}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return data;
   } catch (error) {
     console.log("error", error);
     sendError.badGatewayError("An error occurred");

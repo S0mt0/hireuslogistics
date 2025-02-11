@@ -330,21 +330,21 @@ export class RiderService {
     user: CustomGenericDocument<IUser>; // The user making the request
   }) {
     // Extract coordinates from the user's address if available
-    const userCoordinates = user.addresses.map((val) => ({
-      latitude: val.latitude,
-      longitude: val.longitude,
-    }));
+    // const userCoordinates = user.addresses.map((val) => ({
+    //   latitude: val.latitude,
+    //   longitude: val.longitude,
+    // }));
 
     let defaultCoordinates: [number, number] | null = null;
 
-    // Use the user's last address as the default if available
-    if (userCoordinates.length > 0) {
-      const { latitude, longitude } =
-        userCoordinates[userCoordinates.length - 1];
-      if (latitude !== undefined && longitude !== undefined) {
-        defaultCoordinates = [longitude, latitude];
-      }
-    }
+    // // Use the user's last address as the default if available
+    // if (userCoordinates.length > 0) {
+    //   const { latitude, longitude } =
+    //     userCoordinates[userCoordinates.length - 1];
+    //   if (latitude !== undefined && longitude !== undefined) {
+    //     defaultCoordinates = [longitude, latitude];
+    //   }
+    // }
 
     // Validate the query coordinates
     const { radius, lng, lat } = query || {};
@@ -395,6 +395,7 @@ export class RiderService {
       },
       {
         $addFields: {
+          fullName: { $concat: ["$first_name", " ", "$last_name"] }, // Compute fullName dynamically
           distanceAway: {
             kilometers: { $divide: ["$distanceInMeters", 1000] },
             meters: "$distanceInMeters",
@@ -409,9 +410,10 @@ export class RiderService {
       {
         $project: {
           _id: 1,
-          name: 1,
+          fullName: 1,
           email: 1,
           status: 1,
+          presence: "online",
           distanceAway: 1,
           location: 1,
         },
