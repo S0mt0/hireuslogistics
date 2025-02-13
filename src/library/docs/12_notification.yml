@@ -1,0 +1,78 @@
+paths:
+  /api/v1/notifications/{recipientId}: 
+    get:
+      tags:
+        - Notification
+      description: The Handles get all notifications for `user/vendor` and `rider`.
+      summary: Returns all notification base on `user/vendor` and `rider`
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Notification was not found
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/notifications/{userId}/{notificationId}:
+    get:
+      tags:
+        - Notification
+      summary: Get a Single Notification
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - name: userId
+          in: path
+          description: The `userId` of the user/vendor
+          required: true
+          type: string
+        - name: notificationId
+          in: path
+          description: The `notificationId` of the notification
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+        "400":
+          description: Missing userId id or notification Id
+        "404":
+          description: No document was found
+        "500":
+          description: An unexpected error occurred
+
+/api/v1/notifications/{userId}/{notificationId}/read: 
+  delete:
+    tags:
+      - Notification
+    summary: Read a Notification
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: userId
+        in: path
+        description: The `userId` of the user/vendor
+        required: true
+        type: 
+      - name: notificationId
+        in: path
+        description: The `notificationId` of the notification
+        required: true
+        type: string
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Missing user/vendor id or notification Id
+      "404":
+        description: No document was found
+      "500":
+        description: An unexpected error occurred

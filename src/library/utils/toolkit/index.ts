@@ -340,7 +340,7 @@ export const getCostFactor = (travelTimeMin: number, distanceKm: number, discoun
     cost = cost * (1 - discount / 100);
   }
 
-  return cost;
+  return Math.ceil(cost);
 };
 
 /**

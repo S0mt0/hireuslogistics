@@ -3,7 +3,6 @@ import { StatusCodes as status } from "http-status-codes";
 import { addWeeks } from "date-fns";
 
 import { ShipmentService, shipmentService } from "../database/service";
-import { User } from "../../users/database/model";
 
 import { CustomRequest } from "../../../types";
 
@@ -13,7 +12,6 @@ import {
   getCostFactor,
   getRandomNumbers,
   getTravelTime,
-  initiateFlwBankTransfer,
   initiateFlwPayment,
   reject,
   sendError,
@@ -24,13 +22,23 @@ import { MAX_DEFAULT_COUNT } from "../../../config";
 
 import { IShipment } from "../database";
 import { Transaction } from "../../../models/transactions";
-import { PaymentInitializationPayload, VirtualAccountPayload } from "types/utils";
+import {
+  PaymentInitializationPayload,
+  VirtualAccountPayload,
+} from "types/utils";
+import {
+  NotificationService,
+  NotificationType,
+  notificationService,
+} from "../../notification/database";
 
 export class ShipmentController {
   private service: ShipmentService;
+  private notificationService: NotificationService;
 
   constructor() {
     this.service = shipmentService;
+    this.notificationService = notificationService;
   }
 
   /**
@@ -55,9 +63,12 @@ export class ShipmentController {
         "That shipment covers zero distance. Adjust your location, and try again!"
       );
 
-      const { time: { valueInMinutes },  distance: { distanceInKilometers },} = await getTravelTime(origin, destination);
+    const {
+      time: { valueInMinutes },
+      distance: { distanceInKilometers },
+    } = await getTravelTime(origin, destination);
 
-      let shipment_cost = getCostFactor(valueInMinutes, distanceInKilometers);
+    let shipment_cost = getCostFactor(valueInMinutes, distanceInKilometers);
 
     if (user.subscription && user.subscription.active) {
       shipment_cost = getCostFactor(
@@ -83,6 +94,36 @@ export class ShipmentController {
 
     const shipment = await this.service.addShipment(data);
 
+    const userPayload = {
+      type: NotificationType.SHIPMENT_CREATED,
+      shipmentId: shipment._id,
+      title: "Shipment Created",
+      message: `Your shipment (ID: ${shipment._id}) has been Created.`,
+      recipientId: user.id,
+      recipientRole: "user",
+      channel: "push",
+      metadata: {
+        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+      },
+    };
+
+    const riderPayload = {
+      type: NotificationType.SHIPMENT_CREATED,
+      shipmentId: shipment._id,
+      title: "This shipment has been assign to you",
+      message: `This shipment (ID: ${shipment._id}) has been assign to you.`,
+      recipientId: shipment.rider,
+      recipientRole: "rider",
+      channel: "push",
+      metadata: {
+        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+      },
+    };
+
+    await this.notificationService.createNotification(userPayload);
+
+    await this.notificationService.createNotification(riderPayload);
+
     return res.status(status.CREATED).json({
       success: true,
       message: "Shipment created successfully",
@@ -98,7 +139,6 @@ export class ShipmentController {
   public updateShipment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
     const { shipmentId } = req.params;
-
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
     validateObjectId(shipmentId);
 
@@ -345,6 +385,36 @@ export class ShipmentController {
     await shipment.save({ validateBeforeSave: false });
     await this.service.addReasons({ ...req.body, shipmentId });
 
+    const payload = {
+      type: NotificationType.SHIPMENT_CANCELED,
+      shipmentId: shipment._id,
+      title: "Shipment Cancel",
+      message: `Your shipment (ID: ${shipment._id}) has been Cancel.`,
+      recipientId: user.id,
+      recipientRole: "user",
+      channel: "push",
+      metadata: {
+        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+      },
+    };
+
+    const riderPayload = {
+      type: NotificationType.SHIPMENT_CREATED,
+      shipmentId: shipment._id,
+      title: "This shipment has been assign to you",
+      message: `This shipment (ID: ${shipment._id}) has been assign to you.`,
+      recipientId: shipment.rider,
+      recipientRole: "rider",
+      channel: "push",
+      metadata: {
+        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+      },
+    };
+
+    await this.notificationService.createNotification(riderPayload);
+
+    await this.notificationService.createNotification(payload);
+
     return res.status(status.OK).json({
       success: true,
       message: "Your shipment has been cancelled",
@@ -443,14 +513,14 @@ export class ShipmentController {
       meta: {
         consumer_id: userId,
         shipmentId,
-        payment_method: "bank_transfer"
+        payment_method: "bank_transfer",
       },
       customizations: {
         logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
         title: "HireUs Logistics",
       },
       payment_options: "banktransfer",
-  
+
       currency: "NGN",
     };
 
@@ -514,7 +584,7 @@ export class ShipmentController {
 
         return res.status(200).json({
           success: "true",
-          message: "Subscription successful",
+          message: "Payment successful",
           data: { transaction: transactionDetails },
         });
       } else {

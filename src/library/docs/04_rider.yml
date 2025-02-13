@@ -687,12 +687,6 @@ paths:
       security:
         - session: []
       parameters:
-        - name: search
-          in: query
-          description: |
-            Search for riders by name, email, or logistics company name. For example, use `search=john` to find riders with "john" in their name, email, or company name.
-          required: false
-          type: string
         - name: status
           in: query
           description: |

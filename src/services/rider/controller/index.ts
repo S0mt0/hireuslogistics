@@ -26,15 +26,19 @@ import { envs, timeIn } from "../../../config";
 
 import { Transaction } from "../../../models/transactions";
 import { PaymentInitializationPayload } from "../../../types/utils";
+import { NotificationService, NotificationType, notificationService  } from "../../notification/database";
+
 
 export class RiderController {
   public db = "Rider";
   protected service: RiderService;
+  private notificationService: NotificationService;
   protected model: IRiderModel;
   private mail: Email;
 
   constructor() {
     this.service = riderService;
+    this.notificationService = notificationService;
     this.model = Rider;
     this.mail = new Email();
   }
@@ -549,6 +553,20 @@ export class RiderController {
     rider.engaged = true;
     await rider.save();
 
+
+    const payload = {
+      type: NotificationType.SHIPMENT_ACCEPTED,
+      shipmentId: shipment._id,
+      title: 'Shipment Created',
+      message: `Your shipment (ID: ${shipment._id}) has been Created.`,
+      recipientId: shipment.createdBy,
+      recipientRole: "vendor",
+      channel: 'push',
+      metadata: { trackingUrl: `https://logistics.ng/shipments/${shipment._id}` }
+    };
+
+    const shipmentCreated = await this.notificationService.createNotification(payload)
+
     return res.status(status.OK).json({
       success: true,
       message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' as soon as package gets picked up from the pickup location.`,
@@ -582,13 +600,13 @@ export class RiderController {
   };
 
   public searchRiders = async (req: CustomRequest, res: Response) => {
-    const { totalDocsInDB, nbHits, page, riders } =
-      await this.service.getAllRiders({ query: req.query });
-
+    const { page, riders } =
+      await this.service.getAllRiders({ query: req.query, user: req.session.user});
+  
     return res.status(status.OK).json({
       success: true,
       message: "Riders fetched successfully",
-      data: { totalDocsInDB, nbHits, page, riders },
+      data: { page, riders },
     });
   };
 
@@ -605,6 +623,28 @@ export class RiderController {
 
     const result = await this.service.getCommissionHistory({
       riderId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
+    });
+  };
+
+    /**
+   * Get rider's commission history
+   * @route {GET} /api/v1/r/commission
+   * @access protected
+   */
+  public getACommission = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const rider = req.session.rider;
+
+    const result = await this.service.getCommission({
+      rider,
     });
 
     return res.status(status.OK).json({

@@ -14,7 +14,8 @@ import riderService from "../services/rider/routes/index.routes";
 import appListService from "../services/app-lists/routes/admin.routes";
 import subscriptionService from "../routes/subscription/index.routes";
 import shipmentV2 from "../routes/shipment/index.routes";
-import vendorService from "../services/vendor/routes/index.routes"
+import vendorService from "../services/vendor/routes/index.routes";
+import  notificationService  from "../services/notification/routes/index.routes";
 
 const router = Router();
 
@@ -23,6 +24,9 @@ const router = Router();
 export default () => {
   /** auth routes */
   authService(router);
+
+    /** notification routes */
+  notificationService(router);
 
   /** vendor routes */
   vendorService(router);
