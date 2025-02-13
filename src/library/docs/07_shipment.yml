@@ -390,6 +390,8 @@ definitions:
         type: string
       deliveryType:
         type: string
+      rider:
+        type: string
       terms_of_service:
         type: boolean
         required: true
@@ -462,6 +464,8 @@ definitions:
         type: string
         min: 5
       package_category:
+        type: string
+      rider:
         type: string
       other_category:
         type: string

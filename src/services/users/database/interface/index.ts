@@ -88,6 +88,9 @@ export interface IUser {
   /** Array of products sold by user */
   products: ProductDoc[];
 
+  /** Number of notifications sent so far */
+  notification_count: number;
+
   /** Status checking terms and conditions of service */
   terms_of_service: boolean;
 

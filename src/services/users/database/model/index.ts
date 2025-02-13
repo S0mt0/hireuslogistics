@@ -28,7 +28,7 @@ const AddressSchema = new mongoose.Schema<IAddress>(
       type: String,
       required: true,
       unique: true,
-      default: generateId(8)
+      default: () => generateId(8)
     },
 
     location: {
@@ -216,6 +216,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     bio: { type: String, trim: true, minlength: 5, maxlength: 400 },
 
     refresh_token: String,
+
+    notification_count: { type: Number, default: 0 },
 
     subscription: {
       subscriptionId: String,

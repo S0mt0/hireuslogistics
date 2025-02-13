@@ -194,6 +194,16 @@ export default (router: Router) => {
     }),
     controller.getAllCommissionHistory
   );
+  
+  router.get(
+    "/r/commission",
+    authenticator,
+    validateRoles(["rider", "admin"], {
+      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getACommission
+  );
+  
 
   router.get(
     "/r/:riderId/:commissionId/commission",
