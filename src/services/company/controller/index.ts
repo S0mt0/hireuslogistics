@@ -150,6 +150,24 @@ class CompanyController {
       data: companiesWithRiders,
     });
   };
+
+    /**
+   * Summary of rider's activites
+   * @route {POST} /api/v1/c/:riderId/insight
+   * @access protected
+   */
+    public lookupInsight = async (req: CustomRequest, res: Response) => {
+      const riderId = req.params.riderId;
+      const company = req.session.company;
+      const query = req.query;
+  
+      const insight = await this.service.lookupRider(company, riderId, query);
+  
+      return res.status(status.OK).json({
+        success: true,
+        data: insight,
+      });
+    };
 }
 /** All company routes handlers */
 export const controller = new CompanyController();

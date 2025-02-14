@@ -217,15 +217,21 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/c/insight:
+  /api/v1/c/{riderId}/insight:
     get:
       tags:
         - Company
-      summary: Insight into company's overview and statistics
+      summary: Insight into company's rider overview and statistics
       security:
         - session: []
       produces:
         - application/json
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          type: string
+          
       responses:
         "200":
           description: Success

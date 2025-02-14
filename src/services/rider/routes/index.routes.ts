@@ -161,7 +161,7 @@ export default (router: Router) => {
   router.get(
     "/r/insight",
     authenticator,
-    validateRoles(["rider"], {
+    validateRoles(["rider", "company"], {
       message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     controller.lookupInsight

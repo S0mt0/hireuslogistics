@@ -79,12 +79,12 @@ export default (router: Router) => {
   );
 
 
-  // router.get(
-  //   "/c/insight",
-  //   authenticator,
-  //   validateRoles(["company"], {
-  //     message: "This route is exclusive to company accounts🏢🏢🏢",
-  //   }),
-  //   controller.lookupInsight
-  // );
+  router.get(
+    "/c/:riderId/insight",
+    authenticator,
+    validateRoles(["company"], {
+      message: "This route is exclusive to company accounts🏢🏢🏢",
+    }),
+    controller.lookupInsight
+  );
 };

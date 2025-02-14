@@ -1,9 +1,13 @@
+import { CustomGenericDocument } from "types";
+import mongoose, { PipelineStage, Types } from "mongoose";
 import { Rider } from "../../../../services/rider/database";
 import { sendError } from "../../../../library";
+import { Report } from "../../../report/database/model";
+import { Review } from "../../../review/database/model";
+import { Shipment } from "../../../shipment/database/model";
 import { ICompany, ICompanyModel } from "../interface";
 import { CompanyAccount } from "../model";
-import { CustomGenericDocument } from "types";
-import { PipelineStage } from "mongoose";
+
 
 /** Company account service. */
 export class CompanyAccService {
@@ -303,6 +307,106 @@ export class CompanyAccService {
 
     return await this.companyAccModel.aggregate(pipeline);
   }
+
+
+  public lookupRider = async (
+    company: CustomGenericDocument<ICompany>,
+    riderId: string,
+    query?: Record<string, any>
+  ) => {
+
+    const rider = await Rider.findOne({ company: { $eq: new mongoose.Types.ObjectId(company._id) } });
+
+    if(!rider){
+      sendError.notfoundError("This rider is not register under this company");
+    }
+
+    const { sort } = query;
+    // pagination
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    let reportResult = Report.find({ riderId });
+    let reviewResult = Review.find({ riderId });
+
+    // sorting
+    if (sort) {
+      const sortList = sort.split(",").join(" ");
+      reportResult = reportResult.sort(sortList);
+      reviewResult = reviewResult.sort(sortList);
+    } else {
+      reportResult = reportResult.sort("-createdAt");
+      reviewResult = reviewResult.sort("-createdAt");
+    }
+
+    reportResult = reportResult.skip(skip).limit(limit);
+    reviewResult = reviewResult.skip(skip).limit(limit);
+
+    const reports = await reportResult;
+    const reviews = await reviewResult;
+
+    const total_reviews = await Review.countDocuments({ riderId });
+    const total_reports = await Report.countDocuments({ riderId });
+    const total_delivered_shipments = await Shipment.countDocuments({
+      riderId,
+      status: "delivered",
+    });
+
+    const total_shipment_pending = await Shipment.countDocuments({
+      riderId,
+      status: "pending",
+    });
+
+    const total_shipment_canceled = await Shipment.countDocuments({
+      riderId,
+      status: "canceled",
+    });
+
+    const delivered_shipments = await Shipment.find({
+      riderId,
+      status: "delivered",
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const pending_shipments = await Shipment.find({
+      riderId,
+      status: "pending",
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const canceled_shipments = await Shipment.find({
+      riderId,
+      status: "canceled",
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const summary = [
+      {
+        title: "Total Shipment Delivered",
+        total: total_delivered_shipments,
+        shipments: delivered_shipments,
+      },
+      {
+        title: "Total Shipment Pending",
+        total: total_shipment_pending,
+        shipments: pending_shipments,
+      },
+      {
+        title: "Total Shipment Rejected",
+        total: total_shipment_canceled,
+        shipments: canceled_shipments,
+      },
+    ];
+
+    return { summary, reports, reviews };
+  };
 }
 
 /**
