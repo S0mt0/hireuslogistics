@@ -23,6 +23,7 @@ import { ICompany } from "../../../company/database";
 
 import { IUser } from "../../../users/database";
 
+
 /** Shipment Service Class. */
 export class ShipmentService {
   public db = "Shipment";

@@ -799,9 +799,9 @@ export class RiderService {
     if (company_id) matchStage.company_id = company_id;
     if (company_name) matchStage.company_name = company_name;
 
-    const sortStage: Record<string, any> = sort
-      ? { [sort]: order === "desc" ? -1 : 1 }
-      : { createdAt: -1 };
+    const sortStage: Record<string, any> = {
+      [sort || "createdAt"]: sort ? (order === "desc" ? -1 : 1) : 1
+    };
     const projectStage: Record<string, number> = {
       _id: 1,
       fullName: 1,
@@ -834,41 +834,7 @@ export class RiderService {
             meters: "$distanceInMeters",
           },
           estimatedTime: {
-            hours: {
-              $floor: { $divide: ["$distanceInMeters", 3600000] }, // Calculate full hours
-            },
-            minutes: {
-              $let: {
-                vars: {
-                  // Calculate the total minutes from the distance
-                  totalMinutes: { $divide: ["$distanceInMeters", 60000] },
-                  // Calculate the remaining minutes after hours
-                  remainingMinutes: {
-                    $mod: [{ $divide: ["$distanceInMeters", 60000] }, 60],
-                  },
-                },
-                in: {
-                  // If the total minutes are greater than 59, calculate hours and adjust minutes
-                  $cond: {
-                    if: { $gte: ["$$totalMinutes", 60] },
-                    then: {
-                      // Add the extra hour and the remaining minutes
-                      $let: {
-                        vars: {
-                          extraHours: { $floor: { $divide: ["$$totalMinutes", 60] } }, // Calculate the extra hours
-                          extraMinutes: { $mod: ["$$totalMinutes", 60] }, // Calculate the remaining minutes after full hours
-                        },
-                        in: {
-                          // Round the minutes to the nearest whole number
-                          $round: ["$$extraMinutes", 0],
-                        },
-                      },
-                    },
-                    else: "$$remainingMinutes", // Return the remaining minutes without rounding if under 60 minutes
-                  },
-                },
-              },
-            },
+            minutes: { $floor: {$divide: ["$distanceInMeters", 1000 / 60] }},
           },
         }
       },      
