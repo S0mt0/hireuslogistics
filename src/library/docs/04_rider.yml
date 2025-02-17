@@ -580,6 +580,23 @@ paths:
         "500":
           description: An unexpected error occurred.
 
+  /api/v1/r/commission:
+    get:
+      tags:
+        - Riders
+      summary: get a rider commissions
+      security:
+        - session: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred.
+
   /api/v1/r/{riderId}/commissions:
     get:
       tags:
