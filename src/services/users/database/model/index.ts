@@ -21,14 +21,13 @@ import {
 } from "../../../../config";
 import { IAddress, Virtuals } from "../../../../types";
 
-
 const AddressSchema = new mongoose.Schema<IAddress>(
   {
     addressId: {
       type: String,
       required: true,
       unique: true,
-      default: () => generateId(8)
+      default: () => generateId(8),
     },
 
     location: {
@@ -83,8 +82,6 @@ AddressSchema.pre("save", function () {
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
-    googleId: { type: String, unique: true },
-
     first_name: {
       type: String,
       required: [true, "First name is required"],
@@ -368,5 +365,3 @@ userSchema.methods._updateSubscriptionStatus = function () {
 };
 
 export const User = mongoose.model<IUser, IUserModel>("User", userSchema);
-
-
