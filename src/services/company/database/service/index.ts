@@ -8,7 +8,6 @@ import { Shipment } from "../../../shipment/database/model";
 import { ICompany, ICompanyModel } from "../interface";
 import { CompanyAccount } from "../model";
 
-
 /** Company account service. */
 export class CompanyAccService {
   public db = "Company";
@@ -220,6 +219,7 @@ export class CompanyAccService {
           avatarUrl: 1,
           bike_brand: 1,
           plate_number: 1,
+          outstanding_commision: 1,
           status: 1,
         },
       },
@@ -259,7 +259,7 @@ export class CompanyAccService {
     const skip = (page - 1) * limit;
 
     // Sorting logic for companies
-    let sortObject: Record<string, 1 | -1>  = { createdAt: -1 }; // Default: sort by creation date descending
+    let sortObject: Record<string, 1 | -1> = { createdAt: -1 }; // Default: sort by creation date descending
     if (sort) {
       const sortList = sort.split(",").map((val: string) => {
         const order = val.startsWith("-") ? -1 : 1;
@@ -308,16 +308,16 @@ export class CompanyAccService {
     return await this.companyAccModel.aggregate(pipeline);
   }
 
-
   public lookupRider = async (
     company: CustomGenericDocument<ICompany>,
     riderId: string,
     query?: Record<string, any>
   ) => {
+    const rider = await Rider.findOne({
+      company: { $eq: new mongoose.Types.ObjectId(company._id) },
+    });
 
-    const rider = await Rider.findOne({ company: { $eq: new mongoose.Types.ObjectId(company._id) } });
-
-    if(!rider){
+    if (!rider) {
       sendError.notfoundError("This rider is not register under this company");
     }
 
