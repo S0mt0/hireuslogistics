@@ -21,7 +21,7 @@ import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
 import { ICompany } from "../../../services/company/database";
-import { IAgent } from "../../../services/agent/database"
+import { IAgent } from "../../../services/agent/database";
 
 import {
   PaymentInitializationPayload,
@@ -281,7 +281,8 @@ export const getTravelTime = async (
 
         // Extract travel distance from response
         const distance_text = data.routes[0].legs[0].distance.text as string;
-        const distanceInMeters = data.routes[0].legs[0].distance.value as number;
+        const distanceInMeters = data.routes[0].legs[0].distance
+          .value as number;
         const distanceInKilometers = time_value / 1000;
 
         const time = {
@@ -323,10 +324,17 @@ export const getTravelTime = async (
  * @param travelTime in minutes
  * @param discount optional discount in percentage
  */
-export const getCostFactor = (travelTimeMin: number, distanceKm: number, discount?: number) => {
+export const getCostFactor = (
+  travelTimeMin: number,
+  distanceKm: number,
+  discount?: number
+) => {
   let cost;
 
-  cost = shipmentCosts.BASE_FEE + (distanceKm * shipmentCosts.PER_KM_RATE) + (travelTimeMin * shipmentCosts.PER_MINUTE_RATE);
+  cost =
+    shipmentCosts.BASE_FEE +
+    distanceKm * shipmentCosts.PER_KM_RATE +
+    travelTimeMin * shipmentCosts.PER_MINUTE_RATE;
 
   // if (travelTime <= 5) {
   //   cost = shipmentCosts.COST_PER_MINUTE;
@@ -510,7 +518,7 @@ export const selectivelyUpdateShipment = async (
 
   const {
     time: { valueInMinutes },
-    distance: { distanceInKilometers }
+    distance: { distanceInKilometers },
   } = await getTravelTime(origin, destination);
 
   const shipment_cost = getCostFactor(valueInMinutes, distanceInKilometers);
@@ -655,7 +663,6 @@ export const selectivelyUpdateRiderProfile = async (
 
   return rider;
 };
-
 
 /**
  * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
@@ -874,7 +881,6 @@ export const initiateFlwPayment = async (
     sendError.badGatewayError("An error occurred");
   }
 };
-
 
 export const initiateFlwBankTransfer = async (
   payload: VirtualAccountPayload

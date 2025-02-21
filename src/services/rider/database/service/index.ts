@@ -336,22 +336,34 @@ export class RiderService {
     query?: { [key: string]: any };
     user: CustomGenericDocument<IUser>; // The user making the request
   }) {
-    // Extract coordinates from the user's address if available
-    // const userCoordinates = user.addresses.map((val) => ({
-    //   latitude: val.latitude,
-    //   longitude: val.longitude,
-    // }));
-
     let defaultCoordinates: [number, number] | null = null;
 
-    // // Use the user's last address as the default if available
-    // if (userCoordinates.length > 0) {
-    //   const { latitude, longitude } =
-    //     userCoordinates[userCoordinates.length - 1];
-    //   if (latitude !== undefined && longitude !== undefined) {
-    //     defaultCoordinates = [longitude, latitude];
-    //   }
-    // }
+    if (
+      !user ||
+      !Array.isArray(user.addresses) ||
+      user.addresses.length === 0
+    ) {
+      defaultCoordinates = null;
+    } else {
+      // Extract coordinates from the user's address if available
+
+      const userCoordinates = user.addresses
+        .filter(
+          (val) => val.latitude !== undefined && val.longitude !== undefined
+        )
+        .map((val) => ({
+          latitude: val.latitude,
+          longitude: val.longitude,
+        }));
+
+      // Use the user's last address as the default if available
+
+      if (userCoordinates.length > 0) {
+        const { latitude, longitude } =
+          userCoordinates[userCoordinates.length - 1];
+        defaultCoordinates = [longitude, latitude];
+      }
+    }
 
     // Validate the query coordinates
     const { radius, lng, lat } = query || {};
@@ -724,7 +736,7 @@ export class RiderService {
         shipments: pending_shipments,
       },
       {
-        title: "Total Shipment Rejected",
+        title: "Total Shipment Cancelled",
         total: total_shipment_canceled,
         shipments: canceled_shipments,
       },
@@ -764,22 +776,29 @@ export class RiderService {
     } = query || {};
 
     let coordinates: [number, number] | null = null;
+
     if (
       longitude &&
       latitude &&
-      !isNaN(parseFloat(latitude)) &&
-      !isNaN(parseFloat(longitude))
+      !isNaN(Number(latitude)) &&
+      !isNaN(Number(longitude))
     ) {
-      coordinates = [parseFloat(longitude.trim()), parseFloat(latitude.trim())];
-    } else {
-      const lastAddress = user.addresses?.[user.addresses.length - 1];
+      coordinates = [Number(longitude), Number(latitude)];
+    } else if (user?.addresses?.length) {
+      const lastAddress = user.addresses[user.addresses.length - 1];
       if (
-        lastAddress?.latitude !== undefined &&
-        lastAddress?.longitude !== undefined
+        lastAddress.latitude !== undefined &&
+        lastAddress.longitude !== undefined &&
+        !isNaN(Number(lastAddress.latitude)) &&
+        !isNaN(Number(lastAddress.longitude))
       ) {
-        coordinates = [lastAddress.longitude, lastAddress.latitude];
+        coordinates = [
+          Number(lastAddress.longitude),
+          Number(lastAddress.latitude),
+        ];
       }
     }
+
     if (!coordinates)
       sendError.BadRequestError(
         "No valid location provided to find nearby riders."
@@ -800,7 +819,7 @@ export class RiderService {
     if (company_name) matchStage.company_name = company_name;
 
     const sortStage: Record<string, any> = {
-      [sort || "createdAt"]: sort ? (order === "desc" ? -1 : 1) : 1
+      [sort || "createdAt"]: sort ? (order === "desc" ? -1 : 1) : 1,
     };
     const projectStage: Record<string, number> = {
       _id: 1,
@@ -834,10 +853,10 @@ export class RiderService {
             meters: "$distanceInMeters",
           },
           estimatedTime: {
-            minutes: { $floor: {$divide: ["$distanceInMeters", 1000 / 60] }},
+            minutes: { $floor: { $divide: ["$distanceInMeters", 1000 / 60] } },
           },
-        }
-      },      
+        },
+      },
       { $match: matchStage },
       { $sort: sortStage },
       { $skip: skip },
