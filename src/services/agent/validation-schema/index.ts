@@ -31,9 +31,7 @@ export const SignUpDataSchema = Joi.object({
     .noWhiteSpaces()
     .onlyLatinCharacters()
     .max(30)
-    .required(),
-
-
+    .required()
 });
 
 /** Joi Validation Schema for email verification data */
