@@ -49,13 +49,13 @@ class AuthController {
 
     const refreshTokenExpiresIn = timeIn.hours[1];
 
-
     // Check for account types and make registrations based on it.
     switch (payload.account_type) {
       // COMPANY ACCOUNT REGISTRATION
       case accounts.COMPANY:
         // step 1: create a new company account
-        const newCompanyAcc = await this.services.companyAccService.createAccount(payload);
+        const newCompanyAcc =
+          await this.services.companyAccService.createAccount(payload);
 
         // step 2: create email verification token, and extract verification code, and email
         const c_data = newCompanyAcc.createEmailVerificationToken();
@@ -103,7 +103,6 @@ class AuthController {
 
       await this.mail.viaNodemailer({ ...mailOptions, to: this.session.email });
     }
-
 
     res.setHeader("Authorization", this.token);
 

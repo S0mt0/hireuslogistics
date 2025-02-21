@@ -94,7 +94,8 @@ export class ShipmentController {
 
     const shipment = await this.service.addShipment(data);
 
-    if(!shipment.rider)sendError.BadRequestError("you didnt slect a rider for your shipment");
+    if (!shipment.rider)
+      sendError.BadRequestError("you didn't slect a rider for your shipment");
 
     const userPayload = {
       type: NotificationType.SHIPMENT_CREATED,
