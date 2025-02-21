@@ -1,3 +1,4 @@
+// import { generateId } from './../../../../library/utils/toolkit/index';
 import mongoose from "mongoose";
 import { isDate, isEmail } from "validator";
 import bcrypt from "bcryptjs";
@@ -25,8 +26,8 @@ const AddressSchema = new mongoose.Schema<IAddress>(
     addressId: {
       type: String,
       required: true,
-      // unique: true,
-      default: "hghggtty",
+      unique: true,
+      default: () => generateId(8),
     },
 
     location: {
@@ -81,8 +82,6 @@ AddressSchema.pre("save", function () {
 
 const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
   {
-    googleId: { type: String, unique: true },
-
     first_name: {
       type: String,
       required: [true, "First name is required"],
@@ -104,7 +103,7 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     referrer_code: {
       type: String,
       // unique: true,
-      default: generateId(8),
+      default: () => generateId(8),
     },
 
     suspendedAt: Date,
@@ -214,6 +213,8 @@ const userSchema = new mongoose.Schema<IUser, IUserModel, Virtuals>(
     bio: { type: String, trim: true, minlength: 5, maxlength: 400 },
 
     refresh_token: String,
+
+    notification_count: { type: Number, default: 0 },
 
     subscription: {
       subscriptionId: String,

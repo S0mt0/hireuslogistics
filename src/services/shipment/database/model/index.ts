@@ -66,11 +66,11 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "A valid phone number is required"],
       },
 
-      email: {
-        type: String,
-        trim: true,
-        validate: [isEmail, "Provide a valid email address"],
-      },
+      // email: {
+      //   type: String,
+      //   trim: true,
+      //   validate: [isEmail, "Provide a valid email address"],
+      // },
     },
 
     receiver: {
@@ -86,11 +86,11 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
         required: [true, "A valid phone number is required"],
       },
 
-      email: {
-        type: String,
-        trim: true,
-        validate: [isEmail, "Provide a valid email address"],
-      },
+      // email: {
+      //   type: String,
+      //   trim: true,
+      //   validate: [isEmail, "Provide a valid email address"],
+      // },
     },
 
     description: {

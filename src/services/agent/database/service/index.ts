@@ -90,16 +90,16 @@ export class AgentService {
   }
 
   public async getAgent(userId: string) {
-    const rider = await this.agentModel
+    const agent = await this.agentModel
       .findById(userId)
       .select(
         "first_name last_name email phone avatarUrl bio"
       );
 
-    if (!rider)
-      sendError.notfoundError("We did not find that rider in our records.");
+    if (!agent)
+      sendError.notfoundError("We did not find that agent in our records.");
 
-    return rider;
+    return agent;
   }
 
   /** Verifies code for request to reset forgotten password

@@ -1,4 +1,8 @@
-import { PipelineStage, Types } from "mongoose";
+import mongoose, {
+  PipelineStage,
+  StringExpressionOperatorReturningNumber,
+  Types,
+} from "mongoose";
 import { isEmail } from "validator";
 
 import { CompanyAccount, ICompanyModel } from "../../../company/database";
@@ -20,6 +24,7 @@ import { IShipmentModel } from "../../../shipment/database/interface";
 import { CustomGenericDocument } from "../../../../types";
 import { RIDER_SHIPMENT_PROXIMITY, USER_PROXIMITY } from "../../../../config";
 import { IUser } from "services/users/database/interface";
+import { Transaction } from "../../../../models/transactions";
 
 /** Rider service class. */
 export class RiderService {
@@ -267,6 +272,9 @@ export class RiderService {
             kilometers: { $divide: ["$distanceInMeters", 1000] }, // Distance in kilometers
             meters: "$distanceInMeters", // Distance in meters
           },
+          estimatedTime: {
+            minutes: { $divide: ["$distanceInMeters", 1000 / 60] },
+          },
           // totalDocsInDB: {
           //   $countDocuments: "$",
           // },
@@ -279,6 +287,7 @@ export class RiderService {
         $project: {
           _id: 1,
           distanceAway: 1,
+          estimatedTime: 1,
           tracking_number: 1,
           package_category: 1,
           other_category: 1,
@@ -327,19 +336,31 @@ export class RiderService {
     query?: { [key: string]: any };
     user: CustomGenericDocument<IUser>; // The user making the request
   }) {
-    // Extract coordinates from the user's address if available
-    const userCoordinates = user.addresses.map((val) => ({
-      latitude: val.latitude,
-      longitude: val.longitude,
-    }));
-
     let defaultCoordinates: [number, number] | null = null;
 
-    // Use the user's last address as the default if available
-    if (userCoordinates.length > 0) {
-      const { latitude, longitude } =
-        userCoordinates[userCoordinates.length - 1];
-      if (latitude !== undefined && longitude !== undefined) {
+    if (
+      !user ||
+      !Array.isArray(user.addresses) ||
+      user.addresses.length === 0
+    ) {
+      defaultCoordinates = null;
+    } else {
+      // Extract coordinates from the user's address if available
+
+      const userCoordinates = user.addresses
+        .filter(
+          (val) => val.latitude !== undefined && val.longitude !== undefined
+        )
+        .map((val) => ({
+          latitude: val.latitude,
+          longitude: val.longitude,
+        }));
+
+      // Use the user's last address as the default if available
+
+      if (userCoordinates.length > 0) {
+        const { latitude, longitude } =
+          userCoordinates[userCoordinates.length - 1];
         defaultCoordinates = [longitude, latitude];
       }
     }
@@ -393,9 +414,13 @@ export class RiderService {
       },
       {
         $addFields: {
+          fullName: { $concat: ["$first_name", " ", "$last_name"] }, // Compute fullName dynamically
           distanceAway: {
             kilometers: { $divide: ["$distanceInMeters", 1000] },
             meters: "$distanceInMeters",
+          },
+          estimatedTime: {
+            minutes: { $divide: ["$distanceInMeters", 1000 / 60] },
           },
         },
       },
@@ -407,10 +432,12 @@ export class RiderService {
       {
         $project: {
           _id: 1,
-          name: 1,
+          fullName: 1,
           email: 1,
           status: 1,
+          presence: "online",
           distanceAway: 1,
+          estimatedTime: 1,
           location: 1,
         },
       },
@@ -663,13 +690,262 @@ export class RiderService {
       status: "delivered",
     });
 
-    const summary = {
-      total_reviews,
-      total_reports,
-      total_delivered_shipments,
-    };
+    const total_shipment_pending = await Shipment.countDocuments({
+      rider: userId,
+      status: "pending",
+    });
+
+    const total_shipment_canceled = await Shipment.countDocuments({
+      rider: userId,
+      status: "canceled",
+    });
+
+    const delivered_shipments = await Shipment.find({
+      rider: userId,
+      status: "delivered",
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const pending_shipments = await Shipment.find({
+      rider: userId,
+      status: "pending",
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const canceled_shipments = await Shipment.find({
+      rider: userId,
+      status: "canceled",
+    })
+      .skip(skip)
+      .limit(limit)
+      .sort("-createdAt");
+
+    const summary = [
+      {
+        title: "Total Shipment Delivered",
+        total: total_delivered_shipments,
+        shipments: delivered_shipments,
+      },
+      {
+        title: "Total Shipment Pending",
+        total: total_shipment_pending,
+        shipments: pending_shipments,
+      },
+      {
+        title: "Total Shipment Cancelled",
+        total: total_shipment_canceled,
+        shipments: canceled_shipments,
+      },
+    ];
 
     return { summary, reports, reviews };
+  };
+
+  /**
+   * Retrieves a list of riders with optional filters, search, sorting, and pagination.
+   *
+   * @param {Object} params - Query options like search, status, gender, location, etc.
+   * @param {number} [params.query.page=1] - Page number.
+   * @param {number} [params.query.limit=10] - Items per page.
+   *
+   * @returns {Promise<Object>} - List of riders and pagination info.
+   */
+  public getAllRiders = async ({
+    query,
+    user,
+  }: {
+    query?: { [key: string]: any };
+    user: CustomGenericDocument<IUser>;
+  }) => {
+    const {
+      radius,
+      longitude,
+      latitude,
+      status,
+      presence,
+      gender,
+      company_id,
+      company_name,
+      sort,
+      order,
+      fields,
+    } = query || {};
+
+    let coordinates: [number, number] | null = null;
+
+    if (
+      longitude &&
+      latitude &&
+      !isNaN(Number(latitude)) &&
+      !isNaN(Number(longitude))
+    ) {
+      coordinates = [Number(longitude), Number(latitude)];
+    } else if (user?.addresses?.length) {
+      const lastAddress = user.addresses[user.addresses.length - 1];
+      if (
+        lastAddress.latitude !== undefined &&
+        lastAddress.longitude !== undefined &&
+        !isNaN(Number(lastAddress.latitude)) &&
+        !isNaN(Number(lastAddress.longitude))
+      ) {
+        coordinates = [
+          Number(lastAddress.longitude),
+          Number(lastAddress.latitude),
+        ];
+      }
+    }
+
+    if (!coordinates)
+      sendError.BadRequestError(
+        "No valid location provided to find nearby riders."
+      );
+
+    let radiusInMeters = USER_PROXIMITY;
+    if (radius && !isNaN(radius)) radiusInMeters = parseInt(radius.trim(), 10);
+
+    const page = Number(query?.page) || 1;
+    const limit = Number(query?.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const matchStage: Record<string, any> = {};
+    if (status) matchStage.status = status;
+    if (presence) matchStage.presence = presence;
+    if (gender) matchStage.gender = gender;
+    if (company_id) matchStage.company_id = company_id;
+    if (company_name) matchStage.company_name = company_name;
+
+    const sortStage: Record<string, any> = {
+      [sort || "createdAt"]: sort ? (order === "desc" ? -1 : 1) : 1,
+    };
+    const projectStage: Record<string, number> = {
+      _id: 1,
+      fullName: 1,
+      email: 1,
+      status: 1,
+      presence: 1,
+      estimatedTime: 1,
+      distanceAway: 1,
+      location: 1,
+    };
+    if (fields) {
+      fields.split(",").forEach((field: string) => (projectStage[field] = 1));
+    }
+
+    const pipeline: PipelineStage[] = [
+      {
+        $geoNear: {
+          near: { type: "Point", coordinates },
+          distanceField: "distanceInMeters",
+          maxDistance: radiusInMeters,
+          spherical: true,
+          key: "address.location",
+        },
+      },
+      {
+        $addFields: {
+          fullName: { $concat: ["$first_name", " ", "$last_name"] },
+          distanceAway: {
+            kilometers: { $divide: ["$distanceInMeters", 1000] },
+            meters: "$distanceInMeters",
+          },
+          estimatedTime: {
+            minutes: { $floor: { $divide: ["$distanceInMeters", 1000 / 60] } },
+          },
+        },
+      },
+      { $match: matchStage },
+      { $sort: sortStage },
+      { $skip: skip },
+      { $limit: limit },
+      { $project: projectStage },
+    ];
+
+    const riders = await Rider.aggregate(pipeline);
+    return { riders, page };
+  };
+
+  public getCommissionHistory = async ({
+    riderId,
+    page = 1,
+    limit = 10,
+  }: {
+    riderId: string;
+    page?: number;
+    limit?: number;
+  }) => {
+    if (!mongoose.Types.ObjectId.isValid(riderId)) {
+      return sendError.notfoundError("Invalid rider ID");
+    }
+
+    // Fetch rider details
+    const rider = await this.riderModel.findOne({ _id: riderId });
+    if (!rider) {
+      return sendError.notfoundError("Rider not found");
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [commissionHistory, total] = await Promise.all([
+      Transaction.find({ customer_id: riderId, type: "rider-payment" })
+        .skip(skip)
+        .limit(limit),
+      Transaction.countDocuments({
+        customer_id: riderId,
+        type: "rider-payment",
+      }),
+    ]);
+
+    return {
+      riderName: rider.fullName,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      commissionHistory,
+    };
+  };
+
+  public getCommission = async ({
+    rider,
+  }: {
+    rider: CustomGenericDocument<IRider>;
+  }) => {
+    const commission = rider.outstanding_commision;
+    const deliveryCost = (commission * 100) / 20;
+    return { totalDeliveryCost: deliveryCost, totalCommission: commission };
+  };
+
+  public getSingleCommissionHistory = async ({
+    riderId,
+    commissionId,
+  }: {
+    riderId: string;
+    commissionId: string;
+  }) => {
+    if (!mongoose.Types.ObjectId.isValid(riderId)) {
+      return sendError.notfoundError("Invalid rider ID");
+    }
+
+    // Fetch rider details
+    const rider = await this.riderModel.findOne({ _id: riderId });
+    if (!rider) {
+      return sendError.notfoundError("Rider not found");
+    }
+
+    const commissionHistory = await Transaction.findOne({
+      _id: commissionId,
+      customer_id: riderId,
+      type: "rider-payment",
+    });
+
+    return {
+      riderName: rider.fullName,
+      commissionHistory,
+    };
   };
 }
 

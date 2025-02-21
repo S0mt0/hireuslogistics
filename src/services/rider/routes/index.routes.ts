@@ -46,13 +46,22 @@ export default (router: Router) => {
     controller.resetPassword
   );
 
+  router.get(
+    "/riders",
+    authenticator,
+    validateRoles(["rider", "admin", "user"], {
+      message: "This route is exclusive to  users, admin and riders🏍️🏍️🏍️",
+    }),
+    controller.searchRiders
+  );
+
   /*********** UPDATES **********/
   router
     .route("/r/profile")
     .get(
       authenticator,
       validateRoles(["rider", "user"], {
-        message: "This route is exclusive to riders🏍️🏍️🏍️",
+        message: "This route is exclusive to users and riders🏍️🏍️🏍️",
       }),
       controller.getProfile
     )
@@ -107,7 +116,7 @@ export default (router: Router) => {
     "/r/get-nearby-riders",
     authenticator,
     validateRoles(["user", "rider"], {
-      message: "This route is exclusive to riders🏍️🏍️🏍️",
+      message: "This route is exclusive to users and riders🏍️🏍️🏍️",
     }),
     controller.getNearbyRiders
   );
@@ -152,7 +161,7 @@ export default (router: Router) => {
   router.get(
     "/r/insight",
     authenticator,
-    validateRoles(["rider"], {
+    validateRoles(["rider", "company"], {
       message: "This route is exclusive to riders🏍️🏍️🏍️",
     }),
     controller.lookupInsight
@@ -175,5 +184,33 @@ export default (router: Router) => {
     }),
     validate(_.PaymentCallbackSchema),
     controller.handlePaymentCallBack
+  );
+
+  router.get(
+    "/r/:riderId/commissions",
+    authenticator,
+    validateRoles(["rider", "admin"], {
+      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getAllCommissionHistory
+  );
+  
+  router.get(
+    "/r/commission",
+    authenticator,
+    validateRoles(["rider", "admin"], {
+      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getACommission
+  );
+  
+
+  router.get(
+    "/r/:riderId/:commissionId/commission",
+    authenticator,
+    validateRoles(["rider", "admin"], {
+      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getACommissionHistory
   );
 };

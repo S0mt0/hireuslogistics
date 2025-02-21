@@ -112,24 +112,9 @@ const agentSchema = new mongoose.Schema<IAgent, IAgentModel, Virtuals>(
         `https://api.dicebear.com/6.x/${PROFILE_IMGS_COLLECTIONS_LIST[Math.floor(Math.random() * PROFILE_IMGS_COLLECTIONS_LIST?.length)]}/svg?seed=${PROFILE_IMGS_NAME_LIST[Math.floor(Math.random() * PROFILE_IMGS_NAME_LIST?.length)]}`,
     },
 
-    verified_email: {
-      type: Boolean,
-      default: false,
-    },
-
     password: {
       type: String,
       required: [true, "Password is required"],
-    },
-
-    state_of_residence: {
-      type: String,
-      required: [
-        function () {
-          return this.account_type !== "admin";
-        },
-        "State of residence is required",
-      ],
     },
 
     defaultAddress: { type: Boolean, default: true },

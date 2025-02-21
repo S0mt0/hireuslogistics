@@ -21,12 +21,13 @@ import { IShipment } from "../../../services/shipment/database";
 import { IUser } from "../../../services/users/database";
 import { IRider } from "../../../services/rider/database";
 import { ICompany } from "../../../services/company/database";
-import { IAgent } from "../../../services/agent/database"
+import { IAgent } from "../../../services/agent/database";
 
 import {
   PaymentInitializationPayload,
   PaymentInitializationResponse,
   PaymentVerificationResponse,
+  VirtualAccountPayload,
 } from "../../../types/utils";
 
 /**
@@ -323,22 +324,31 @@ export const getTravelTime = async (
  * @param travelTime in minutes
  * @param discount optional discount in percentage
  */
-export const getCostFactor = (travelTime: number, discount?: number) => {
+export const getCostFactor = (
+  travelTimeMin: number,
+  distanceKm: number,
+  discount?: number
+) => {
   let cost;
 
-  if (travelTime <= 1) {
-    cost = shipmentCosts.COST_PER_MINUTE;
-  } else if (travelTime > 1 && travelTime <= 5) {
-    cost = shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
-  } else if (travelTime > 5) {
-    cost = shipmentCosts.COST_ABOVE_5_MINUTES;
-  }
+  cost =
+    shipmentCosts.BASE_FEE +
+    distanceKm * shipmentCosts.PER_KM_RATE +
+    travelTimeMin * shipmentCosts.PER_MINUTE_RATE;
+
+  // if (travelTime <= 5) {
+  //   cost = shipmentCosts.COST_PER_MINUTE;
+  // } else if (travelTime > 5 && travelTime <= 10) {
+  //   cost = shipmentCosts.COST_ABOVE_1_BUT_NOT_5_MINUTES;
+  // } else if (travelTime > 10 && travelTime <= 15 ) {
+  //   cost = shipmentCosts.COST_ABOVE_5_MINUTES;
+  // }
 
   if (discount) {
     cost = cost * (1 - discount / 100);
   }
 
-  return cost;
+  return Math.ceil(cost);
 };
 
 /**
@@ -508,9 +518,10 @@ export const selectivelyUpdateShipment = async (
 
   const {
     time: { valueInMinutes },
+    distance: { distanceInKilometers },
   } = await getTravelTime(origin, destination);
 
-  const shipment_cost = getCostFactor(valueInMinutes);
+  const shipment_cost = getCostFactor(valueInMinutes, distanceInKilometers);
 
   shipment.shipment_cost = shipment_cost;
   shipment.commission = getCommission(shipment_cost);
@@ -652,7 +663,6 @@ export const selectivelyUpdateRiderProfile = async (
 
   return rider;
 };
-
 
 /**
  * Selectively updates properties that are allowed to be updated by the end user E.g `first_name` ,`last_name`, properties, etc.
@@ -866,6 +876,27 @@ export const initiateFlwPayment = async (
     );
 
     return data.data.link;
+  } catch (error) {
+    console.log("error", error);
+    sendError.badGatewayError("An error occurred");
+  }
+};
+
+export const initiateFlwBankTransfer = async (
+  payload: VirtualAccountPayload
+) => {
+  try {
+    const { data } = await axios.post<PaymentInitializationResponse>(
+      "https://api.flutterwave.com/v3/charges?type=bank_transfer",
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${envs.flwSecKey}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return data;
   } catch (error) {
     console.log("error", error);
     sendError.badGatewayError("An error occurred");

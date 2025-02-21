@@ -19,7 +19,8 @@ const TransactionSchema = new mongoose.Schema<ITransaction>(
 
     shipment_tracking: {
       type: String,
-      unique: true,
+      // unique: true,
+      // sparse: true,
     },
 
     amount: {

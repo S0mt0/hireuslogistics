@@ -1,18 +1,77 @@
 paths:
-  /api/v1/auth/a/sign-up:
+  /api/v1/a/summary:
+    get:
+      tags:
+        - Admin
+      description: Handles returns for total number `riders`, `vendors`, `users` and `shipments` for (admin).
+      summary: Returns summary document
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Record was not found
+        "500":
+          description: An unexpected error occurred
+  
+  /api/v1/a/refresh-token:
+    get:
+      tags:
+        - Admin
+      description: This Endpoint is use for refresh token after login.
+      summary: Refresh token after login
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Your session expired,  please log in to refresh your token
+        "500":
+          description: An unexpected error occurred
+  
+  /api/v1/a/sign-out:
     post:
       tags:
         - Admin
-      description: Handles signup requests for `admin`, and `agent` accounts.
-      summary: Register new account
+      description: This Endpoint is use for user log out.
+      summary: user log out 
+      produces:
+        - application/json
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Record was not found 
+        "500":
+          description: An unexpected error occurred
+
+  /api/v1/a/{companyId}/rider:
+    post:
+      tags:
+        - Admin
+      description: Handles requests for admin to add new `rider` accounts.
+      summary: add new rider account
       produces:
         - application/json
       parameters:
+        - name: companyId
+          in: path
+          description: The `companyId` of the company
+          required: true
+          type: string
         - in: body
           name: request
           required: true
           schema:
-            $ref: "#/definitions/signUpAdminAdmin"
+            $ref: "#/definitions/addRider"
       responses:
         "201":
           description: Registration successful
@@ -27,212 +86,343 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/auth/a/verify-email:
-    post:
-      tags:
-        - Admin
-      description: Verifies email after sign up.
-      summary: Email Verification
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/verifyEmailAdminAdmin"
-      responses:
-        "200":
-          description: Email verified  successfully
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "400":
-          description: Failed schema validation or code was not a match
-        "404":
-          description: User was not found
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "500":
-          description: An unexpected error occurred
-
-  /api/v1/auth/a/email/resend-code:
+  /api/v1/a/r/{riderId}/profile:
     get:
       tags:
         - Admin
-      summary: Resends email verification code
+      summary: Get a rider profile
       security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      responses:
-        "200":
-          description: Email verification code sent
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "403":
-          description: Unauthorized
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "404":
-          description: User was not found
-        "500":
-          description: An unexpected error occurred
-
-  /api/v1/auth/a/login:
-    post:
-      tags:
-        - Admin
-      summary: User Login
+        - session: []
       produces:
         - application/json
       parameters:
-        - in: body
-          name: request
+        - name: riderId
+          in: path
+          description: The `riderId` of the riders
           required: true
-          schema:
-            $ref: "#/definitions/logInAdminAdmin"
-
+          type: string
       responses:
         "200":
-          description: Login successful
-          headers:
-            Authorization:
-              schema:
-                type: string
+          description: Success
         "400":
-          description: Failed schema validation
-        "403":
-          description: Unauthorized access [invalid email or password]
+          description: Missing rider id
+        "404":
+          description: No document was found
         "500":
           description: An unexpected error occurred
 
-  /api/v1/auth/a/forgot-password:
-    post:
+    patch:
       tags:
         - Admin
-      description: Handles forgot password request
-      summary: Forgot Password
+      summary: Updates rider profile
+      description: Allows the admin to update rider profile information and upload an avatar image. This endpoint consumes `multipart/form-data`. This is to enable easy upload of file for profile image when updating rider profile.
+      consumes:
+        - multipart/form-data
       produces:
         - application/json
-      parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/forgotPasswordAdmin"
-
-      responses:
-        "200":
-          description: Password reset code sent
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "400":
-          description: Failed schema validation
-        "404":
-          description: User was not found
-        "500":
-          description: An unexpected error occurred
-
-  /api/v1/auth/a/password/resend-code:
-    get:
-      tags:
-        - Admin
-      description: Handles resending of password reset code. For this to work, you must have hit the forgot-password endpoint first, where an authorization token was sent through the response headers as well. This token is required to request a resend of password reset code as it keeps track of the session.
-      summary: Resends password reset code
       security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      responses:
-        "200":
-          description: Password reset code sent
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "403":
-          description: Unauthorized
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "404":
-          description: User was not found
-        "500":
-          description: An unexpected error occurred
-
-  /api/v1/auth/a/verify-password-reset-code:
-    post:
-      tags:
-        - Admin
-      description: Handles verification of password reset code
-      summary: Verifies password reset code
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
+        - session: []
       parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/verifyPasswordResetCodeAdmin"
+        - name: avatar
+          in: formData
+          description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
+          required: false
+          type: file
+
+        - name: first_name
+          in: formData
+          required: false
+          type: string
+
+        - name: last_name
+          in: formData
+          required: false
+          type: string
+
+        - name: avatarUrl
+          in: formData
+          description: Rider's current avatar URL
+          required: false
+          type: string
+
+        - name: plate_number
+          in: formData
+          required: false
+          type: string
+
+        - name: bike_brand
+          in: formData
+          required: false
+          type: string
+
+        - name: email
+          in: formData
+          required: false
+          type: string
+
+        - name: presence
+          in: formData
+          required: false
+          type: string
+
+        - name: username
+          in: formData
+          required: false
+          type: string
+
+        - name: phone
+          in: formData
+          required: false
+          type: string
+
       responses:
         "200":
-          description: Verification successful
-          headers:
-            Authorization:
-              schema:
-                type: string
+          description: Rider profile updated successfully
         "400":
-          description: Failed schema validation or code was not a match
+          description: Missing rider profile info
         "404":
-          description: User was not found
-        "401":
-          description: Unauthenticated [missing valid authorization header]
+          description: Rider profile not found
         "500":
           description: An unexpected error occurred
 
-  /api/v1/auth/a/reset-password:
-    put:
-      tags:
-        - Admin
-      description: Handles resetting password after is was forgotten
-      summary: Resets forgotten password
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/resetPasswordAdmin"
+/api/v1/a/r/{riderId}/update-password:
+  patch:
+    tags:
+      - Admin
+    summary: Admin Updates rider Password
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: riderId
+        in: path
+        description: The `riderId` of the riders
+        required: true
+        type: string
+      - in: body
+        name: request
+        required: true
+        schema:
+          $ref: "#/definitions/resetPasswordRider"
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Failed schema validation
+      "500":
+        description: An unexpected error occurred
 
-      responses:
-        "200":
-          description: Password reset successful
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "400":
-          description: Failed schema validation
-        "404":
-          description: User was not found
-        "403":
-          description: Unauthorized
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "500":
-          description: An unexpected error occurred
+/api/v1/a/r/{riderId}/address:
+  put:
+    tags:
+      - Admin
+    summary: Admin Sets rider's address
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: riderId
+        in: path
+        description: The `riderId` of the riders
+        required: true
+        type: string
+      - in: body
+        name: request
+        required: true
+        schema:
+          $ref: "#/definitions/newAddressRider"
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Failed schema validation
+      "404":
+        description: Rider was not found
+      "500":
+        description: An unexpected error occurred
+
+/api/v1/a/r/{riderId}:
+  delete:
+    tags:
+      - Admin
+    summary: admin delete a rider
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: riderId
+        in: path
+        description: The `riderId` of the riders
+        required: true
+        type: string
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Missing rider id
+      "404":
+        description: No document was found
+      "500":
+        description: An unexpected error occurred
+
+/api/v1/a/company:
+  post:
+    tags:
+      - Admin
+    description: Handles requests for admin to add `Company`.
+    summary: Add new company account
+    produces:
+      - application/json
+    parameters:
+      - in: body
+        name: request
+        required: true
+        schema:
+          $ref: "#/definitions/addCompany"
+    responses:
+      "201":
+        description: Registration successful
+        headers:
+          Authorization:
+            schema:
+              type: string
+      "400":
+        description: Failed schema validation
+      "409":
+        description: Account with provided detail already exists
+      "500":
+        description: An unexpected error occurred
+
+/api/v1/a/c/{companyId}/profile:
+  get:
+    tags:
+      - Admin
+    description: Admin Handles profile lookup for `company` account.
+    summary: Returns company profile/document
+    produces:
+      - application/json
+    parameters:
+      - name: companyId
+        in: path
+        description: The `companyId` of the riders
+        required: true
+        type: string
+    security:
+      - session: []
+    responses:
+      "200":
+        description: Success
+      "404":
+        description: Profile was not found
+      "500":
+        description: An unexpected error occurred
+  patch:
+    tags:
+      - Admin
+    summary: Admin Updates company profile
+    description: Allows the Admin to update Company profile information and upload an avatar image. This endpoint consumes `multipart/form-data`. This is to enable easy upload of file for profile image when updating company profile.
+    consumes:
+      - multipart/form-data
+    produces:
+      - application/json
+    security:
+      - session: []
+    parameters:
+      - name: companyId
+        in: path
+        description: The `companyId` of the riders
+        required: true
+        type: string
+      - name: avatar
+        in: formData
+        description: The avatar image file to upload. E.g Client-side implementation - `formData.append('avatar', avatarFile);`. File must be either of "image/jpeg", "image/jpg", "image/gif", "image/png" and must not exceed `5mb` file size.
+        required: false
+        type: file
+      - name: company_name
+        in: formData
+        required: false
+        type: string
+      - name: logoUrl
+        in: formData
+        description: Company's current logo URL
+        required: false
+        type: string
+      - name: about
+        in: formData
+        required: false
+        type: string
+      - name: contact
+        in: formData
+        required: false
+        type: string
+        description: See schema below for more information
+    responses:
+      "200":
+        description: Success
+      "404":
+        description: Account was not found
+      "500":
+        description: An unexpected error occurred
+      "502":
+        description: Error while uploading to cloudinary
+
+/api/v1/a/c/{companyId}/update-password:
+  patch:
+    tags:
+      - Admin
+    summary: Admin Updates company Password
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: companyId
+        in: path
+        description: The `companyId` of the riders
+        required: true
+        type: string
+      - in: body
+        name: request
+        required: true
+        schema:
+          $ref: "#/definitions/resetPasswordCompany"
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Failed schema validation
+      "403":
+        description: Unauthorized - companyId is not found
+      "500":
+        description: An unexpected error occurred
+
+/api/v1/a/c/{companyId}:
+  delete:
+    tags:
+      - Admin
+    summary: admin delete a company account
+    security:
+      - session: []
+    produces:
+      - application/json
+    parameters:
+      - name: companyId
+        in: path
+        description: The `companyId` of the riders
+        required: true
+        type: string
+    responses:
+      "200":
+        description: Success
+      "400":
+        description: Missing companyId id
+      "404":
+        description: No document was found
+      "500":
+        description: An unexpected error occurred
 
 definitions:
   signUpAdmin:
@@ -256,6 +446,7 @@ definitions:
       password:
         type: string
         default: Password123!
+
   logInAdmin:
     type: object
     properties:
@@ -294,5 +485,133 @@ definitions:
     type: object
     properties:
       password_reset_code:
+        type: string
+        required: true
+  
+  addRider:
+    type: object
+    properties:
+      first_name:
+        type: string
+        default: John
+        required: true
+      last_name:
+        type: string
+        default: Doe
+        required: true
+      phone:
+        type: string
+        default: 08148696119
+        required: true
+      plate_number:
+        type: string
+        default: WRE2234IMO
+        required: true
+      bike_brand:
+        type: string
+        default: Isuzu
+        required: true
+      email:
+        type: string
+        required: true
+        format: email
+        default: example@email.com
+      guarantor:
+        type: object
+        properties:
+          name:
+            type: string
+            required: true
+            default: Ikechukwu Aguene
+          phone:
+            type: string
+            default: 08148696119
+            required: true
+          address_text:
+            type: string
+            default: Everyday Supermarket, WorldBank Owerri.
+  
+  resetPasswordRider:
+    type: object
+    properties:
+      new_password:
+        type: string
+        required: true
+      confirm_password:
+        type: string
+        required: true
+
+  newAddressRider:
+    type: object
+    properties:
+      country:
+        type: string
+        required: true
+      state:
+        type: string
+        required: true
+      address_text:
+        type: string
+        required: true
+      latitude:
+        type: number
+        required: true
+      longitude:
+        type: number
+        required: true
+  
+  addCompany:
+    type: object
+    properties:
+      account_type:
+        type: string
+        default: company
+      company_name:
+        type: string
+        example: triple.xyz
+      contact:
+        type: object
+        properties:
+          email:
+            type: string
+            example: ayomidesherif2078@email.com
+          phone:
+            type: array
+            items:
+              type: string
+            example: ["08148696119"]
+          address:
+            type: object
+            properties:
+              country:
+                type: string
+                example: Nigeria
+              city:
+                type: string
+                example: Ibadan
+              postal_code:
+                type: string
+                example: "536788"
+              state:
+                type: string
+                example: Oyo
+              address_text:
+                type: string
+                example: Olurunsogo
+      terms_of_service:
+        type: boolean
+        example: true
+      password:
+        type: string
+        example: Password123!
+
+
+  resetPasswordCompany:
+    type: object
+    properties:
+      new_password:
+        type: string
+        required: true
+      confirm_password:
         type: string
         required: true

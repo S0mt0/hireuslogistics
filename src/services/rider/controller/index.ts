@@ -26,15 +26,22 @@ import { envs, timeIn } from "../../../config";
 
 import { Transaction } from "../../../models/transactions";
 import { PaymentInitializationPayload } from "../../../types/utils";
+import {
+  NotificationService,
+  NotificationType,
+  notificationService,
+} from "../../notification/database";
 
 export class RiderController {
   public db = "Rider";
   protected service: RiderService;
+  private notificationService: NotificationService;
   protected model: IRiderModel;
   private mail: Email;
 
   constructor() {
     this.service = riderService;
+    this.notificationService = notificationService;
     this.model = Rider;
     this.mail = new Email();
   }
@@ -73,82 +80,12 @@ export class RiderController {
   };
 
   /**
-   * @route {POST} /api/v1/r/verify-email
-   * @access public */
-  // public verifyEmail = async (req: CustomRequest, res: Response) => {
-  //   const { verification_code } = req.body;
-
-  //   const { data, error } = verifyAuthorization(
-  //     req,
-  //     "That code was valid for 1 hour. Please try again."
-  //   );
-
-  //   if (error) sendError.unauthorizationError(error);
-
-  //   const rider = await this.service.findByEmail(data?.email);
-  //   if (!rider) reject();
-
-  //   if (rider.verified_email)
-  //     return res.status(status.OK).json({
-  //       success: true,
-  //       message: "This email has been verified.",
-  //     });
-
-  //   if (verification_code.toString() !== data?.code.toString())
-  //     sendError.BadRequestError("Oops! That code was not a match, try again.");
-
-  //   rider.verified_email = true;
-  //   await rider.save();
-
-  //   await this.mail.send({
-  //     to: rider.email,
-  //     subject: "Welcome to HireUs Logistics",
-  //     context: {
-  //       password: rider.plate_number,
-  //       fullName: rider.fullName,
-  //       // `company_name` as a property is accessible because it's been autopopulated from the rider's schema definition
-  //       company: (rider.company as any)?.company_name,
-  //       riderId: rider.rider_id,
-  //       baseUrl: envs.baseUrl,
-  //       email: rider.email,
-  //     },
-  //     template: "rider-onboarding",
-  //   });
-
-  //   res.setHeader("Authorization", rider.createAccessToken());
-  //   return res.status(status.OK).json({
-  //     success: true,
-  //     message:
-  //       "Email verification successful. Check your inbox for more details.",
-  //     data: { rider },
-  //   });
-  // };
-
-  /**
    * @route {POST} /api/v1/r/login
    * @access public */
   public logIn = async (req: CustomRequest, res: Response) => {
     const rider = await this.service.authenticate(req.body);
 
-    // Check if email of user trying to login is verified. If it is not yet verified, mail them a verification code instead,else log them in.
-    if (!rider.verified_email) {
-      const { code, email, token } = rider.createEmailVerificationToken();
-
-      const mailOptions = template.others.emailVerificationResendTemplate(
-        rider.fullName,
-        code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: email,
-      });
-
-      res.setHeader("Authorization", token);
-      return sendError.unauthorizationError(
-        "Please verify your account. A code was just sent to your email."
-      );
-    }
+    if (!rider) reject();
 
     res.setHeader("Authorization", rider.createAccessToken());
     return res.status(status.OK).json({
@@ -270,40 +207,6 @@ export class RiderController {
       message: `A code has been sent to ${obscureEmail(email)}`,
     });
   };
-
-  /**
-   * Handles request to resend email verification code
-   * @route {GET} /api/v1/r/email/resend-code
-   * @access public
-   */
-  // public resendEmailVerificationCode = async (
-  //   req: CustomRequest,
-  //   res: Response
-  // ) => {
-  //   const { data, error } = verifyAuthorization(req);
-  //   if (error) sendError.unauthorizationError(error);
-
-  //   const rider = await this.service.findByEmail(data?.email);
-  //   if (!rider) reject();
-
-  //   const { code, token, email } = rider.createEmailVerificationToken();
-
-  //   const mailOptions = template.others.emailVerificationResendTemplate(
-  //     rider.fullName,
-  //     code
-  //   );
-
-  //   await this.mail.viaNodemailer({
-  //     ...mailOptions,
-  //     to: email,
-  //   });
-
-  //   res.setHeader("Authorization", token);
-  //   return res.status(status.OK).json({
-  //     success: true,
-  //     message: `A code has been sent to ${obscureEmail(email)}`,
-  //   });
-  // };
 
   public getProfile = async (req: CustomRequest, res: Response) => {
     return res
@@ -440,35 +343,33 @@ export class RiderController {
     });
   };
 
-  
   /**
- * Handles request to fetch all riders (within a specified radius) near a location.
- * @route {POST} /api/v1/r/riders/get-nearby-riders
- * @access protected
- */
-public getNearbyRiders = async (req: CustomRequest, res: Response) => {
-  const query = req.query;
+   * Handles request to fetch all riders (within a specified radius) near a location.
+   * @route {POST} /api/v1/r/riders/get-nearby-riders
+   * @access protected
+   */
+  public getNearbyRiders = async (req: CustomRequest, res: Response) => {
+    const query = req.query;
 
-  const user = req.session.user;
+    const user = req.session.user;
 
-  const { riders, page } = await this.service.getNearbyRiders({
-    query,
-    user,
-  });
+    const { riders, page } = await this.service.getNearbyRiders({
+      query,
+      user,
+    });
 
-  let message = "Success";
+    let message = "Success";
 
-  if (!riders.length && page <= 1)
-    message =
-      "Currently, there are no riders close to your location. Please check back later.";
+    if (!riders.length && page <= 1)
+      message =
+        "Currently, there are no riders close to your location. Please check back later.";
 
-  return res.status(status.OK).json({
-    success: true,
-    message,
-    data: { nbHits: riders.length, riders },
-  });
-};
-
+    return res.status(status.OK).json({
+      success: true,
+      message,
+      data: { nbHits: riders.length, riders },
+    });
+  };
 
   /**
    * Get rider's shipments history
@@ -538,7 +439,7 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
   public async initiatePayment(req: CustomRequest, res: Response) {
     const rider = req.session.rider;
 
-    const { redirect_url } = req.query;
+    const { redirect_url } = req.body;
     if (!redirect_url) sendError.BadRequestError("No redirect_url provided!");
 
     const tx_ref = generateId(6);
@@ -655,6 +556,22 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
     rider.engaged = true;
     await rider.save();
 
+    const payload = {
+      type: NotificationType.SHIPMENT_ACCEPTED,
+      shipmentId: shipment._id,
+      title: "Shipment Created",
+      message: `Your shipment (ID: ${shipment._id}) has been Created.`,
+      recipientId: shipment.createdBy,
+      recipientRole: "vendor",
+      channel: "push",
+      metadata: {
+        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+      },
+    };
+
+    const shipmentCreated =
+      await this.notificationService.createNotification(payload);
+
     return res.status(status.OK).json({
       success: true,
       message: `Shipment #${shipment.tracking_number} accepted. Update shipment status to 'Ongoing' as soon as package gets picked up from the pickup location.`,
@@ -684,6 +601,79 @@ public getNearbyRiders = async (req: CustomRequest, res: Response) => {
       success: true,
       message: `Success`,
       data: { shipment, rider },
+    });
+  };
+
+  public searchRiders = async (req: CustomRequest, res: Response) => {
+    const { page, riders } = await this.service.getAllRiders({
+      query: req.query,
+      user: req.session.user,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "Riders fetched successfully",
+      data: { page, riders },
+    });
+  };
+
+  /**
+   * Get rider's commission history
+   * @route {GET} /api/v1/r/:riderId/commission/history
+   * @access protected
+   */
+  public getAllCommissionHistory = async (
+    req: CustomRequest,
+    res: Response
+  ) => {
+    const riderId = req.params.riderId;
+
+    const result = await this.service.getCommissionHistory({
+      riderId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
+    });
+  };
+
+  /**
+   * Get rider's commission history
+   * @route {GET} /api/v1/r/commission
+   * @access protected
+   */
+  public getACommission = async (req: CustomRequest, res: Response) => {
+    const rider = req.session.rider;
+
+    const result = await this.service.getCommission({
+      rider,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
+    });
+  };
+
+  /**
+   * Get rider's commission history
+   * @route {GET} /api/v1/r/:riderId/:commissionId/commission/history
+   * @access protected
+   */
+  public getACommissionHistory = async (req: CustomRequest, res: Response) => {
+    const { riderId, commissionId } = req.params;
+    const result = await this.service.getSingleCommissionHistory({
+      riderId,
+      commissionId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
     });
   };
 }

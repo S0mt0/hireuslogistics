@@ -2,14 +2,20 @@ import { generateDays, generateHours, generateMinutes } from "../../library";
 
 /** Shipment price rates */
 export const shipmentCosts = {
-  /** Cost for shipments whose travel time is less than or equal to 1 minute */
-  COST_PER_MINUTE: 1000,
 
-  /** Cost for shipments whose travel time is above 1 minute but less than or equal to 5 minutes */
-  COST_ABOVE_1_BUT_NOT_5_MINUTES: 2300,
+    BASE_FEE: 1000, // Fixed charge
+     PER_KM_RATE: 200, // ₦200 per km
+     PER_MINUTE_RATE: 100, // ₦50 per minute
 
-  /** Cost for shipments whose travel time  is above 5 minutes */
-  COST_ABOVE_5_MINUTES: 5500,
+
+  // /** Cost for shipments whose travel time is less than or equal to 1 minute */
+  // COST_PER_MINUTE: 1500,
+
+  // /** Cost for shipments whose travel time is above 1 minute but less than or equal to 5 minutes */
+  // COST_ABOVE_1_BUT_NOT_5_MINUTES: 3300,
+
+  // /** Cost for shipments whose travel time  is above 5 minutes */
+  // COST_ABOVE_5_MINUTES: 5500,
 };
 
 /** User roles object */

@@ -5,6 +5,7 @@ import { CustomRequest } from "../../../types";
 import {
   Email,
   deleteImageFromCloudinary,
+  generateId,
   obscureEmail,
   reject,
   selectivelyUpdateAgentProfile,
@@ -37,58 +38,26 @@ export class AgentController {
   public register = async (req: CustomRequest, res: Response) => {
     const agent = await this.service.createAccount(req.body, req.session.admin);
 
-    const { code, email, token } = agent.createEmailVerificationToken();
-
-    const mailOptions = template.others.emailVerificationTemplate(
-      agent.fullName,
-      code
-    );
-
-    await this.mail.viaNodemailer({ ...mailOptions, to: email });
-
-    res.setHeader("Authorization", token);
-    return res.status(status.CREATED).json({
-      success: true,
-      message: `Booyah! You have just added one new agent! Activate account using the code that was sent to ${obscureEmail(email)}`,
+    await this.mail.send({
+      to: agent.email,
+      subject: "Welcome to HireUs Logistics",
+      context: {
+        email: agent.email,
+        password: req.body.password,
+        fullName: agent.fullName,
+      },
+      template: "new_agent",
     });
-  };
-
-  /**
-   * Handles verification of email for `agent` after signup
-   * @route {POST} /api/v1/auth/agent/verify-email
-   * @access public
-   */
-  public verifyEmail = async (req: CustomRequest, res: Response) => {
-    const { verification_code } = req.body;
-
-    const { data, error } = verifyAuthorization(
-      req,
-      "That code was valid for 1 hour. Please try again."
-    );
-
-    if (error) sendError.unauthorizationError(error);
-
-    const agent = await this.service.findByEmail(data?.email);
-    if (!agent) reject();
-
-    if (agent.verified_email)
-      return res.status(status.OK).json({
-        success: true,
-        message: "This email has been verified.",
-      });
-
-    if (verification_code.toString() !== data?.code.toString())
-      sendError.BadRequestError("Oops! That code was not a match, try again.");
-
-    agent.verified_email = true;
-    await agent.save();
+    
 
     res.setHeader("Authorization", agent.createAccessToken());
     return res.status(status.OK).json({
       success: true,
-      message: "Email verification successful",
-      data: { agent: agent },
+      message:
+        "Email verification successful. Check your inbox for more details.",
+      data: { agent },
     });
+  
   };
 
   /**
@@ -97,65 +66,13 @@ export class AgentController {
   public logIn = async (req: CustomRequest, res: Response) => {
     const agent = await this.service.authenticate(req.body);
 
-    // Check if email of user trying to login is verified. If it is not yet verified, mail them a verification code instead,else log them in.
-    if (!agent.verified_email) {
-      const { code, email, token } = agent.createEmailVerificationToken();
-
-      const mailOptions = template.others.emailVerificationResendTemplate(
-        agent.fullName,
-        code
-      );
-
-      await this.mail.viaNodemailer({
-        ...mailOptions,
-        to: email,
-      });
-
-      res.setHeader("Authorization", token);
-      return sendError.unauthorizationError(
-        "Please verify your account. A code was just sent to your email."
-      );
-    }
+    if(!agent)reject();
 
     res.setHeader("Authorization", agent.createAccessToken());
     return res.status(status.OK).json({
       success: true,
       message: "Login successful",
       data: { agent },
-    });
-  };
-
-  /**
-   * Handles request to resend email verification code
-   * @route {GET} /api/v1/agenet/email/resend-code
-   * @access public
-   */
-  public resendEmailVerificationCode = async (
-    req: CustomRequest,
-    res: Response
-  ) => {
-    const { data, error } = verifyAuthorization(req);
-    if (error) sendError.unauthorizationError(error);
-
-    const agent = await this.service.findByEmail(data?.email);
-    if (!agent) reject();
-
-    const { code, token, email } = agent.createEmailVerificationToken();
-
-    const mailOptions = template.others.emailVerificationResendTemplate(
-      agent.fullName,
-      code
-    );
-
-    await this.mail.viaNodemailer({
-      ...mailOptions,
-      to: email,
-    });
-
-    res.setHeader("Authorization", token);
-    return res.status(status.OK).json({
-      success: true,
-      message: `A code has been sent to ${obscureEmail(email)}`,
     });
   };
 

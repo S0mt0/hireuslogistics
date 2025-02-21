@@ -50,7 +50,7 @@ export const NewShipmentDataSchema = Joi.object({
 
     phone: Joi.string().trim().required(),
 
-    email: Joi.string().email({ minDomainSegments: 2 }).optional(),
+    // email: Joi.string().email({ minDomainSegments: 2 }).optional(),
   }).required(),
 
   receiver: Joi.object({
@@ -58,10 +58,12 @@ export const NewShipmentDataSchema = Joi.object({
 
     phone: Joi.string().trim().required(),
 
-    email: Joi.string().email({ minDomainSegments: 2 }).optional(),
+    // email: Joi.string().email({ minDomainSegments: 2 }).optional(),
   }).required(),
 
   terms_of_service: Joi.boolean().valid(true).required(),
+
+  rider: Joi.string().hex().length(24).optional(),
 
   deliveryType: Joi.string().trim(),
 }).required();
@@ -131,9 +133,11 @@ export const UpdateShipmentDataSchema = Joi.object({
     email: Joi.string().email({ minDomainSegments: 2 }),
   }),
 
+  rider: Joi.string().hex().length(24).optional(),
+
   status: Joi.string().valid(...allowedShipmentStati),
 
-  deliveryType: Joi.string().trim().required(),
+  deliveryType: Joi.string().valid('standard', 'express').default('express')
 })
   .unknown(true)
   .required();
@@ -161,4 +165,10 @@ export const InitiateShipmentSchema = Joi.object({
   shipmentId: Joi.string().required(), 
   tracking_number: Joi.string().required(),
   redirect_url: Joi.string().required(),
+});
+
+export const PaymentCallbackSchema = Joi.object({
+  status: Joi.string().required(),
+  tx_ref: Joi.string().required(),
+  transaction_id: Joi.string().required(),
 });

@@ -79,7 +79,7 @@ const companySchema = new mongoose.Schema<ICompany, ICompanyModel>(
 
     company_id: {
       type: String,
-      default: generateId(6),
+      default: () => generateId(6),
     },
 
     roles: {

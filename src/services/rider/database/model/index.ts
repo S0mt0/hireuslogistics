@@ -196,7 +196,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
 
     rider_id: {
       type: String,
-      default: generateId(6),
+      default: () => generateId(6),
     },
 
     engaged: {
@@ -224,7 +224,7 @@ const riderSchema = new mongoose.Schema<IRider, IRiderModel, Virtuals>(
 
     notification_count: { type: Number, default: 0 },
 
-    outstanding_commision: { type: Number, default: 0 },
+    outstanding_commision: { type: Number, default: 0.0 },
 
     gender: { type: String, enum: ["male", "female"] },
   },

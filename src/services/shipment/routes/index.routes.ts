@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import { authenticator, validate, validateRoles } from "../../../library";
 import * as _ from "../validation-schema";
+// import * as notify from "../../notification/validation-schema"
 import { controller } from "../controller";
 
 /** Shipment Routes */
@@ -20,19 +21,19 @@ export default (router: Router) => {
       controller.getAllShipment
     );
 
-  router.get(
+  router.post(
     "/shipment/initiate-checkout",
     authenticator,
-    validateRoles(["user"])
-    // controller.initiatePayment
+    validateRoles(["user"]),
+    controller.initiatePayment
   );
 
   router.post(
-    "/shipment/commission-callback",
+    "/shipment/payment-callback",
     authenticator,
-    validateRoles(["user"])
-    // validate(_.PaymentCallbackSchema),
-    // controller.handlePaymentCallBack
+    validateRoles(["user"]),
+    validate(_.PaymentCallbackSchema),
+    controller.handlePaymentCallBack
   );
 
   router

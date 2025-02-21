@@ -28,63 +28,6 @@ paths:
         "500":
           description: An unexpected error occurred
 
-  /api/v1/r/verify-email:
-    post:
-      tags:
-        - Riders
-      description: It is expected that upon account verification, riders address be updated immediately in order for them to be able to see available shipments around them.
-      summary: Email Verification
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      parameters:
-        - in: body
-          name: request
-          required: true
-          schema:
-            $ref: "#/definitions/verifyEmailRider"
-      responses:
-        "200":
-          description: Email verified  successfully
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "400":
-          description: Failed schema validation or code was not a match
-        "404":
-          description: Rider was not found
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "500":
-          description: An unexpected error occurred
-
-  /api/v1/r/email/resend-code:
-    get:
-      tags:
-        - Riders
-      summary: Resends email verification code
-      security:
-        - jwtAuth: []
-      produces:
-        - application/json
-      responses:
-        "200":
-          description: Email verification code sent
-          headers:
-            Authorization:
-              schema:
-                type: string
-        "403":
-          description: Unauthorized
-        "401":
-          description: Unauthenticated [missing valid authorization header]
-        "404":
-          description: Rider was not found
-        "500":
-          description: An unexpected error occurred
-
   /api/v1/r/login:
     post:
       tags:
@@ -635,6 +578,74 @@ paths:
         "404":
           description: Rider was not found
         "500":
+          description: An unexpected error occurred.
+
+  /api/v1/r/commission:
+    get:
+      tags:
+        - Riders
+      summary: get a rider commissions
+      security:
+        - session: []
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: Success
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred.
+
+  /api/v1/r/{riderId}/commissions:
+    get:
+      tags:
+        - Riders
+      summary: Retrieves all rider commission payment by transaction rider ID
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: riderId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Commission transaction retrieved successfully
+        "404":
+          description: Commission not found
+        "500":
+          description: An unexpected error occurred
+  
+  /api/v1/r/{riderId}/{commissionId}/commission:
+    get:
+      tags:
+        - Riders
+      summary: Retrieves a single commission payment transaction by ID
+      security:
+        - session: []
+      produces:
+        - application/json
+      parameters:
+        - in: path
+          name: riderId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: commissionId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Commission transaction retrieved successfully
+        "404":
+          description: Commission not found
+        "500":
           description: An unexpected error occurred
 
   /api/v1/r/initiate-commission-payment:
@@ -680,50 +691,164 @@ paths:
           description: Unauthenticated [missing valid authorization header]
         "500":
           description: An unexpected error occurred
+  
+  /api/v1/riders:
+    get:
+      tags:
+        - Riders
+      summary: Search and filter riders.
+      description: |
+        Allows searching, filtering, sorting, and paginating riders based on various criteria like status, presence, gender, company, and location. Use query parameters to customize the search and results.
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: status
+          in: query
+          description: |
+            Filter riders by status. Possible values: `active`, `inactive`, etc.
+          required: false
+          type: string
+        - name: presence
+          in: query
+          description: |
+            Filter riders by their online/offline presence status. Possible values: `online`, `offline`.
+          required: false
+          type: string
+        - name: gender
+          in: query
+          description: |
+            Filter riders by gender. Possible values: `male`, `female`, etc.
+          required: false
+          type: string
+        - name: company_id
+          in: query
+          description: |
+            Filter riders by their associated company ID.
+          required: false
+          type: string
+        - name: company_name
+          in: query
+          description: |
+            Search for riders based on their logistics company name.
+          required: false
+          type: string
+        - name: longitude
+          in: query
+          description: |
+            Longitude of the user's location to search for nearby riders.
+          required: false
+          type: string
+        - name: latitude
+          in: query
+          description: |
+            Latitude of the user's location to search for nearby riders.
+          required: false
+          type: string
+        - name: distance
+          in: query
+          description: |
+            Search for riders within a specified distance (in kilometers) from the provided `longitude` and `latitude`.
+          required: false
+          type: string
+        - name: sort
+          in: query
+          description: |
+            Sort the results by the specified field (e.g., `full_name`, `createdAt`). To sort in descending order, prepend the field with a minus sign (`-`). Example: `sort=-createdAt` for descending order or `sort=full_name` for ascending order.
+          required: false
+          type: string
+        - name: order
+          in: query
+          description: |
+            Specify the sort order. Use `asc` for ascending or `desc` for descending. Default is descending (`desc`).
+          required: false
+          type: string
+        - name: page
+          in: query
+          description: |
+            Paginate the results by selecting a specific page. The first page is returned by default.
+          required: false
+          type: string
+        - name: limit
+          in: query
+          description: |
+            Specify the number of riders to return per page. Defaults to 10.
+          required: false
+          type: string
+        - name: fields
+          in: query
+          description: |
+            Specify which fields to return in the response (e.g., `full_name`, `email`). This can reduce the size of the response.
+          required: false
+          type: string
+      responses:
+        200:
+          description: A list of riders based on the search and filters applied.
+          schema:
+            type: object
+            properties:
+              totalDocsInDB:
+                type: integer
+                description: The total number of riders in the database.
+              nbHits:
+                type: integer
+                description: The number of riders returned in the current response.
+              page:
+                type: integer
+                description: The current page number.
+              riders:
+                type: array
+                items:
+                  $ref: '#/definitions/Rider'
+        400:
+          description: Invalid request or query parameters.
+        500:
+          description: Internal server error.
 
-definitions:
-  signupRider:
-    type: object
-    properties:
-      first_name:
-        type: string
-        default: John
-        required: true
-      last_name:
-        type: string
-        default: Doe
-        required: true
-      phone:
-        type: string
-        default: 08148696119
-        required: true
-      plate_number:
-        type: string
-        default: WRE2234IMO
-        required: true
-      bike_brand:
-        type: string
-        default: Isuzu
-        required: true
-      email:
-        type: string
-        required: true
-        format: email
-        default: example@email.com
-      guarantor:
-        type: object
-        properties:
-          name:
-            type: string
-            required: true
-            default: Ikechukwu Aguene
-          phone:
-            type: string
-            default: 08148696119
-            required: true
-          address_text:
-            type: string
-            default: Everyday Supermarket, WorldBank Owerri.
+  definitions:
+    signupRider:
+      type: object
+      properties:
+        first_name:
+          type: string
+          default: John
+          required: true
+        last_name:
+          type: string
+          default: Doe
+          required: true
+        phone:
+          type: string
+          default: 08148696119
+          required: true
+        plate_number:
+          type: string
+          default: WRE2234IMO
+          required: true
+        bike_brand:
+          type: string
+          default: Isuzu
+          required: true
+        email:
+          type: string
+          required: true
+          format: email
+          default: example@email.com
+        guarantor:
+          type: object
+          properties:
+            name:
+              type: string
+              required: true
+              default: Ikechukwu Aguene
+            phone:
+              type: string
+              default: 08148696119
+              required: true
+            address_text:
+              type: string
+              default: Everyday Supermarket, WorldBank Owerri.
 
   logInRider:
     type: object
@@ -775,13 +900,6 @@ definitions:
           - delivered
         default: ongoing
 
-  verifyEmailRider:
-    type: object
-    properties:
-      verification_code:
-        type: string
-        required: true
-
   verifyPasswordResetCodeRider:
     type: object
     properties:
@@ -820,3 +938,42 @@ definitions:
       longitude:
         type: number
         required: true
+
+  searchRiders:
+    type: object
+    properties:
+      full_name:
+        type: string
+        description: The rider's full name.
+      email:
+        type: string
+        description: The rider's email address.
+      status:
+        type: string
+        description: The rider's status (e.g., `active`, `inactive`).
+      presence:
+        type: string
+        description: The rider's online/offline presence (`online`, `offline`).
+      gender:
+        type: string
+        description: The rider's gender (`male`, `female`).
+      company_id:
+        type: string
+        description: The ID of the company the rider is associated with.
+      location:
+        type: object
+        properties:
+          longitude:
+            type: number
+            description: The rider's longitude.
+          latitude:
+            type: number
+            description: The rider's latitude.
+      createdAt:
+        type: string
+        format: date-time
+        description: The date and time when the rider was created.
+      updatedAt:
+        type: string
+        format: date-time
+        description: The date and time when the rider's details were last updated.
