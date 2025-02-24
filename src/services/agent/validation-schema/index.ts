@@ -1,16 +1,19 @@
 import Joi from "joi";
-import { account_type, accounts,accountsList } from "../../../config/constants";
+import {
+  account_type,
+  accounts,
+  accountsList,
+} from "../../../config/constants";
 import { joiPasswordExtendCore, type JoiPasswordExtend } from "joi-password";
 const joiPassword = Joi.extend(joiPasswordExtendCore) as JoiPasswordExtend;
 
 /*=======================================SIGNUP SCHEMA STARTS HERE=======================================*/
 /** Joi Validation Schema for signup data */
 export const SignUpDataSchema = Joi.object({
-
   account_type: Joi.string()
-  .trim()
-  .valid(...accountsList)
-  .required(),
+    .trim()
+    .valid(...accountsList)
+    .required(),
 
   first_name: Joi.string().required(),
 
@@ -32,8 +35,6 @@ export const SignUpDataSchema = Joi.object({
     .onlyLatinCharacters()
     .max(30)
     .required(),
-
-
 });
 
 /** Joi Validation Schema for email verification data */
@@ -133,7 +134,6 @@ export const UpdatePasswordSchema = Joi.object({
   confirm_password: Joi.ref("new_password"),
 }).with("new_password", "confirm_password");
 
-
 /** Joi Validation Schema for profile update data */
 export const ProfileUpdateDataSchema = Joi.object({
   company_name: Joi.string(),
@@ -158,5 +158,3 @@ export const ProfileUpdateDataSchema = Joi.object({
 })
   .required()
   .unknown(true);
-
-
