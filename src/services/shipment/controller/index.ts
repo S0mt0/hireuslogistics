@@ -465,6 +465,7 @@ export class ShipmentController {
    */
   public initiatePayment = async (req: CustomRequest, res: Response) => {
     const { userId } = req.user;
+    const { email } = req.session.user;
 
     const { shipmentId, tracking_number, redirect_url } = req.body;
 
@@ -509,20 +510,21 @@ export class ShipmentController {
       redirect_url,
       amount: shipment.shipment_cost.toString(),
       customer: {
-        email: shipment.sender.email,
+        email,
         name: `${shipment.sender.name}`,
         phonenumber: `${shipment.sender.phone}`,
       },
       meta: {
         consumer_id: userId,
         shipmentId,
-        payment_method: "bank_transfer",
+        // payment_method: "bank_transfer",
       },
       customizations: {
         logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
         title: "HireUs Logistics",
       },
       payment_options: "banktransfer",
+      // payment_options: "card banktransfer nqr account",
 
       currency: "NGN",
     };

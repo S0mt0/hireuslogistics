@@ -5,7 +5,7 @@ export interface PaymentInitializationPayload {
   redirect_url: string;
   payment_options?: "card" | "banktransfer" | "nqr" | "account" | string;
   customer: {
-    email: string;
+    email?: string;
     phonenumber?: string;
     name?: string;
   };
@@ -79,10 +79,9 @@ export interface PaymentVerificationResponse {
   };
 }
 
-
 export interface VirtualAccountPayload {
   tx_ref: string;
-  email: string; 
+  email: string;
   redirect_url?: string;
   fullname: string;
   amount: number;
@@ -97,6 +96,3 @@ export interface VirtualAccountPayload {
   narration?: string;
   is_permanent: boolean;
 }
-
-
-
