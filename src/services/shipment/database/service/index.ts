@@ -1,4 +1,4 @@
-import { PipelineStage } from "mongoose";
+import mongoose, { PipelineStage, Types } from "mongoose";
 
 import { IShipment, IShipmentModel } from "../interface";
 import { Shipment } from "../model";
@@ -22,7 +22,6 @@ import { IRider, IRiderModel } from "../../../rider/database/interface";
 import { ICompany } from "../../../company/database";
 
 import { IUser } from "../../../users/database";
-
 
 /** Shipment Service Class. */
 export class ShipmentService {
@@ -122,10 +121,12 @@ export class ShipmentService {
     shipmentId: string;
     userId?: string;
   }) => {
-    const queryObject: { [key: string]: any } = { _id: shipmentId };
+    const queryObject: { [key: string]: any } = {
+      _id: new mongoose.Types.ObjectId(shipmentId),
+    };
 
     if (userId) {
-      queryObject.createdBy = userId;
+      queryObject.createdBy = new mongoose.Types.ObjectId(userId);
     }
 
     const pipeline: PipelineStage[] = [
@@ -144,7 +145,7 @@ export class ShipmentService {
         },
       },
       // Unwind the user array (assuming createdBy is a single reference)
-      { $unwind: "$user" },
+      { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
 
       // Lookup rider based on rider field in shipment
       {
@@ -156,7 +157,6 @@ export class ShipmentService {
         },
       },
       { $unwind: { path: "$rider", preserveNullAndEmptyArrays: true } },
-
       // Lookup company based on company_id in rider
       {
         $lookup: {
@@ -172,26 +172,29 @@ export class ShipmentService {
       {
         $project: {
           shipment: {
-            _id: 1,
-            tracking_number: 1,
-            package_category: 1,
-            sender: 1,
-            receiver: 1,
-            other_category: 1,
-            description: 1,
-            payment: 1,
-            status: 1,
-            acceptedAt: 1,
-            deliveredAt: 1,
-            cancelledAt: 1,
-            estimatedDeliveryTime: 1,
-            estimatedDeliveryDuration: 1,
-            travelTimeMetadata: 1,
-            currency: 1,
-            reviewed: 1,
-            shipment_cost: 1,
-            commission: 1,
-            isCommissionPaid: 1,
+            _id: "$_id",
+            tracking_number: "$tracking_number",
+            package_category: "$package_category",
+            sender: "$sender",
+            receiver: "$receiver",
+            other_category: "$other_category",
+            description: "$description",
+            payment: "$payment",
+            status: "$status",
+            acceptedAt: "$acceptedAt",
+            deliveredAt: "$deliveredAt",
+            cancelledAt: "$cancelledAt",
+            estimatedDeliveryTime: "$estimatedDeliveryTime",
+            estimatedDeliveryDuration: "$estimatedDeliveryDuration",
+            travelTimeMetadata: "$travelTimeMetadata",
+            currency: "$currency",
+            reviewed: "$reviewed",
+            shipment_cost: "$shipment_cost",
+            isCommissionPaid: "$isCommissionPaid",
+            pickup_location: "$pickup_location",
+            dropoff_location: "$dropoff_location",
+
+            // Properly nesting rider inside shipment
             rider: {
               $cond: {
                 if: { $eq: ["$rider", null] }, // Check if rider is null
@@ -202,7 +205,6 @@ export class ShipmentService {
                   last_name: "$rider.last_name",
                   email: "$rider.email",
                   phone: "$rider.phone",
-                  avatartUrl: "$rider.avatartUrl",
                   plate_number: "$rider.plate_number",
                   bike_brand: "$rider.bike_brand",
                   address: {
@@ -212,8 +214,6 @@ export class ShipmentService {
                 },
               },
             },
-            pickup_location: 1,
-            dropoff_location: 1,
           },
 
           user: {
@@ -222,6 +222,7 @@ export class ShipmentService {
             email: "$user.email",
           },
 
+          // Keeping separate rider field if needed
           rider: {
             $cond: {
               if: { $eq: ["$rider", null] }, // Check if rider is null
@@ -231,7 +232,9 @@ export class ShipmentService {
                 last_name: "$rider.last_name",
                 email: "$rider.email",
                 rider_id: "$rider.rider_id",
-                fullName: "$rider.first_name $rider.last_name",
+                fullName: {
+                  $concat: ["$rider.first_name", " ", "$rider.last_name"],
+                },
               },
             },
           },
@@ -251,16 +254,8 @@ export class ShipmentService {
         },
       },
     ];
-
     // Execute the aggregation
-    const result = (await this.shipmentModel.aggregate(pipeline)) as [
-      {
-        shipment: CustomGenericDocument<IShipment>;
-        rider: CustomGenericDocument<IRider>;
-        user: CustomGenericDocument<IUser>;
-        ridersCompany: CustomGenericDocument<ICompany>;
-      },
-    ];
+    const result = await this.shipmentModel.aggregate(pipeline);
 
     if (result.length) {
       if (!result[0]["rider"]) {
@@ -384,6 +379,17 @@ export class ShipmentService {
         "Something went wrong while fetching the shipment"
       );
     }
+  }
+  public async findAShipment(shipmentId: string) {
+    const shipment = await this.shipmentModel.findOne({
+      _id: new Types.ObjectId(shipmentId),
+    });
+    if (!shipment) {
+      return sendError.notfoundError(
+        "This shipment was not found in our records"
+      );
+    }
+    return shipment;
   }
 }
 

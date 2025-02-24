@@ -79,3 +79,7 @@ export const duplicateRequestError = (message?: string, data?: ErrorData) => {
 export const badGatewayError = (message?: string, data?: ErrorData) => {
   throw new error.BadGatewayError(message, data);
 };
+
+export function internalError(arg0: string) {
+  throw new Error("Function not implemented.");
+}

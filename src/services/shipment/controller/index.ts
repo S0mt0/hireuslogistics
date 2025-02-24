@@ -20,7 +20,7 @@ import {
 } from "../../../library";
 import { MAX_DEFAULT_COUNT } from "../../../config";
 
-import { IShipment } from "../database";
+import { IShipment, IShipmentModel, Shipment } from "../database";
 import { Transaction } from "../../../models/transactions";
 import {
   PaymentInitializationPayload,
@@ -31,12 +31,15 @@ import {
   NotificationType,
   notificationService,
 } from "../../notification/database";
+import { Types } from "mongoose";
 
 export class ShipmentController {
   private service: ShipmentService;
+  protected shipmentModel: IShipmentModel;
   private notificationService: NotificationService;
 
   constructor() {
+    this.shipmentModel = Shipment;
     this.service = shipmentService;
     this.notificationService = notificationService;
   }
@@ -280,14 +283,14 @@ export class ShipmentController {
     if (!shipmentId) sendError.BadRequestError("Missing shipment id");
     validateObjectId(shipmentId);
 
-    const { shipment, rider, user, ridersCompany } =
+    const { shipment, user, rider, company } =
       await this.service.findActiveShipment({
         shipmentId,
         userId,
       });
 
     // console.log("shipment :>> ", shipment);
-    // console.log("ridersCompany :>> ", ridersCompany);
+    // console.log("ridersCompany :>> ", company);
     // console.log("rider :>> ", rider);
 
     if (shipment.status === "cancelled")
@@ -365,52 +368,56 @@ export class ShipmentController {
       }
     }
 
+    let Shipment = await this.shipmentModel.findOne({
+      _id: shipment._id,
+    });
+
     if (shipment.status === "accepted" || shipment.status === "ongoing") {
-      shipment.estimatedDeliveryDuration = null;
-      shipment.estimatedDeliveryTime = null;
+      Shipment.estimatedDeliveryDuration = null;
+      Shipment.estimatedDeliveryTime = null;
 
-      shipment.travelTimeMetadata.pickupToDropoff.text = null;
-      shipment.travelTimeMetadata.pickupToDropoff.value = null;
+      Shipment.travelTimeMetadata.pickupToDropoff.text = null;
+      Shipment.travelTimeMetadata.pickupToDropoff.value = null;
 
-      shipment.travelTimeMetadata.riderToPickup.text = null;
-      shipment.travelTimeMetadata.riderToPickup.value = null;
+      Shipment.travelTimeMetadata.riderToPickup.text = null;
+      Shipment.travelTimeMetadata.riderToPickup.value = null;
 
-      shipment.travelTimeMetadata.totalDuration.text = null;
-      shipment.travelTimeMetadata.totalDuration.value = null;
+      Shipment.travelTimeMetadata.totalDuration.text = null;
+      Shipment.travelTimeMetadata.totalDuration.value = null;
     }
-
     // shipment.rider = null;
 
-    shipment.status = "cancelled";
+    Shipment.status = "cancelled";
 
-    shipment.cancelledAt = new Date(Date.now());
+    Shipment.cancelledAt = new Date(Date.now());
 
-    await shipment.save({ validateBeforeSave: false });
+    await Shipment.save({ validateBeforeSave: false });
+
     await this.service.addReasons({ ...req.body, shipmentId });
 
     const payload = {
       type: NotificationType.SHIPMENT_CANCELED,
-      shipmentId: shipment._id,
+      shipmentId: shipmentId,
       title: "Shipment Cancel",
-      message: `Your shipment (ID: ${shipment._id}) has been Cancel.`,
-      recipientId: user.id,
+      message: `Your shipment (ID: ${shipmentId}) has been Cancel.`,
+      recipientId: userId,
       recipientRole: "user",
       channel: "push",
       metadata: {
-        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+        trackingUrl: `https://logistics.ng/shipments/${shipmentId}`,
       },
     };
 
     const riderPayload = {
       type: NotificationType.SHIPMENT_CREATED,
-      shipmentId: shipment._id,
-      title: "This shipment has been assign to you",
-      message: `This shipment (ID: ${shipment._id}) has been assign to you.`,
-      recipientId: shipment.rider,
+      shipmentId: shipmentId,
+      title: "Shipment cancel",
+      message: `This shipment (ID: ${shipmentId}) has been assign to you.`,
+      recipientId: shipment.rider._id,
       recipientRole: "rider",
       channel: "push",
       metadata: {
-        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+        trackingUrl: `https://logistics.ng/shipments/${shipmentId}`,
       },
     };
 
