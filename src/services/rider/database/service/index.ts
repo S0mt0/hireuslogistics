@@ -280,7 +280,7 @@ export class RiderService {
           // },
         },
       },
-      { $match: { status: "pending" } },
+      { $match: { status: "pending", deliveryType: "standard" } },
       { $skip: skip },
       { $limit: limit },
       {
@@ -297,6 +297,7 @@ export class RiderService {
           currency: 1,
           shipment_cost: 1,
           commission: 1,
+          deliveryType: 1,
           sender: { name: 1 },
           receiver: { name: 1 },
           pickup_location: {
