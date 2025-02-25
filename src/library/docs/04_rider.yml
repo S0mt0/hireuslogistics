@@ -806,6 +806,37 @@ paths:
         500:
           description: Internal server error.
 
+  /api/v1/r/{riderId}/earnings:
+    get:
+      tags:
+        - Riders
+      summary: Returns total earnings of a rider for a specific date
+      description: |
+        This endpoint fetches the total amount earned by a rider for the specified date.
+        It retrieves earnings from delivered shipments while optimizing response size.
+      produces:
+        - application/json
+      security:
+        - session: []
+      parameters:
+        - name: riderId
+          in: path
+          description: The unique identifier of the rider
+          required: true
+          type: string
+        - name: date
+          in: query
+          description: The date for which earnings should be retrieved `(format....  YYYY-MM-DD)`
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success - Total earnings retrieved
+        "404":
+          description: Rider was not found
+        "500":
+          description: An unexpected error occurred
+
   definitions:
     signupRider:
       type: object
