@@ -395,35 +395,39 @@ export class ShipmentController {
 
     await this.service.addReasons({ ...req.body, shipmentId });
 
-    const payload = {
-      type: NotificationType.SHIPMENT_CANCELED,
-      shipmentId: shipmentId,
-      title: "Shipment Cancel",
-      message: `Your shipment (ID: ${shipmentId}) has been Cancel.`,
-      recipientId: userId,
-      recipientRole: "user",
-      channel: "push",
-      metadata: {
-        trackingUrl: `https://logistics.ng/shipments/${shipmentId}`,
-      },
-    };
+    if (userId) {
+      const payload = {
+        type: NotificationType.SHIPMENT_CANCELED,
+        shipmentId: shipmentId,
+        title: "Shipment Cancel",
+        message: `Your shipment (ID: ${shipmentId}) has been Cancel.`,
+        recipientId: userId,
+        recipientRole: "user",
+        channel: "push",
+        metadata: {
+          trackingUrl: `https://logistics.ng/shipments/${shipmentId}`,
+        },
+      };
 
-    const riderPayload = {
-      type: NotificationType.SHIPMENT_CREATED,
-      shipmentId: shipmentId,
-      title: "Shipment cancel",
-      message: `This shipment (ID: ${shipmentId}) has been assign to you.`,
-      recipientId: shipment.rider._id,
-      recipientRole: "rider",
-      channel: "push",
-      metadata: {
-        trackingUrl: `https://logistics.ng/shipments/${shipmentId}`,
-      },
-    };
+      await this.notificationService.createNotification(payload);
+    }
 
-    await this.notificationService.createNotification(riderPayload);
+    if (shipment.rider._id) {
+      const riderPayload = {
+        type: NotificationType.SHIPMENT_CREATED,
+        shipmentId: shipmentId,
+        title: "Shipment cancel",
+        message: `This shipment (ID: ${shipmentId}) has been assign to you.`,
+        recipientId: shipment.rider._id,
+        recipientRole: "rider",
+        channel: "push",
+        metadata: {
+          trackingUrl: `https://logistics.ng/shipments/${shipmentId}`,
+        },
+      };
 
-    await this.notificationService.createNotification(payload);
+      await this.notificationService.createNotification(riderPayload);
+    }
 
     return res.status(status.OK).json({
       success: true,
