@@ -676,6 +676,27 @@ export class RiderController {
       data: result,
     });
   };
+
+  /**
+   * Get rider's daily earning history
+   * @route {POST} /api/v1/:riderId/earnings
+   * @access protected
+   */
+  public getRiderDailyEarning = async (req: CustomRequest, res: Response) => {
+    const query = req.query;
+    const riderId = req.params.riderId;
+
+    const result = await this.service.getDailyEarning({
+      query,
+      riderId,
+    });
+
+    return res.status(status.OK).json({
+      success: true,
+      message: "success",
+      data: result,
+    });
+  };
 }
 
 /** Instance of the rider controller with all rider router handlers */

@@ -948,6 +948,60 @@ export class RiderService {
       commissionHistory,
     };
   };
+
+  /** Finds daily earning for a rider
+   * @returns Shipment Documents
+   */
+  public getDailyEarning = async ({
+    query,
+    riderId,
+  }: {
+    query?: { [key: string]: any };
+    riderId: string;
+  }) => {
+    const { date } = query;
+
+    if (!mongoose.Types.ObjectId.isValid(riderId)) {
+      return sendError.notfoundError("Invalid rider ID");
+    }
+    // Fetch rider details
+    const rider = await this.riderModel.findOne({ _id: riderId });
+    if (!rider) {
+      return sendError.notfoundError("Rider not found");
+    }
+
+    if (!riderId || !date) {
+      return sendError.BadRequestError("riderId and date are required.");
+    }
+
+    const startOfDay = new Date(date);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const pipeline: PipelineStage[] = [
+      {
+        $match: {
+          rider: new mongoose.Types.ObjectId(riderId),
+          status: "delivered",
+          deliveredAt: { $gte: startOfDay, $lte: endOfDay },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalEarnings: { $sum: "$shipment_cost" }, // Sum all shipment costs
+        },
+      },
+    ];
+
+    const result = await Shipment.aggregate(pipeline);
+
+    const totalEarnings = result.length > 0 ? result[0].totalEarnings : 0.0;
+
+    return { totalEarnings };
+  };
 }
 
 /**

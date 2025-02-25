@@ -190,7 +190,7 @@ export default (router: Router) => {
     "/r/:riderId/commissions",
     authenticator,
     validateRoles(["company", "rider", "admin"], {
-      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+      message: "This route is exclusive to company, admin and riders🏍️🏍️🏍️",
     }),
     controller.getAllCommissionHistory
   );
@@ -199,7 +199,7 @@ export default (router: Router) => {
     "/r/commission",
     authenticator,
     validateRoles(["company", "rider", "admin"], {
-      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+      message: "This route is exclusive to company, admin and riders🏍️🏍️🏍️",
     }),
     controller.getACommission
   );
@@ -208,8 +208,17 @@ export default (router: Router) => {
     "/r/:riderId/:commissionId/commission",
     authenticator,
     validateRoles(["company", "rider", "admin"], {
-      message: "This route is exclusive to admin and riders🏍️🏍️🏍️",
+      message: "This route is exclusive to company, admin and riders🏍️🏍️🏍️",
     }),
     controller.getACommissionHistory
+  );
+
+  router.get(
+    "/r/:riderId/earnings",
+    authenticator,
+    validateRoles(["company", "rider", "admin"], {
+      message: "This route is exclusive to company, admin and riders🏍️🏍️🏍️",
+    }),
+    controller.getRiderDailyEarning
   );
 };
