@@ -135,6 +135,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     rider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Rider",
+      autopopulate: { maxDepth: 2 },
     },
 
     dropoff_location: {
@@ -248,8 +249,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
       enum: ["standard", "express"],
       default: "standard", // Default to standard delivery
       // required: false
-    }
-    
+    },
   },
 
   {
