@@ -3,7 +3,8 @@ export interface PaymentInitializationPayload {
   amount: string;
   currency?: string;
   redirect_url: string;
-  payment_options?: "card" | "banktransfer" | "nqr" | "account" | string;
+  // payment_options?: "card" | "banktransfer" | "nqr" | "account" | string;
+  payment_options?: string;
   customer: {
     email?: string;
     phonenumber?: string;
@@ -77,22 +78,4 @@ export interface PaymentVerificationResponse {
       created_at: string;
     };
   };
-}
-
-export interface VirtualAccountPayload {
-  tx_ref: string;
-  email: string;
-  redirect_url?: string;
-  fullname: string;
-  amount: number;
-  currency: string;
-  phone_number: string;
-  meta?: Record<string, any>;
-  customizations?: {
-    title: string;
-    logo: string;
-  };
-  subaccounts?: any[];
-  narration?: string;
-  is_permanent: boolean;
 }

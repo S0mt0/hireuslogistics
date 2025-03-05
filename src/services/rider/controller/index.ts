@@ -448,6 +448,7 @@ export class RiderController {
       tx_ref,
       redirect_url: redirect_url as string,
       amount: rider.outstanding_commision.toString(),
+      payment_options: "banktransfer",
       customer: {
         email: rider.email,
         name: `${rider.fullName}`,
@@ -461,7 +462,7 @@ export class RiderController {
         logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
         title: "HireUs Logistics",
       },
-      payment_options: "card banktransfer nqr account",
+      // payment_options: "card banktransfer nqr account",
       currency: "NGN",
     };
 

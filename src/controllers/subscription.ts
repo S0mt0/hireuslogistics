@@ -103,6 +103,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
     tx_ref,
     redirect_url,
     amount,
+    payment_options: "banktransfer",
     customer: {
       email: user.email,
       name: `${user.fullName}`,
@@ -118,7 +119,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
       logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
       title: "HireUs Logistics",
     },
-    payment_options: "card banktransfer nqr account",
+    // payment_options: "card banktransfer nqr account",
     currency,
   };
 
@@ -130,7 +131,7 @@ export async function initiateSubscription(req: CustomRequest, res: Response) {
 
   const paymentUrl = await initiateFlwPayment(payload);
 
- const transac =  await Transaction.create({
+  const transac = await Transaction.create({
     type: "vendor-subscription",
     customer_id: user.id,
     // transaction_id: generateId(6),

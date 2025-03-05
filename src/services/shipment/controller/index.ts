@@ -22,10 +22,7 @@ import { MAX_DEFAULT_COUNT } from "../../../config";
 
 import { IShipment, IShipmentModel, Shipment } from "../database";
 import { Transaction } from "../../../models/transactions";
-import {
-  PaymentInitializationPayload,
-  VirtualAccountPayload,
-} from "types/utils";
+import { PaymentInitializationPayload } from "types/utils";
 import {
   NotificationService,
   NotificationType,
@@ -97,8 +94,8 @@ export class ShipmentController {
 
     const shipment = await this.service.addShipment(data);
 
-    if (!shipment.rider)
-      sendError.BadRequestError("you didn't select a rider for your shipment");
+    // if (!shipment.rider)
+    //   sendError.BadRequestError("you didn't select a rider for your shipment");
 
     const userPayload = {
       type: NotificationType.SHIPMENT_CREATED,
@@ -113,23 +110,24 @@ export class ShipmentController {
       },
     };
 
-    const riderPayload = {
-      type: NotificationType.SHIPMENT_CREATED,
-      shipmentId: shipment._id,
-      title: "This shipment has been assign to you",
-      message: `This shipment (ID: ${shipment._id}) has been assign to you.`,
-      recipientId: shipment.rider,
-      recipientRole: "rider",
-      channel: "push",
-      metadata: {
-        trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
-      },
-    };
-
     await this.notificationService.createNotification(userPayload);
 
-    await this.notificationService.createNotification(riderPayload);
+    if (shipment.rider._id) {
+      const riderPayload = {
+        type: NotificationType.SHIPMENT_CREATED,
+        shipmentId: shipment._id,
+        title: "This shipment has been assign to you",
+        message: `This shipment (ID: ${shipment._id}) has been assign to you.`,
+        recipientId: shipment.rider._id,
+        recipientRole: "rider",
+        channel: "push",
+        metadata: {
+          trackingUrl: `https://logistics.ng/shipments/${shipment._id}`,
+        },
+      };
 
+      await this.notificationService.createNotification(riderPayload);
+    }
     return res.status(status.CREATED).json({
       success: true,
       message: "Shipment created successfully",
@@ -497,29 +495,11 @@ export class ShipmentController {
 
     const tx_ref = `SHIP-${generateId(6)}`;
 
-    // const payload: VirtualAccountPayload = {
-    //   tx_ref,
-    //   redirect_url,
-    //   email: shipment.sender.email,
-    //   amount: shipment.shipment_cost,
-    //   fullname: `${shipment.sender.name}`,
-    //   phone_number:`${shipment.sender.phone}`,
-    //   meta: {
-    //     consumer_id: userId,
-    //     shipmentId,
-    //   },
-    //   customizations: {
-    //     logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
-    //     title: "HireUs Logistics",
-    //   },
-    //   currency: "NGN",
-    //   is_permanent: false
-    // };
-
     const payload: PaymentInitializationPayload = {
       tx_ref,
       redirect_url,
       amount: shipment.shipment_cost.toString(),
+      payment_options: "banktransfer",
       customer: {
         email,
         name: `${shipment.sender.name}`,
@@ -528,15 +508,11 @@ export class ShipmentController {
       meta: {
         consumer_id: userId,
         shipmentId,
-        // payment_method: "bank_transfer",
       },
       customizations: {
         logo: "https://res.cloudinary.com/doszbexiw/image/upload/v1721584228/hireus-logistics/0317C5DF-7F2A-49B2-91F9-766CB87042B9_ipc23w.jpg",
         title: "HireUs Logistics",
       },
-      payment_options: "banktransfer",
-      // payment_options: "card banktransfer nqr account",
-
       currency: "NGN",
     };
 
