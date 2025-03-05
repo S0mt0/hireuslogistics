@@ -11,7 +11,7 @@ export const NewShipmentDataSchema = Joi.object({
       .default("cash"),
   }),
 
-  description: Joi.string().trim().min(5).required(),
+  description: Joi.string().trim().min(5).max(30).required(),
 
   package_category: Joi.string().required(),
 
@@ -46,17 +46,17 @@ export const NewShipmentDataSchema = Joi.object({
   }).required(),
 
   sender: Joi.object({
-    name: Joi.string().trim().required(),
+    name: Joi.string().trim().required().min(3).max(20),
 
-    phone: Joi.string().trim().required(),
+    phone: Joi.string().trim().required().min(3).max(15),
 
     // email: Joi.string().email({ minDomainSegments: 2 }).optional(),
   }).required(),
 
   receiver: Joi.object({
-    name: Joi.string().trim().required(),
+    name: Joi.string().trim().required().min(3).max(20),
 
-    phone: Joi.string().trim().required(),
+    phone: Joi.string().trim().required().min(3).max(15),
 
     // email: Joi.string().email({ minDomainSegments: 2 }).optional(),
   }).required(),
@@ -75,7 +75,7 @@ export const UpdateShipmentDataSchema = Joi.object({
     method: Joi.string(),
   }),
 
-  description: Joi.string().trim().min(10),
+  description: Joi.string().trim().min(10).max(30),
 
   package_category: Joi.string(),
 
@@ -118,26 +118,26 @@ export const UpdateShipmentDataSchema = Joi.object({
   }),
 
   sender: Joi.object({
-    name: Joi.string().trim(),
+    name: Joi.string().trim().min(3).max(20),
 
-    phone: Joi.string().trim(),
+    phone: Joi.string().trim().min(3).max(15),
 
-    email: Joi.string().email({ minDomainSegments: 2 }),
+    // email: Joi.string().email({ minDomainSegments: 2 }),
   }),
 
   receiver: Joi.object({
-    name: Joi.string().trim(),
+    name: Joi.string().trim().min(3).max(20),
 
-    phone: Joi.string().trim(),
+    phone: Joi.string().trim().min(3).max(15),
 
-    email: Joi.string().email({ minDomainSegments: 2 }),
+    // email: Joi.string().email({ minDomainSegments: 2 }),
   }),
 
   rider: Joi.string().hex().length(24).optional(),
 
   status: Joi.string().valid(...allowedShipmentStati),
 
-  deliveryType: Joi.string().valid('standard', 'express').default('express')
+  deliveryType: Joi.string().valid("standard", "express").default("standard"),
 })
   .unknown(true)
   .required();
@@ -159,10 +159,9 @@ export const CancellationReasonSchema = Joi.object({
   }).required(),
 }).required();
 
-
 export const InitiateShipmentSchema = Joi.object({
-  amount: Joi.string().required(), 
-  shipmentId: Joi.string().required(), 
+  amount: Joi.string().required(),
+  shipmentId: Joi.string().required(),
   tracking_number: Joi.string().required(),
   redirect_url: Joi.string().required(),
 });

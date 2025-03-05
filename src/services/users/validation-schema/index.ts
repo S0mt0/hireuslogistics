@@ -23,15 +23,15 @@ export const UpdatePasswordSchema = Joi.object({
 
 /** Joi Validation Schema for profile update data */
 export const ProfileUpdateDataSchema = Joi.object({
-  first_name: Joi.string(),
+  first_name: Joi.string().min(3).max(20),
 
-  last_name: Joi.string(),
+  last_name: Joi.string().min(3).max(20),
 
   email: Joi.string().email({ minDomainSegments: 2 }),
 
   phone: Joi.array().items(Joi.string().trim().min(10).max(15)),
 
-  business_name: Joi.string(),
+  business_name: Joi.string().min(3).max(20),
 
   business_category: Joi.string().trim(),
 
@@ -42,11 +42,11 @@ export const ProfileUpdateDataSchema = Joi.object({
 
   state_of_residence: Joi.string(),
 
-  bio: Joi.string().min(5).max(400),
+  bio: Joi.string().min(5).max(100),
 
   gender: Joi.string().trim().valid("male", "female"),
 
-  referrer: Joi.string(),
+  referrer: Joi.string().min(6).max(8),
 })
   .required()
   .unknown(true);
