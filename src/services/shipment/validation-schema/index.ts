@@ -11,7 +11,7 @@ export const NewShipmentDataSchema = Joi.object({
       .default("cash"),
   }),
 
-  description: Joi.string().trim().min(5).max(30).required(),
+  description: Joi.string().trim().min(5).max(20).required(),
 
   package_category: Joi.string().required(),
 
@@ -48,7 +48,7 @@ export const NewShipmentDataSchema = Joi.object({
   sender: Joi.object({
     name: Joi.string().trim().required().min(3).max(20),
 
-    phone: Joi.string().trim().required().min(3).max(15),
+    phone: Joi.string().trim().required().min(3).max(20),
 
     // email: Joi.string().email({ minDomainSegments: 2 }).optional(),
   }).required(),
@@ -75,7 +75,7 @@ export const UpdateShipmentDataSchema = Joi.object({
     method: Joi.string(),
   }),
 
-  description: Joi.string().trim().min(10).max(30),
+  description: Joi.string().trim().min(10).max(20),
 
   package_category: Joi.string(),
 

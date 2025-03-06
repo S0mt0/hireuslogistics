@@ -42,7 +42,7 @@ export const ProfileUpdateDataSchema = Joi.object({
 
   state_of_residence: Joi.string(),
 
-  bio: Joi.string().min(5).max(100),
+  bio: Joi.string().min(5).max(50),
 
   gender: Joi.string().trim().valid("male", "female"),
 
