@@ -159,6 +159,8 @@ export class UserService {
    * @returns User Document
    */
   public updateUser = async (userId: string, data: Partial<IUser>) => {
+
+    
     const updated_user = await this.userModel.findByIdAndUpdate(userId, data, {
       runValidators: true,
       new: true,
