@@ -47,7 +47,7 @@ export class ShipmentService {
     const shipmentExists = await this.shipmentModel.findOne({
       description: data.description,
       package_category: data.package_category,
-      "receiver.name": data.receiver.name,
+      "receiver.name": data.receiver.name,  
       "sender.name": data.sender.name,
       "dropoff_location.latitude": data.dropoff_location.latitude,
       "pickup_location.latitude": data.pickup_location.latitude,
@@ -55,7 +55,7 @@ export class ShipmentService {
       "pickup_location.longitude": data.pickup_location.longitude,
     });
 
-    if (shipmentExists) sendError.duplicateRequestError();
+    if (shipmentExists) sendError.duplicateRequestError("This Shipment has been created already.... try again.");
 
     const shipment = await this.shipmentModel.create(data);
 

@@ -247,7 +247,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     deliveryType: {
       type: String,
       enum: ["standard", "express"],
-      default: "standard", // Default to standard delivery
+      default: "express", // Default to standard delivery
       // required: false
     },
   },

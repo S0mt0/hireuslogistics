@@ -196,6 +196,7 @@ export type TUserRoles =
   | "cro"
   | "user"
   | "rider"
+  | "personal"
   | "agent";
 
 export type Minutes =

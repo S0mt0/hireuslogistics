@@ -20,7 +20,7 @@ export default (router: Router) => {
   router.get(
     "/notifications/:userId/:notificationId/read",
     authenticator,
-    validateRoles(["user", "rider"]),
+    validateRoles(["user", "rider", "personal"]),
     controller.markNotificationAsRead
   );
 };
