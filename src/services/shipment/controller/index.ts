@@ -79,9 +79,14 @@ export class ShipmentController {
     }
 
     // Check if the delivery type is "express" and add 500 Naira to the shipment cost
-    if (req.body.deliveryType === "express") {
+    if (req.body.deliveryType === "express" || !req.body.deliveryType) {
       shipment_cost += 500;
     }
+
+      if (!user._id)
+      sendError.BadRequestError(
+        "Please login again.."
+      );
 
     // update shipment's intrinsic properties
     const data: Partial<IShipment> = {
