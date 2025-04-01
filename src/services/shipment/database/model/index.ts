@@ -96,7 +96,7 @@ const shipmentSchema = new mongoose.Schema<IShipment, IShipmentModel>(
     description: {
       type: String,
       trim: true,
-      required: [true, "A brief description of the package is required"],
+      // required: [true, "A brief description of the package is required"],
       maxlength: [200, "Description cannot exceed 200 characters"]
     },
 
